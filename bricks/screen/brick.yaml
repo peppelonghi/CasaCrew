@@ -1,0 +1,13 @@
+name: screen
+description: >-
+  Scaffold di una schermata MVVM (screen/viewmodel/uimodel/event)
+  dentro una feature esistente. Generare con -o puntato alla cartella
+  presentation della feature, es:
+  mason make screen --name about -o packages/features/home/lib/src/presentation
+version: 0.1.0
+
+vars:
+  name:
+    type: string
+    description: Nome della schermata (es. about)
+    prompt: Come si chiama la schermata?

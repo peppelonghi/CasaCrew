@@ -1,0 +1,35 @@
+name: {{project_name.snakeCase()}}_{{name.snakeCase()}}
+description: "{{name.titleCase()}} feature for {{project_name.titleCase()}}."
+version: 0.0.1
+publish_to: "none"
+resolution: workspace
+environment:
+  sdk: ^3.10.3
+  flutter: ">=3.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  get_it: ^9.2.1
+  injectable: ^2.7.1+4
+  {{project_name.snakeCase()}}_domain:
+    path: ../../{{project_name.snakeCase()}}_domain
+  {{project_name.snakeCase()}}_design_system:
+    path: ../../{{project_name.snakeCase()}}_design_system
+  {{project_name.snakeCase()}}_navigation:
+    path: ../../{{project_name.snakeCase()}}_navigation
+  {{project_name.snakeCase()}}_core:
+    path: ../../{{project_name.snakeCase()}}_core
+dev_dependencies:
+  # Base dei test (BaseTest, ViewModelTest, mocktail): vedi AGENTS.md, sezione Test.
+  {{project_name.snakeCase()}}_test_utils:
+    path: ../../{{project_name.snakeCase()}}_test_utils
+  injectable_generator: ^2.12.1
+  build_runner: ^2.4.6
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  generate: true

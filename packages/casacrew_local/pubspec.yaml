@@ -1,0 +1,25 @@
+name: casacrew_local
+description: "Local data persistence module for Casacrew."
+version: 0.0.1
+publish_to: "none"
+resolution: workspace
+environment:
+  sdk: ^3.10.3
+  flutter: ">=3.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.2.0
+  get_it: ^9.2.1
+  injectable: ^2.7.1+4
+  casacrew_core:
+    path: ../casacrew_core
+  drift: ">=2.30.0 <2.35.0"
+  drift_flutter: ^0.3.1
+dev_dependencies:
+  injectable_generator: ^2.12.1
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  drift_dev: 2.34.0
+  build_runner: ^2.4.6

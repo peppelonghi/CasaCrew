@@ -1,0 +1,63 @@
+# CI di casacrew: a ogni push su main e a ogni pull request esegue gli
+# stessi controlli della generazione Stackloom.
+# Rigenera con ./generate ci da Stackloom.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Dipendenze
+        run: flutter pub get
+
+      - name: Localizzazioni
+        run: dart run tool/generate_localizations.dart
+
+      - name: Codegen dei package (moduli DI)
+        run: >-
+          dart run build_runner build --workspace --delete-conflicting-outputs
+          --build-filter="package:*/**/*.module.dart"
+
+      - name: Codegen completo (configurazione DI dell'app)
+        run: |
+          rm -f lib/di/app_injection.config.dart
+          dart run build_runner build --workspace --delete-conflicting-outputs
+
+      - name: Analisi
+        run: flutter analyze --no-fatal-infos
+
+      - name: Test dei package e check di architettura
+        run: |
+          for dir in packages/*/ packages/features/*/; do
+            if [ -d "${dir}test" ]; then
+              echo "::group::flutter test $dir"
+              (cd "$dir" && flutter test)
+              echo "::endgroup::"
+            fi
+          done
+
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build Android (debug)
+        run: flutter build apk --debug --dart-define-from-file=env/dev.json
+
+
+

@@ -1,0 +1,14 @@
+name: feature
+description: >-
+  Scaffold completo di una feature: package con barrel file, DI, routing module
+  (NavigationGraph), coordinator (contratto destinazioni cross-feature), vista
+  MVVM (screen/viewmodel/uimodel/event) e l10n it/en. L'hook post_gen registra
+  la feature nel pubspec root, genera la sua App<Name>Coordinator nella app
+  shell e cabla tutto in lib/injection.dart.
+version: 0.1.0
+
+vars:
+  name:
+    type: string
+    description: Nome della feature (es. watering_schedule)
+    prompt: Come si chiama la feature?

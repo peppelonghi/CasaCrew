@@ -1,0 +1,21 @@
+#!/bin/bash
+# Scaffold di codice conforme all'architettura del progetto (brick Mason).
+#
+#   ./generate feature <name>              # nuovo package feature (MVVM + DI + routing + l10n)
+#   ./generate screen <name> -o <path>     # nuova schermata MVVM in una feature esistente
+#   ./generate repository <name> [opzioni] # contratto di domain + implementazione in data
+#     opzioni: --simple --no-local --no-remote --cache --no-dto --no-entity --model <Nome>
+#   ./generate agents [--ai claude,codex] [--no-tdd]  # crea o aggiorna gli agenti AI
+#
+#   --json  (qualsiasi comando) stdout = solo JSON per gli agenti AI.
+#
+# La logica sta in tool/generate.dart; su Windows usa generate.bat.
+set -euo pipefail
+export PATH="$PATH:$HOME/.pub-cache/bin"
+
+if ! command -v dart >/dev/null 2>&1; then
+  echo "❌ Dart non trovato: installalo da https://dart.dev/get-dart" >&2
+  exit 1
+fi
+
+exec dart "$(dirname "$0")/tool/generate.dart" "$@"

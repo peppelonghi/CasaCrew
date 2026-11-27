@@ -1,0 +1,25 @@
+name: casacrew_domain
+description: "Domain layer (models + repository contracts) for Casacrew."
+version: 0.0.1
+publish_to: 'none'
+resolution: workspace
+
+environment:
+  sdk: ^3.10.3
+  flutter: ">=3.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  equatable: ^2.0.5
+  casacrew_common:
+    path: ../casacrew_common
+  casacrew_core:
+    path: ../casacrew_core
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:

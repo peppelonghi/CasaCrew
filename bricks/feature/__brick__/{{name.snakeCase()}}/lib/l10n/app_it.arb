@@ -1,0 +1,4 @@
+{
+  "@@locale": "it",
+  "{{name.camelCase()}}Title": "{{name.titleCase()}}"
+}

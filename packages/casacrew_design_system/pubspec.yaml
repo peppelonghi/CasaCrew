@@ -1,0 +1,29 @@
+name: casacrew_design_system
+description: "Base design system components for Casacrew."
+version: 0.0.1
+publish_to: 'none'
+
+resolution: workspace
+environment:
+  sdk: ^3.10.3
+  flutter: ">=3.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.1
+  equatable: ^2.0.5
+  casacrew_core:
+    path: ../casacrew_core
+  casacrew_navigation:
+    path: ../casacrew_navigation
+  flutter_svg: ^2.0.10+1
+  cached_network_image: ^3.3.1
+  google_fonts: ^8.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:

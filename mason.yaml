@@ -1,0 +1,7 @@
+bricks:
+  feature:
+    path: bricks/feature
+  screen:
+    path: bricks/screen
+  repository:
+    path: bricks/repository

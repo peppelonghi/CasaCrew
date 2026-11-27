@@ -1,0 +1,24 @@
+import 'package:json_annotation/json_annotation.dart';
+
+part '{{name.snakeCase()}}_dto.g.dart';
+
+/// DTO for {{domainModelName}} from remote API.
+///
+/// Maps API response to domain model via extension methods.
+@JsonSerializable()
+class {{name.pascalCase()}}Dto {
+  // TODO: Add your DTO fields here.
+  // Example:
+  // @JsonKey(name: 'id')
+  // final String id;
+  //
+  // @JsonKey(name: 'name')
+  // final String name;
+
+  const {{name.pascalCase()}}Dto();
+
+  factory {{name.pascalCase()}}Dto.fromJson(Map<String, dynamic> json) =>
+      _${{name.pascalCase()}}DtoFromJson(json);
+
+  Map<String, dynamic> toJson() => _${{name.pascalCase()}}DtoToJson(this);
+}

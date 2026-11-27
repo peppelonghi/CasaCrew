@@ -1,0 +1,16 @@
+name: casacrew_navigation
+description: Navigation arguments and contracts for the Casacrew application
+version: 1.0.0
+publish_to: none
+
+resolution: workspace
+environment:
+  sdk: ^3.10.3
+dependencies:
+
+  casacrew_common:
+    path: ../casacrew_common
+  flutter:
+    sdk: flutter
+  get_it: ^9.2.1
+  equatable: ^2.0.5

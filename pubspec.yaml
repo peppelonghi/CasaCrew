@@ -1,0 +1,61 @@
+name: casacrew
+description: "Casacrew — a Flutter app scaffolded from the clean-architecture brick."
+publish_to: 'none'
+version: 1.0.0+1
+workspace:
+  - packages/casacrew_common
+  - packages/casacrew_core
+  - packages/casacrew_data
+  - packages/casacrew_design_system
+  - packages/casacrew_domain
+  - packages/casacrew_local
+  - packages/casacrew_navigation
+  - packages/casacrew_network
+  - packages/casacrew_test_utils
+  - packages/features/splash
+  # MASON: workspace-members
+
+environment:
+  sdk: ^3.10.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+  flutter_bloc: ^9.1.1
+  go_router: ^17.3.0
+  get_it: ^9.2.1
+  injectable: ^2.7.1+4
+  url_launcher: ^6.3.1
+
+  casacrew_common:
+    path: packages/casacrew_common
+  casacrew_core:
+    path: packages/casacrew_core
+  casacrew_domain:
+    path: packages/casacrew_domain
+  casacrew_data:
+    path: packages/casacrew_data
+  casacrew_network:
+    path: packages/casacrew_network
+  casacrew_local:
+    path: packages/casacrew_local
+  casacrew_navigation:
+    path: packages/casacrew_navigation
+  casacrew_design_system:
+    path: packages/casacrew_design_system
+  casacrew_splash:
+    path: packages/features/splash
+  # MASON: feature-deps
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: ^2.4.6
+  injectable_generator: ^2.12.1
+
+flutter:
+  uses-material-design: true

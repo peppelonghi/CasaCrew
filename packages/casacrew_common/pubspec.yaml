@@ -1,0 +1,10 @@
+name: casacrew_common
+description: "Shared primitives (Result, Failure) with no internal project dependencies."
+version: 0.0.1
+publish_to: none
+
+resolution: workspace
+environment:
+  sdk: ^3.10.3
+dev_dependencies:
+  lints: ^6.0.0

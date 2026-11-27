@@ -1,0 +1,3 @@
+class SplashData {
+  const SplashData();
+}

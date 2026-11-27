@@ -1,0 +1,39 @@
+name: casacrew_core
+description: "Core functionality for Casacrew."
+version: 0.0.1
+publish_to: "none"
+
+resolution: workspace
+environment:
+  sdk: ^3.10.3
+  flutter: ">=3.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  json_annotation: ^4.9.0
+  equatable: ^2.0.5
+  casacrew_common:
+    path: ../casacrew_common
+  casacrew_navigation:
+    path: ../casacrew_navigation
+  connectivity_plus: ^7.0.0
+  async: ^2.11.0
+  collection: ^1.18.0
+  get_it: ^9.2.1
+  fpdart: ^1.1.00
+  flutter_bloc: ^9.1.1
+  url_launcher: ^6.3.1
+  injectable: ^2.7.1+4
+  intl: ^0.20.2
+  bloc_concurrency: ^0.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: ^2.4.6
+  json_serializable: ^6.8.0
+  injectable_generator: ^2.12.1
+
+flutter:

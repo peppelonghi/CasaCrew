@@ -1,0 +1,23 @@
+import 'package:injectable/injectable.dart';
+{{#hasDto}}
+import 'package:{{project_name.snakeCase()}}_network/{{project_name.snakeCase()}}_network.dart';
+{{/hasDto}}
+
+/// Remote datasource interface for {{domainModelName}} (API/network).
+///
+/// Defines contracts for remote API operations.
+abstract class {{name.pascalCase()}}RemoteClient {
+  // TODO: Define your remote datasource methods here.
+  // Use {{#hasDto}}{{name.pascalCase()}}Dto{{/hasDto}}{{^hasDto}}domain model{{/hasDto}} for network communication.
+  // Example:
+  // Future<{{#hasDto}}{{name.pascalCase()}}Dto{{/hasDto}}{{^hasDto}}{{domainModelName}}{{/hasDto}}> getById(String id);
+  // Future<List<{{#hasDto}}{{name.pascalCase()}}Dto{{/hasDto}}{{^hasDto}}{{domainModelName}}{{/hasDto}}>> getAll();
+  // Future<{{#hasDto}}{{name.pascalCase()}}Dto{{/hasDto}}{{^hasDto}}{{domainModelName}}{{/hasDto}}> create({{#hasDto}}{{name.pascalCase()}}Dto{{/hasDto}}{{^hasDto}}{{domainModelName}}{{/hasDto}} item);
+}
+
+/// Implementazione di [{{name.pascalCase()}}RemoteClient], registrata nel DI.
+/// Per le API inietta il client Retrofit da `{{project_name.snakeCase()}}_network`.
+@LazySingleton(as: {{name.pascalCase()}}RemoteClient)
+class {{name.pascalCase()}}RemoteClientImpl implements {{name.pascalCase()}}RemoteClient {
+  // TODO: implementa i metodi dell'interfaccia.
+}

@@ -1,0 +1,22 @@
+import 'package:injectable/injectable.dart';
+/// Local datasource interface for {{domainModelName}} (database).
+///
+/// Defines contracts for local persistence operations.
+abstract class {{name.pascalCase()}}LocalDataSource {
+  // TODO: Define your local datasource methods here.
+  // Example:
+  // Future<List<{{name.pascalCase()}}Entity>> getAll();
+  // Future<{{name.pascalCase()}}Entity?> getById(String id);
+  // Stream<{{name.pascalCase()}}Entity> watchById(String id);
+  // Future<void> insert({{name.pascalCase()}}Entity entity);
+  // Future<void> update({{name.pascalCase()}}Entity entity);
+  // Future<void> delete(String id);
+  // Future<void> clear();
+}
+
+/// Implementazione di [{{name.pascalCase()}}LocalDataSource], registrata nel DI.
+/// Per il database inietta `AppDatabase` o un DAO da `{{project_name.snakeCase()}}_local`.
+@LazySingleton(as: {{name.pascalCase()}}LocalDataSource)
+class {{name.pascalCase()}}LocalDataSourceImpl implements {{name.pascalCase()}}LocalDataSource {
+  // TODO: implementa i metodi dell'interfaccia.
+}

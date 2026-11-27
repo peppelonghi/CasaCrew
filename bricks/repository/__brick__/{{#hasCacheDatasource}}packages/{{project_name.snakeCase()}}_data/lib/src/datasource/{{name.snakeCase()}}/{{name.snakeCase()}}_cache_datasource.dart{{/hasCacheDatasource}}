@@ -1,0 +1,20 @@
+import 'package:injectable/injectable.dart';
+/// Cache datasource interface for {{domainModelName}}.
+///
+/// In-memory cache layer for fast access and reducing network calls.
+abstract class {{name.pascalCase()}}CacheDataSource {
+  // TODO: Define your cache datasource methods here.
+  // Example:
+  // {{domainModelName}}? get(String key);
+  // void set(String key, {{domainModelName}} value);
+  // void remove(String key);
+  // void clear();
+  // bool contains(String key);
+}
+
+/// Implementazione di [{{name.pascalCase()}}CacheDataSource], registrata nel DI.
+/// Cache in memoria: tieni i dati in una mappa.
+@LazySingleton(as: {{name.pascalCase()}}CacheDataSource)
+class {{name.pascalCase()}}CacheDataSourceImpl implements {{name.pascalCase()}}CacheDataSource {
+  // TODO: implementa i metodi dell'interfaccia.
+}

@@ -1,0 +1,36 @@
+abstract class CasacrewError<T> implements Exception {
+  final String message;
+  final String? code;
+  final T? failures;
+
+  const CasacrewError(this.message, {this.code, this.failures});
+}
+
+class NoInternetConnectionError extends CasacrewError<dynamic> {
+  const NoInternetConnectionError()
+    : super('No internet connection', code: 'no_internet');
+}
+
+class SessionExpiredError extends CasacrewError<dynamic> {
+  const SessionExpiredError()
+    : super('Session expired', code: 'session_expired');
+}
+
+class GenericError extends CasacrewError<dynamic> {
+  const GenericError([String? message, String? code])
+    : super(
+        message ?? 'An unexpected error occurred',
+        code: code ?? 'generic_error',
+      );
+}
+
+class MultiValidationFailure extends CasacrewError<List<CasacrewError>> {
+  MultiValidationFailure(List<CasacrewError> failures)
+    : super(
+        'Multiple validation failures occurred',
+        code: 'validation_list_error',
+        failures: failures,
+      );
+}
+
+class AuthTokenExpiredException implements Exception {}

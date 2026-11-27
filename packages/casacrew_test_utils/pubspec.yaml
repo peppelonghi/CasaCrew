@@ -1,0 +1,22 @@
+name: casacrew_test_utils
+description: "Base comune dei test di Casacrew: BaseTest, ViewModelTest, mocktail."
+version: 0.0.1
+publish_to: "none"
+resolution: workspace
+environment:
+  sdk: ^3.10.3
+  flutter: ">=3.0.0"
+
+# Usato solo come dev_dependency. Riesporta flutter_test, mocktail e fake_async:
+# chi lo usa non li ridichiara.
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_test:
+    sdk: flutter
+  mocktail: ^1.0.4
+  fake_async: ^1.3.1
+  casacrew_core:
+    path: ../casacrew_core
+dev_dependencies:
+  flutter_lints: ^6.0.0

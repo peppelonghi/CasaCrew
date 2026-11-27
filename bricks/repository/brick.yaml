@@ -1,0 +1,61 @@
+name: repository
+description: >-
+  Smart Repository Scaffold: domande interattive per generare dominio + dati
+  con le dipendenze che servono (datasource locali/remoti, DTO, entity).
+
+  Chiede:
+  1. Nome repository (es. plant)
+  2. Pattern (stream reattivo o future semplice)
+  3. Quali datasource servono (local, remote, cache)
+  4. Se serve DTO per il network
+  5. Se serve Entity per il database locale
+
+version: 0.1.0
+
+vars:
+  name:
+    type: string
+    description: Nome del repository
+    prompt: Come si chiama il repository? (es. plant, hub, reading)
+
+  useReactivePattern:
+    type: boolean
+    description: Usa pattern reattivo con stream (local-first)?
+    default: true
+    prompt: Pattern reattivo con stream (local-first) o future semplici?
+
+  hasLocalDatasource:
+    type: boolean
+    description: Serve datasource locale (database)?
+    default: true
+    prompt: Serve una Local DataSource (database)?
+
+  hasRemoteDatasource:
+    type: boolean
+    description: Serve datasource remoto (API/network)?
+    default: true
+    prompt: Serve una Remote DataSource (API)?
+
+  hasCacheDatasource:
+    type: boolean
+    description: Serve cache datasource?
+    default: false
+    prompt: Serve una Cache DataSource?
+
+  hasDto:
+    type: boolean
+    description: Serve DTO per il network?
+    default: true
+    prompt: Serve DTO per il network?
+
+  hasEntity:
+    type: boolean
+    description: Serve Entity per il database locale?
+    default: true
+    prompt: Serve Entity per il database locale?
+
+  domainModelName:
+    type: string
+    description: Nome del modello di dominio
+    default: "{{name.pascalCase()}}"
+    prompt: Come si chiama il modello di dominio?

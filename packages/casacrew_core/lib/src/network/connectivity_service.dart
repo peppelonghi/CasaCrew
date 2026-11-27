@@ -1,0 +1,48 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:injectable/injectable.dart';
+
+/// Service that checks network connectivity status
+/// Uses connectivity_plus plugin to detect WiFi, Mobile, or Ethernet connections
+@lazySingleton
+class ConnectivityService {
+  final Connectivity _connectivity;
+
+  ConnectivityService(this._connectivity);
+
+  /// Checks if the device has an active internet connection
+  Future<bool> hasConnection() async {
+    // Get the current connectivity result (can have multiple connections)
+    final List<ConnectivityResult> result = await _connectivity
+        .checkConnectivity();
+
+    // Check if ANY of the results indicate connectivity
+    // Returns false if the list contains 'none' or is empty
+    return !result.contains(ConnectivityResult.none) && result.isNotEmpty;
+  }
+
+  /// Gets the current connection type
+  Future<ConnectivityResult?> getConnectionType() async {
+    // Get the current connectivity result
+    final List<ConnectivityResult> results = await _connectivity
+        .checkConnectivity();
+
+    // If no connection, return null
+    if (results.isEmpty || results.contains(ConnectivityResult.none)) {
+      return null;
+    }
+
+    // Priority: WiFi > Mobile > Ethernet > VPN > Other
+    // If multiple connections exist, return the most common one
+    if (results.contains(ConnectivityResult.wifi)) {
+      return ConnectivityResult.wifi;
+    } else if (results.contains(ConnectivityResult.mobile)) {
+      return ConnectivityResult.mobile;
+    } else if (results.contains(ConnectivityResult.ethernet)) {
+      return ConnectivityResult.ethernet;
+    } else if (results.contains(ConnectivityResult.vpn)) {
+      return ConnectivityResult.vpn;
+    } else {
+      return results.first; // Return first available connection
+    }
+  }
+}

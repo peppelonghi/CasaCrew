@@ -1,0 +1,32 @@
+import 'package:drift/drift.dart';
+
+/// Database entity for {{domainModelName}}.
+///
+/// Maps to a database table via Drift ORM.
+@DataClassName('{{name.pascalCase()}}Entity')
+class {{name.pascalCase()}}Table extends Table {
+  // TODO: Add your entity columns here.
+  // Example:
+  // IntColumn get id => integer().autoIncrement()();
+  // TextColumn get name => text()();
+  // DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  IntColumn get id => integer().autoIncrement()();
+}
+
+/// Represents a {{domainModelName}} row from the database.
+class {{name.pascalCase()}}Entity {
+  // TODO: Add your entity fields here matching the table columns.
+  // Example:
+  // final int id;
+  // final String name;
+  // final DateTime createdAt;
+
+  const {{name.pascalCase()}}Entity();
+
+  // TODO: Add a copyWith method for immutability
+  // TODO: Add toJson/fromJson if needed for serialization
+}

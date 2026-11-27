@@ -1,0 +1,27 @@
+name: casacrew_data
+description: "Data layer implementations for Casacrew."
+version: 0.0.1
+publish_to: "none"
+resolution: workspace
+environment:
+  sdk: ^3.10.3
+  flutter: ">=3.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  get_it: ^9.2.1
+  injectable: ^2.7.1+4
+  casacrew_core:
+    path: ../casacrew_core
+  casacrew_domain:
+    path: ../casacrew_domain
+  casacrew_network:
+    path: ../casacrew_network
+  casacrew_local:
+    path: ../casacrew_local
+dev_dependencies:
+  injectable_generator: ^2.12.1
+  build_runner: ^2.4.6
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
