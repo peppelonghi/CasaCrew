@@ -22,6 +22,10 @@ dependencies:
     path: ../../casacrew_navigation
   casacrew_core:
     path: ../../casacrew_core
+  casacrew_graphics:
+    path: ../../casacrew_graphics
+  image_picker: ^1.2.4
+  file_picker: ^13.4.1
 dev_dependencies:
   # Base dei test (BaseTest, ViewModelTest, mocktail): vedi AGENTS.md, sezione Test.
   casacrew_test_utils:

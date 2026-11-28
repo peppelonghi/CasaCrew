@@ -75,6 +75,7 @@ export 'src/particles/crew_backdrop.dart';
 export 'src/particles/crew_text_field.dart';
 export 'src/particles/crew_checkbox.dart';
 export 'src/particles/crew_switch_row.dart';
+export 'src/particles/crew_slider.dart';
 export 'src/particles/crew_upload_tile.dart';
 export 'src/molecules/crew_headers.dart';
 export 'src/molecules/crew_form_card.dart';

@@ -18,3 +18,5 @@ export 'domain/models/imported_listing.dart';
 export 'domain/models/user_session.dart';
 export 'domain/repositories/listing_import_repository.dart';
 export 'domain/repositories/session_repository.dart';
+export 'domain/models/graphic_template.dart';
+export 'domain/repositories/graphic_template_repository.dart';

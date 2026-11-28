@@ -12,6 +12,7 @@ class BozzeScreen
     required BozzeViewModel viewModel,
   }) : super(
          viewModel: viewModel,
+         screenPadding: EdgeInsets.zero,
          backgroundBuilder: (_, child) => child,
          compactBuilder: (_, state, vm, _) {
            final data = state.data;

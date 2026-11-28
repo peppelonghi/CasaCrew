@@ -34,7 +34,8 @@ abstract class HomeInjectionModule {
   StudioViewModel studioViewModel(
     ConnectivityService connectivityService,
     ListingImportRepository importRepository,
-  ) => StudioViewModel(connectivityService, importRepository);
+    GraphicTemplateRepository templateRepository,
+  ) => StudioViewModel(connectivityService, importRepository, templateRepository);
 
   @injectable
   BozzeViewModel bozzeViewModel(

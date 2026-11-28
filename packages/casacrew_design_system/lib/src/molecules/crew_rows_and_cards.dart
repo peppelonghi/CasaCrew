@@ -180,6 +180,7 @@ class CrewMediaCard extends StatelessWidget {
   final String title;
   final String? subtitle;
   final String? priceOrMetric;
+  final bool isSelected;
   final VoidCallback? onTap;
 
   const CrewMediaCard({
@@ -190,6 +191,7 @@ class CrewMediaCard extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.priceOrMetric,
+    this.isSelected = false,
     this.onTap,
   });
 
@@ -199,6 +201,7 @@ class CrewMediaCard extends StatelessWidget {
 
     return CrewGlass(
       borderRadius: CasacrewRadius.brPanel,
+      borderColor: isSelected ? crew.link : null,
       child: InkWell(
         onTap: onTap,
         child: Column(

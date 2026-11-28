@@ -95,9 +95,7 @@ class SigninViewModel extends BaseViewModel<UiState<SigninData>, SigninIntent> {
       ),
       onSuccess: (session) {
         logDiagnostic('SigninSubmitted success: userId=${session.userId}');
-        emitNavigation(
-          NavigationEffect.go(_coordinator.getHomeDestination()),
-        );
+        emitNavigation(NavigationEffect.go(_coordinator.getHomeDestination()));
       },
       onFailure: (error) => _handleAuthFailure('SigninSubmitted', error),
     );
@@ -109,6 +107,7 @@ class SigninViewModel extends BaseViewModel<UiState<SigninData>, SigninIntent> {
   ) async {
     logDiagnostic('SigninWithGoogleRequested starting signIn');
     await networkAction(
+      showLoader: false,
       emit,
       action: () => _repository.signIn(
         _authStrategyFactory.google(
@@ -118,9 +117,7 @@ class SigninViewModel extends BaseViewModel<UiState<SigninData>, SigninIntent> {
       ),
       onSuccess: (session) {
         logDiagnostic('SigninWithGoogleRequested success: ${session.userId}');
-        emitNavigation(
-          NavigationEffect.go(_coordinator.getHomeDestination()),
-        );
+        emitNavigation(NavigationEffect.go(_coordinator.getHomeDestination()));
       },
       onFailure: (error) =>
           _handleAuthFailure('SigninWithGoogleRequested', error),

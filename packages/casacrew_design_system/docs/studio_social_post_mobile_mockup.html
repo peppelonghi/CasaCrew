@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prepara il tuo post · Casa Crew</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+/* Casa Crew Glass · stili condivisi di componenti e schermate */
+button,input,textarea{font-family:inherit}
+code{font-family:'JetBrains Mono',ui-monospace,monospace}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 50%,rgba(255,255,255,.06)),rgba(24,29,39,.42);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 14px 38px rgba(0,0,0,.24);backdrop-filter:blur(24px) saturate(165%);-webkit-backdrop-filter:blur(24px) saturate(165%)}
+.menu{background:linear-gradient(125deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 46%,rgba(255,255,255,.05)),rgba(24,29,39,.76);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 1px rgba(255,255,255,.15),0 24px 64px rgba(0,0,0,.4);backdrop-filter:blur(28px) saturate(170%);-webkit-backdrop-filter:blur(28px) saturate(170%)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.col{display:flex;flex-direction:column;gap:3px;min-width:0}
+.t{font-size:16px;line-height:24px;font-weight:600}
+.s{font-size:12px;line-height:16px;letter-spacing:.2px;color:#AEB3C1}
+.b{font-size:14px;line-height:20px;color:#D7DAE3}
+.cap{font-size:12px;font-weight:500;color:#AEB3C1}
+.btn{height:44px;padding:0 20px;border-radius:999px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;line-height:20px;color:#F5F6F9;cursor:pointer;background:transparent}
+.pri{background:#0066FF;color:#FFFFFF;border-color:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 20px rgba(0,102,255,.30)}
+.lg{height:52px;padding:0 28px;font-size:16px}
+.sc{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18)}
+.tx{color:#8AB4FF;padding:0 14px}
+.dg{border-color:rgba(255,138,138,.6);color:#FF9C9C}
+.btn[disabled]{background:rgba(255,255,255,.07);color:#8D93A3;box-shadow:none;border-color:rgba(255,255,255,.08);cursor:default}
+.ib{width:44px;height:44px;flex-shrink:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#F5F6F9;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);cursor:pointer}
+.chip{height:36px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:#E3E6EE;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);cursor:pointer}
+.chip.on{background:rgba(0,102,255,.30);border-color:rgba(138,180,255,.6);color:#D6E4FF}
+.seg{display:flex;padding:4px;gap:4px;border-radius:999px;background:rgba(10,13,20,.55);border:1px solid rgba(255,255,255,.12)}
+.seg button{flex:1;height:40px;border-radius:999px;border:1px solid transparent;background:transparent;color:#C3C8D4;font-size:13px;font-weight:500;cursor:pointer;padding:0 6px}
+.seg button.on{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.18);color:#FFFFFF;font-weight:600}
+.st{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid}
+.st i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.ok{color:#9BE3B8;background:rgba(46,160,100,.16);border-color:rgba(155,227,184,.28)}
+.wa{color:#FFD48A;background:rgba(227,164,59,.16);border-color:rgba(255,212,138,.28)}
+.in{color:#A9CBFF;background:rgba(0,102,255,.18);border-color:rgba(169,203,255,.3)}
+.ne{color:#CDD1DB;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+.er{color:#FFB0B0;background:rgba(229,37,41,.18);border-color:rgba(255,176,176,.3)}
+.av{width:40px;height:40px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#D6E4FF;background:rgba(0,102,255,.28);border:1px solid rgba(138,180,255,.4)}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#E3E6EE}
+.fld .box{position:relative;display:flex}
+.fld input,.fld textarea{width:100%;box-sizing:border-box;height:48px;padding:0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.20);background:rgba(10,13,20,.55);color:#F5F6F9;font-size:16px}
+.fld textarea{height:88px;padding:12px 14px;resize:none;line-height:22px}
+.fld .tr{position:absolute;right:13px;top:14px;color:#AEB3C1}
+.fld small{font-size:12px;font-weight:400;color:#AEB3C1}
+.foc input{border:2px solid #8AB4FF;box-shadow:0 0 0 4px rgba(138,180,255,.18)}
+.err input{border:2px solid #FF9C9C}.err small{color:#FF9C9C}
+.dis{color:#8D93A3}.dis input{color:#8D93A3;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)}
+.line{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.line+.line{border-top:1px solid rgba(255,255,255,.10)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.10);font-size:14px}
+.kv span:first-child{color:#AEB3C1}.kv span:last-child{font-variant-numeric:tabular-nums}
+.nav{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:56px;border-radius:999px;font-size:11px;font-weight:500;color:#D1D5DF}
+.nav.on{color:#8AB4FF;background:rgba(255,255,255,.14);font-weight:700}
+.drw{display:flex;align-items:center;gap:12px;height:46px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:500;color:#D1D5DF;border:1px solid transparent}
+.drw.on{color:#8AB4FF;background:rgba(138,180,255,.14);border-color:rgba(138,180,255,.28);font-weight:700}
+.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+/* Schermate e componenti condivisi */
+body{margin:0;background:#14161B}
+a{color:#8AB4FF;text-decoration:none}a:hover{color:#B4CEFF}
+.screen{width:390px;height:844px;box-sizing:border-box;padding:40px 20px 24px;overflow:hidden;display:flex;flex-direction:column;gap:28px;color:#F5F6F9;font-family:Inter,system-ui,sans-serif;background-color:#14161B;background-image:radial-gradient(circle at 88% 6%,rgba(0,102,255,.34),transparent 52%),radial-gradient(circle at 4% 100%,rgba(179,43,69,.26),transparent 48%)}
+.panel{border-radius:22px;padding:20px 16px;display:flex;flex-direction:column;gap:14px}
+.brand{font-size:12px;line-height:16px;font-weight:700;letter-spacing:2.9px;color:#C3C8D4}
+.h-lg{margin:8px 0 0;font-size:32px;line-height:40px;font-weight:700;letter-spacing:-.8px}
+.block{width:100%}
+a.btn{box-sizing:border-box}
+.fld label{cursor:text}
+.fld .box input.has-tr{padding-right:50px}
+.fld .reveal{position:absolute;right:2px;top:2px;width:44px;height:44px;padding:0;border:0;background:transparent;color:#AEB3C1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.check{display:flex;align-items:center;gap:12px;min-height:44px;font-size:13px;line-height:18px;color:#D7DAE3}
+.check input{width:22px;height:22px;margin:0;flex-shrink:0;accent-color:#0066FF}
+/* Studio grafiche */
+.screen.long{height:2440px;padding:24px 16px;gap:16px}
+.eyebrow{font-size:11px;line-height:16px;font-weight:600;letter-spacing:1.2px;color:#AEB3C1}
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
+.swrow{display:flex;align-items:center;gap:12px;min-height:48px;font-size:14px;line-height:20px;color:#F5F6F9}
+.swrow span{flex:1}
+.sw{width:52px;height:44px;flex-shrink:0;padding:0;border:0;background:transparent;display:flex;align-items:center;cursor:pointer}
+.sw i{position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:999px;background:rgba(10,13,20,.55);border:2px solid #8D93A3}
+.sw i::after{content:"";position:absolute;top:6px;left:6px;width:16px;height:16px;border-radius:50%;background:#C3C8D4}
+.sw[aria-checked="true"] i{background:#0066FF;border-color:#0066FF}
+.sw[aria-checked="true"] i::after{top:2px;left:22px;width:24px;height:24px;background:#FFFFFF}
+.upload{display:flex;align-items:center;gap:12px;width:100%;min-height:88px;padding:16px;text-align:left;border:1px dashed rgba(255,255,255,.28);border-radius:14px;background:rgba(255,255,255,.04);color:#AEB3C1;cursor:pointer}
+.upload .t{color:#F5F6F9}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:300px;padding:24px 16px;text-align:center;border:1px dashed rgba(255,255,255,.26);border-radius:14px;background:rgba(10,13,20,.4);color:#AEB3C1}
+.empty .t{color:#F5F6F9}
+/* Template e firma */
+.carousel{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.tcard{position:relative;flex:0 0 184px;display:flex;flex-direction:column;gap:8px;padding:0 14px 16px;text-align:left;border:1px solid rgba(255,255,255,.18);border-radius:22px;background:rgba(255,255,255,.05);color:#F5F6F9;cursor:pointer;font-family:inherit}
+.tcard[aria-checked="true"]{border-color:#8AB4FF}
+.tcard .thumb{display:block;width:108px;align-self:center}
+.tcard .badge{position:absolute;top:14px;right:10px;background:#1D2B27}
+.slider{display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:20px;color:#F5F6F9}
+.slider input{width:100%;height:44px;margin:0;accent-color:#0066FF}
+.fld select{width:100%;box-sizing:border-box;height:48px;padding:0 44px 0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.20);background:rgba(10,13,20,.55);color:#F5F6F9;font:400 16px Inter,system-ui,sans-serif;appearance:none;-webkit-appearance:none}
+.fld select option{background:#272D37;color:#F5F6F9}
+.artboard{width:100%;max-width:326px;align-self:center;border-radius:14px;overflow:hidden}
+/* Bottom sheet social */
+.shot{width:220px;align-self:center;border-radius:14px;overflow:hidden}
+.note{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:14px;border:1px solid rgba(255,212,138,.28);background:rgba(227,164,59,.16)}
+.note .t{color:#FFD48A}
+.warn{margin:0;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);font-size:13px;line-height:18px;color:#D7DAE3}
+.fld textarea.tall{height:220px}
+.sheet-screen{position:relative;padding:24px 16px}
+.veil{position:absolute;inset:0;background:rgba(5,7,12,.62)}
+.sheet-host{position:absolute;left:0;right:0;bottom:0}
+.sheet{height:780px;box-sizing:border-box;border-radius:28px 28px 0 0;border-bottom:0;display:flex;flex-direction:column;color:#F5F6F9}
+.sheet>x-dc-import,.sheet>div{flex-shrink:0}
+.grab{width:36px;height:4px;margin:10px auto 8px;flex-shrink:0;border-radius:999px;background:rgba(255,255,255,.36)}
+.sheet>header{padding:0 16px 12px;flex-shrink:0}
+.sheet>.sheet-body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:12px 16px 20px;border-top:1px solid rgba(255,255,255,.12)}
+.sheet-body>*{flex-shrink:0}
+.sheet-foot{padding:12px 16px 24px;border-top:1px solid rgba(255,255,255,.12);background:rgba(24,29,39,.9)}
+.sheet .shot{width:160px}
+.social-preview,.social-form{display:flex;flex-direction:column;gap:14px}
+.social-preview .s{text-align:center}
+.desk{width:1280px;height:800px;display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif;background-color:#07090D;background-image:radial-gradient(circle at 88% 6%,rgba(0,102,255,.20),transparent 52%),radial-gradient(circle at 4% 100%,rgba(179,43,69,.16),transparent 48%)}
+.wdialog{width:920px;height:720px;box-sizing:border-box;border-radius:28px;display:flex;flex-direction:column;overflow:hidden;color:#F5F6F9}
+.wd-head{flex-shrink:0;padding:20px 24px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.wd-body{flex:1;min-height:0;display:grid;grid-template-columns:360px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.wd-side{padding:24px;border-right:1px solid rgba(255,255,255,.12)}
+.wdialog .social-preview .shot{width:100%}
+.wd-main{min-height:0;overflow-y:auto;padding:16px 24px 24px}
+.wd-foot{flex-shrink:0;display:flex;justify-content:flex-end;padding:14px 24px;border-top:1px solid rgba(255,255,255,.12)}
+
+body{margin:0;display:flex;justify-content:center;font-family:Inter,system-ui,sans-serif}
+a{color:#8AB4FF}a:hover{color:#B4CEFF}
+
+</style>
+</head>
+<body>
+<div class="screen scrim sheet-screen">
+
+<header style="color: #F5F6F9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 6px; padding: 0 4px">
+<div style="display: flex; align-items: center; gap: 10px; padding-bottom: 14px"><span class="brand" style="flex: 1">CASA CREW</span><span class="st ne">Platinum</span><button type="button" class="ib" aria-label="Personalizza aspetto"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 100 18c2 0 1-3 3-3h3c2 0 3-2 3-4a9 9 0 00-9-11zM7.5 11h.01M10 7h.01M15 7h.01"></path></svg></button></div>
+<span class="eyebrow">AGENTE MARKETING / STUDIO GRAFICHE</span>
+<h1 class="h-lg" style="margin: 0">Il prossimo post, pronto da qui.</h1>
+<p class="b" style="margin: 0">Una foto, i dati giusti e il tuo stile.</p>
+<div style="padding-top: 6px"><span class="st ok"><i></i>Bozza salvata online</span></div>
+</header>
+
+<div class="veil" aria-hidden="true"></div>
+<div class="sheet-host">
+<div class="menu sheet" role="dialog" aria-modal="true" aria-label="Prepara il tuo post" style="color: #F5F6F9; font-family: Inter, system-ui, sans-serif">
+<span class="grab" aria-hidden="true"></span>
+
+<header style="display: flex; flex-direction: column; gap: 8px; color: #F5F6F9; font-family: Inter, system-ui, sans-serif"><div style="display: flex; align-items: center; gap: 12px"><h2 style="flex: 1; margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -.3px">Prepara il tuo post</h2><button type="button" class="ib" aria-label="Chiudi"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div><p class="b" style="margin: 0">Controlla la grafica, scegli i canali e modifica il testo. Il salvataggio crea una bozza, senza pubblicarla.</p></header>
+
+<div class="sheet-body">
+
+<div class="social-preview" style="color: #F5F6F9; font-family: Inter, system-ui, sans-serif">
+<div class="shot">
+<div style="width: 100%"><svg role="img" aria-label="Grafica firma" viewBox="0 0 108 135" width="100%" style="display:block;font-family:Inter,sans-serif"><rect width="108" height="135" fill="#FFFFFF"></rect><text x="6" y="10" fill="#162434" font-size="3.4" font-weight="700">MARCO ROSSI</text><rect x="82" y="6" width="21" height="6" fill="#E52529"></rect><text x="92.5" y="10.3" fill="#FFFFFF" font-size="3" font-weight="700" text-anchor="middle">IN VENDITA</text><rect x="6" y="16" width="97" height="76" fill="#C9C6C1"></rect><path d="M6 67.68h97v24.32H6z" fill="#8F8C87"></path><text x="54.5" y="50.2" fill="#4A4742" font-size="5" text-anchor="middle">Foto immobile</text><text x="6" y="101" fill="#162434" font-size="5.6" font-weight="700">VILLA INDIPENDENTE</text><text x="6" y="107" fill="#162434" font-size="3.2">Scogliera · Aci Castello</text><text x="6" y="113" fill="#5A6472" font-size="3">180 MQ · 5 locali · 3 bagni</text><text x="102" y="113" fill="#E52529" font-size="3.8" font-weight="700" text-anchor="end">€ 420.000</text><path d="M6 117H102" stroke="#E52529" stroke-width="0.6"></path><text x="6" y="124" fill="#162434" font-size="3.4" font-weight="700">Marco Rossi</text><text x="6" y="129" fill="#5A6472" font-size="3">Agente immobiliare</text></svg></div>
+</div>
+<p class="s" style="margin: 0">Questa è una copia della grafica al momento della preparazione. Le modifiche successive nello Studio non aggiornano la bozza.</p>
+</div>
+
+
+<div class="social-form" style="color: #F5F6F9; font-family: Inter, system-ui, sans-serif">
+<h3 class="t" style="margin: 8px 0 0">1. Dove vorrai pubblicare?</h3>
+
+<div class="swrow" style="font-family: Inter, system-ui, sans-serif"><span>Instagram</span><button type="button" class="sw" role="switch" aria-checked="true" aria-label="Instagram"><i></i></button></div>
+
+
+<div class="swrow" style="font-family: Inter, system-ui, sans-serif"><span>Pagina Facebook</span><button type="button" class="sw" role="switch" aria-checked="false" aria-label="Pagina Facebook"><i></i></button></div>
+
+
+<label class="fld" style="font-family: Inter, system-ui, sans-serif">Tipo di pubblicazione<span class="box"><select class="has-tr" value="Post nel feed"><option value="Post nel feed">Post nel feed</option><option value="Storia">Storia</option></select><span class="tr" style="pointer-events: none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg></span></span></label>
+
+
+<p class="s" style="margin: 0">Formato adatto ai post su Instagram e Facebook.</p>
+<p class="warn">Nessun account destinatario collegato. La pubblicazione resterà bloccata finché non potremo mostrare e verificare nome e profilo.</p>
+<h3 class="t" style="margin: 8px 0 0">2. Controlla il testo</h3>
+
+<div class="fld" style="font-family: Inter, system-ui, sans-serif"><label for="didascalia">Didascalia</label><textarea id="didascalia" class="tall" maxlength="2200" value="APPENA MESSO IN VENDITA
+Villa indipendente · Aci Castello
+€ 420.000
+180 mq · 5 locali · 3 bagni"></textarea><small>95/2.200 · Testo modificabile</small></div>
+
+
+
+
+<div style="color: #F5F6F9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+
+<button type="button" class="btn sc  block" disabled>Pubblicazione non ancora attiva</button>
+</div>
+
+
+<div style="color: #F5F6F9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+
+<button type="button" class="btn tx  block">Apri le mie bozze social →</button>
+</div>
+
+</div>
+
+</div>
+<div class="sheet-foot">
+<div style="color: #F5F6F9; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+
+<button type="button" class="btn pri  block">Salva bozza</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+document.querySelectorAll('.tcard').forEach(function(c){c.addEventListener('click',function(){document.querySelectorAll('.tcard').forEach(function(o){o.setAttribute('aria-checked',o===c);var b=o.querySelector('.badge');if(b&&o!==c)c.insertBefore(b,c.querySelector('.t'));});});});
+document.querySelectorAll('[role="switch"]').forEach(function(s){
+  s.addEventListener('click',function(){s.setAttribute('aria-checked',s.getAttribute('aria-checked')!=='true');});
+});
+</script>
+</body>
+</html>

@@ -69,6 +69,9 @@ class HomeLocalizationsEn extends HomeLocalizations {
   String get studioImportAction => 'Import';
 
   @override
+  String get studioOpenListing => 'Open listing';
+
+  @override
   String get studioImportOr => 'Or upload photo and details below.';
 
   @override
@@ -97,6 +100,9 @@ class HomeLocalizationsEn extends HomeLocalizations {
   String get studioUploadHint => 'JPG, PNG or WebP · max 12 MB';
 
   @override
+  String get studioRefreshPhotoFromLink => 'Refresh photo from link';
+
+  @override
   String get studioTitleLabel => 'Title *';
 
   @override
@@ -107,6 +113,9 @@ class HomeLocalizationsEn extends HomeLocalizations {
 
   @override
   String get studioContractSale => 'Sale';
+
+  @override
+  String get studioContractRent => 'Rent';
 
   @override
   String get studioCityLabel => 'City *';
@@ -139,7 +148,19 @@ class HomeLocalizationsEn extends HomeLocalizations {
   String get studioPricePeriodNone => 'Not specified';
 
   @override
+  String get studioPricePeriodMonth => 'Per month';
+
+  @override
+  String get studioPricePeriodWeek => 'Per week';
+
+  @override
+  String get studioPricePeriodDay => 'Per day';
+
+  @override
   String get studioEnergyLabel => 'Energy class';
+
+  @override
+  String get studioEnergyHint => 'E.g. G';
 
   @override
   String get studioRefLabel => 'Reference';
@@ -172,6 +193,21 @@ class HomeLocalizationsEn extends HomeLocalizations {
 
   @override
   String get studioDownloadJpg => 'JPG';
+
+  @override
+  String get studioDownloadAction => 'Download';
+
+  @override
+  String get studioExportPngLabel => 'PNG';
+
+  @override
+  String get studioExportJpgLabel => 'JPG';
+
+  @override
+  String get studioExportSuccess => 'Graphic exported.';
+
+  @override
+  String get studioExportError => 'Failed to export graphic.';
 
   @override
   String get studioPreparePost => 'Prepare social post';
@@ -207,4 +243,230 @@ class HomeLocalizationsEn extends HomeLocalizations {
 
   @override
   String get studioWarnMissingCover => 'Cover photo not found.';
+
+  @override
+  String get studioTemplateSelected => 'Selected';
+
+  @override
+  String get studioTemplateComingSoon => 'Coming soon';
+
+  @override
+  String get studioTemplateHint =>
+      'Fonts and colours come from the chosen template.';
+
+  @override
+  String get studioPostKindLabel => 'Graphic type';
+
+  @override
+  String get studioPostKindNew => 'Just listed';
+
+  @override
+  String get studioPostKindOpenHouse => 'Open House';
+
+  @override
+  String get studioPostKindSold => 'Sold in XX days';
+
+  @override
+  String get studioOpenHouseDateLabel => 'Open House date';
+
+  @override
+  String get studioOpenHouseDateHint => 'Select date';
+
+  @override
+  String get studioOpenHouseStartLabel => 'From';
+
+  @override
+  String get studioOpenHouseEndLabel => 'To';
+
+  @override
+  String get studioSoldDaysLabel => 'Days to sell';
+
+  @override
+  String get studioSoldDaysHint => 'E.g. 14';
+
+  @override
+  String get studioFormatLabel => 'Graphic format';
+
+  @override
+  String get studioFormatVertical => 'Vertical post · 1080 × 1350';
+
+  @override
+  String get studioFormatSquare => 'Square post · 1080 × 1080';
+
+  @override
+  String get studioFormatStory => 'Story · 1080 × 1920';
+
+  @override
+  String get studioCropHint =>
+      'The photo fills the full width. Adjust framing to choose what to show.';
+
+  @override
+  String get studioCropXLabel => 'Horizontal framing';
+
+  @override
+  String get studioCropYLabel => 'Vertical framing';
+
+  @override
+  String studioPercentValue(int value) {
+    return '$value%';
+  }
+
+  @override
+  String studioPreviewDimensions(int width, int height) {
+    return '$width × $height px';
+  }
+
+  @override
+  String get studioShowPriceLabel => 'Show price';
+
+  @override
+  String get studioShowFactsLabel => 'Show area, rooms, and bathrooms';
+
+  @override
+  String get studioSignatureRestoreDemo => 'Restore sample signature';
+
+  @override
+  String get studioSignaturePortraitNote =>
+      'Upload a cut-out PNG portrait: transparency is preserved. In Classic Platinum the agent overlaps the photo and blue band.';
+
+  @override
+  String get studioBrandNameLabel => 'Agent or agency name';
+
+  @override
+  String get studioBrandContactLabel => 'Contact to display';
+
+  @override
+  String get studioBrandContactHint => 'Phone, email, or website';
+
+  @override
+  String get studioBrandRoleLabel => 'Role';
+
+  @override
+  String get studioBrandRoleHint => 'E.g. Real estate agent';
+
+  @override
+  String get studioUploadPortrait => 'Upload portrait';
+
+  @override
+  String get studioReplacePortrait => 'Replace portrait';
+
+  @override
+  String get studioPortraitHint => 'Cut-out PNG · transparent background';
+
+  @override
+  String get studioPortraitLoaded => 'Portrait uploaded';
+
+  @override
+  String get studioRemovePortrait => 'Remove portrait';
+
+  @override
+  String get studioPortraitAdjustTitle => 'Adjust portrait';
+
+  @override
+  String get studioPortraitScaleLabel => 'Portrait height';
+
+  @override
+  String get studioPortraitXLabel => 'Horizontal position';
+
+  @override
+  String get studioPortraitYLabel => 'Vertical position';
+
+  @override
+  String get studioPortraitAdjustNote =>
+      'Check the preview and keep text and logo clear.';
+
+  @override
+  String get studioResetPortraitPosition => 'Reset position';
+
+  @override
+  String get studioUploadLogo => 'Upload your logo';
+
+  @override
+  String get studioReplaceLogo => 'Replace logo';
+
+  @override
+  String get studioLogoHint => 'JPG, PNG, or WebP';
+
+  @override
+  String get studioLogoLoaded => 'Logo uploaded';
+
+  @override
+  String get studioRemoveLogo => 'Remove logo';
+
+  @override
+  String get studioLogoOnDarkLabel => 'Dark background for a light logo';
+
+  @override
+  String get studioTryOtherPlatinumLogo =>
+      'Try the other Platinum logo version';
+
+  @override
+  String get studioSignatureFooter =>
+      'Signature, photo, and latest draft are saved in your personal archive.';
+
+  @override
+  String get studioSocialTitle => 'Prepare your post';
+
+  @override
+  String get studioSocialSubtitle =>
+      'Review the graphic, choose your channels, and edit the text. Saving creates a draft without publishing.';
+
+  @override
+  String get studioSocialPreviewNote =>
+      'This is a snapshot of the graphic at preparation time. Later edits in Studio won\'t update the draft.';
+
+  @override
+  String get studioSocialChannelsTitle => '1. Where will you publish?';
+
+  @override
+  String get studioSocialInstagram => 'Instagram';
+
+  @override
+  String get studioSocialFacebook => 'Facebook Page';
+
+  @override
+  String get studioSocialPublishTypeLabel => 'Post type';
+
+  @override
+  String get studioSocialPublishFeed => 'Feed post';
+
+  @override
+  String get studioSocialPublishStory => 'Story';
+
+  @override
+  String get studioSocialChannelHint =>
+      'Format suited for Instagram and Facebook posts.';
+
+  @override
+  String get studioSocialNoAccountWarning =>
+      'No destination account connected. Publishing stays locked until we can display and verify name and profile.';
+
+  @override
+  String get studioSocialTextTitle => '2. Review the text';
+
+  @override
+  String get studioSocialCaptionLabel => 'Caption';
+
+  @override
+  String studioSocialCaptionHelper(int count) {
+    return '$count/2,200 · Editable text';
+  }
+
+  @override
+  String get studioSocialPublishDisabled => 'Publishing not active yet';
+
+  @override
+  String get studioSocialOpenDrafts => 'Open my social drafts →';
+
+  @override
+  String get studioSocialDraftSaved => 'Draft saved.';
+
+  @override
+  String get studioTemplatesErrorTitle => 'Templates unavailable';
+
+  @override
+  String get studioTemplatesErrorMessage => 'I can\'t load the templates.';
+
+  @override
+  String get studioRetry => 'Try again';
 }

@@ -218,6 +218,12 @@ abstract class HomeLocalizations {
   /// **'Import'**
   String get studioImportAction;
 
+  /// No description provided for @studioOpenListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Open listing'**
+  String get studioOpenListing;
+
   /// No description provided for @studioImportOr.
   ///
   /// In en, this message translates to:
@@ -272,6 +278,12 @@ abstract class HomeLocalizations {
   /// **'JPG, PNG or WebP · max 12 MB'**
   String get studioUploadHint;
 
+  /// No description provided for @studioRefreshPhotoFromLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh photo from link'**
+  String get studioRefreshPhotoFromLink;
+
   /// No description provided for @studioTitleLabel.
   ///
   /// In en, this message translates to:
@@ -295,6 +307,12 @@ abstract class HomeLocalizations {
   /// In en, this message translates to:
   /// **'Sale'**
   String get studioContractSale;
+
+  /// No description provided for @studioContractRent.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent'**
+  String get studioContractRent;
 
   /// No description provided for @studioCityLabel.
   ///
@@ -356,11 +374,35 @@ abstract class HomeLocalizations {
   /// **'Not specified'**
   String get studioPricePeriodNone;
 
+  /// No description provided for @studioPricePeriodMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Per month'**
+  String get studioPricePeriodMonth;
+
+  /// No description provided for @studioPricePeriodWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Per week'**
+  String get studioPricePeriodWeek;
+
+  /// No description provided for @studioPricePeriodDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Per day'**
+  String get studioPricePeriodDay;
+
   /// No description provided for @studioEnergyLabel.
   ///
   /// In en, this message translates to:
   /// **'Energy class'**
   String get studioEnergyLabel;
+
+  /// No description provided for @studioEnergyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. G'**
+  String get studioEnergyHint;
 
   /// No description provided for @studioRefLabel.
   ///
@@ -421,6 +463,36 @@ abstract class HomeLocalizations {
   /// In en, this message translates to:
   /// **'JPG'**
   String get studioDownloadJpg;
+
+  /// No description provided for @studioDownloadAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get studioDownloadAction;
+
+  /// No description provided for @studioExportPngLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PNG'**
+  String get studioExportPngLabel;
+
+  /// No description provided for @studioExportJpgLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'JPG'**
+  String get studioExportJpgLabel;
+
+  /// No description provided for @studioExportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphic exported.'**
+  String get studioExportSuccess;
+
+  /// No description provided for @studioExportError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to export graphic.'**
+  String get studioExportError;
 
   /// No description provided for @studioPreparePost.
   ///
@@ -487,6 +559,426 @@ abstract class HomeLocalizations {
   /// In en, this message translates to:
   /// **'Cover photo not found.'**
   String get studioWarnMissingCover;
+
+  /// No description provided for @studioTemplateSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get studioTemplateSelected;
+
+  /// No description provided for @studioTemplateComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get studioTemplateComingSoon;
+
+  /// No description provided for @studioTemplateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fonts and colours come from the chosen template.'**
+  String get studioTemplateHint;
+
+  /// No description provided for @studioPostKindLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphic type'**
+  String get studioPostKindLabel;
+
+  /// No description provided for @studioPostKindNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Just listed'**
+  String get studioPostKindNew;
+
+  /// No description provided for @studioPostKindOpenHouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Open House'**
+  String get studioPostKindOpenHouse;
+
+  /// No description provided for @studioPostKindSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold in XX days'**
+  String get studioPostKindSold;
+
+  /// No description provided for @studioOpenHouseDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open House date'**
+  String get studioOpenHouseDateLabel;
+
+  /// No description provided for @studioOpenHouseDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date'**
+  String get studioOpenHouseDateHint;
+
+  /// No description provided for @studioOpenHouseStartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get studioOpenHouseStartLabel;
+
+  /// No description provided for @studioOpenHouseEndLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get studioOpenHouseEndLabel;
+
+  /// No description provided for @studioSoldDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Days to sell'**
+  String get studioSoldDaysLabel;
+
+  /// No description provided for @studioSoldDaysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. 14'**
+  String get studioSoldDaysHint;
+
+  /// No description provided for @studioFormatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphic format'**
+  String get studioFormatLabel;
+
+  /// No description provided for @studioFormatVertical.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical post · 1080 × 1350'**
+  String get studioFormatVertical;
+
+  /// No description provided for @studioFormatSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'Square post · 1080 × 1080'**
+  String get studioFormatSquare;
+
+  /// No description provided for @studioFormatStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Story · 1080 × 1920'**
+  String get studioFormatStory;
+
+  /// No description provided for @studioCropHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo fills the full width. Adjust framing to choose what to show.'**
+  String get studioCropHint;
+
+  /// No description provided for @studioCropXLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal framing'**
+  String get studioCropXLabel;
+
+  /// No description provided for @studioCropYLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical framing'**
+  String get studioCropYLabel;
+
+  /// No description provided for @studioPercentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String studioPercentValue(int value);
+
+  /// No description provided for @studioPreviewDimensions.
+  ///
+  /// In en, this message translates to:
+  /// **'{width} × {height} px'**
+  String studioPreviewDimensions(int width, int height);
+
+  /// No description provided for @studioShowPriceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show price'**
+  String get studioShowPriceLabel;
+
+  /// No description provided for @studioShowFactsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show area, rooms, and bathrooms'**
+  String get studioShowFactsLabel;
+
+  /// No description provided for @studioSignatureRestoreDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore sample signature'**
+  String get studioSignatureRestoreDemo;
+
+  /// No description provided for @studioSignaturePortraitNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a cut-out PNG portrait: transparency is preserved. In Classic Platinum the agent overlaps the photo and blue band.'**
+  String get studioSignaturePortraitNote;
+
+  /// No description provided for @studioBrandNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent or agency name'**
+  String get studioBrandNameLabel;
+
+  /// No description provided for @studioBrandContactLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact to display'**
+  String get studioBrandContactLabel;
+
+  /// No description provided for @studioBrandContactHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone, email, or website'**
+  String get studioBrandContactHint;
+
+  /// No description provided for @studioBrandRoleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get studioBrandRoleLabel;
+
+  /// No description provided for @studioBrandRoleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. Real estate agent'**
+  String get studioBrandRoleHint;
+
+  /// No description provided for @studioUploadPortrait.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload portrait'**
+  String get studioUploadPortrait;
+
+  /// No description provided for @studioReplacePortrait.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace portrait'**
+  String get studioReplacePortrait;
+
+  /// No description provided for @studioPortraitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cut-out PNG · transparent background'**
+  String get studioPortraitHint;
+
+  /// No description provided for @studioPortraitLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Portrait uploaded'**
+  String get studioPortraitLoaded;
+
+  /// No description provided for @studioRemovePortrait.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove portrait'**
+  String get studioRemovePortrait;
+
+  /// No description provided for @studioPortraitAdjustTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust portrait'**
+  String get studioPortraitAdjustTitle;
+
+  /// No description provided for @studioPortraitScaleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Portrait height'**
+  String get studioPortraitScaleLabel;
+
+  /// No description provided for @studioPortraitXLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal position'**
+  String get studioPortraitXLabel;
+
+  /// No description provided for @studioPortraitYLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical position'**
+  String get studioPortraitYLabel;
+
+  /// No description provided for @studioPortraitAdjustNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the preview and keep text and logo clear.'**
+  String get studioPortraitAdjustNote;
+
+  /// No description provided for @studioResetPortraitPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset position'**
+  String get studioResetPortraitPosition;
+
+  /// No description provided for @studioUploadLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload your logo'**
+  String get studioUploadLogo;
+
+  /// No description provided for @studioReplaceLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace logo'**
+  String get studioReplaceLogo;
+
+  /// No description provided for @studioLogoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'JPG, PNG, or WebP'**
+  String get studioLogoHint;
+
+  /// No description provided for @studioLogoLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Logo uploaded'**
+  String get studioLogoLoaded;
+
+  /// No description provided for @studioRemoveLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove logo'**
+  String get studioRemoveLogo;
+
+  /// No description provided for @studioLogoOnDarkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark background for a light logo'**
+  String get studioLogoOnDarkLabel;
+
+  /// No description provided for @studioTryOtherPlatinumLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the other Platinum logo version'**
+  String get studioTryOtherPlatinumLogo;
+
+  /// No description provided for @studioSignatureFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature, photo, and latest draft are saved in your personal archive.'**
+  String get studioSignatureFooter;
+
+  /// No description provided for @studioSocialTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare your post'**
+  String get studioSocialTitle;
+
+  /// No description provided for @studioSocialSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the graphic, choose your channels, and edit the text. Saving creates a draft without publishing.'**
+  String get studioSocialSubtitle;
+
+  /// No description provided for @studioSocialPreviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a snapshot of the graphic at preparation time. Later edits in Studio won\'t update the draft.'**
+  String get studioSocialPreviewNote;
+
+  /// No description provided for @studioSocialChannelsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Where will you publish?'**
+  String get studioSocialChannelsTitle;
+
+  /// No description provided for @studioSocialInstagram.
+  ///
+  /// In en, this message translates to:
+  /// **'Instagram'**
+  String get studioSocialInstagram;
+
+  /// No description provided for @studioSocialFacebook.
+  ///
+  /// In en, this message translates to:
+  /// **'Facebook Page'**
+  String get studioSocialFacebook;
+
+  /// No description provided for @studioSocialPublishTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Post type'**
+  String get studioSocialPublishTypeLabel;
+
+  /// No description provided for @studioSocialPublishFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed post'**
+  String get studioSocialPublishFeed;
+
+  /// No description provided for @studioSocialPublishStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Story'**
+  String get studioSocialPublishStory;
+
+  /// No description provided for @studioSocialChannelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Format suited for Instagram and Facebook posts.'**
+  String get studioSocialChannelHint;
+
+  /// No description provided for @studioSocialNoAccountWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'No destination account connected. Publishing stays locked until we can display and verify name and profile.'**
+  String get studioSocialNoAccountWarning;
+
+  /// No description provided for @studioSocialTextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Review the text'**
+  String get studioSocialTextTitle;
+
+  /// No description provided for @studioSocialCaptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Caption'**
+  String get studioSocialCaptionLabel;
+
+  /// No description provided for @studioSocialCaptionHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/2,200 · Editable text'**
+  String studioSocialCaptionHelper(int count);
+
+  /// No description provided for @studioSocialPublishDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishing not active yet'**
+  String get studioSocialPublishDisabled;
+
+  /// No description provided for @studioSocialOpenDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Open my social drafts →'**
+  String get studioSocialOpenDrafts;
+
+  /// No description provided for @studioSocialDraftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft saved.'**
+  String get studioSocialDraftSaved;
+
+  /// No description provided for @studioTemplatesErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Templates unavailable'**
+  String get studioTemplatesErrorTitle;
+
+  /// No description provided for @studioTemplatesErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'I can\'t load the templates.'**
+  String get studioTemplatesErrorMessage;
+
+  /// No description provided for @studioRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get studioRetry;
 }
 
 class _HomeLocalizationsDelegate

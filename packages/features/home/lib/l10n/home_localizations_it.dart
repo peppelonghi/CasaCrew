@@ -69,6 +69,9 @@ class HomeLocalizationsIt extends HomeLocalizations {
   String get studioImportAction => 'Importa';
 
   @override
+  String get studioOpenListing => 'Apri annuncio';
+
+  @override
   String get studioImportOr => 'Oppure carica foto e dati qui sotto.';
 
   @override
@@ -97,6 +100,9 @@ class HomeLocalizationsIt extends HomeLocalizations {
   String get studioUploadHint => 'JPG, PNG o WebP · massimo 12 MB';
 
   @override
+  String get studioRefreshPhotoFromLink => 'Aggiorna foto dal link';
+
+  @override
   String get studioTitleLabel => 'Titolo *';
 
   @override
@@ -107,6 +113,9 @@ class HomeLocalizationsIt extends HomeLocalizations {
 
   @override
   String get studioContractSale => 'Vendita';
+
+  @override
+  String get studioContractRent => 'Affitto';
 
   @override
   String get studioCityLabel => 'Città *';
@@ -139,7 +148,19 @@ class HomeLocalizationsIt extends HomeLocalizations {
   String get studioPricePeriodNone => 'Non indicato';
 
   @override
+  String get studioPricePeriodMonth => 'Al mese';
+
+  @override
+  String get studioPricePeriodWeek => 'A settimana';
+
+  @override
+  String get studioPricePeriodDay => 'Al giorno';
+
+  @override
   String get studioEnergyLabel => 'Classe energetica';
+
+  @override
+  String get studioEnergyHint => 'Es. G';
 
   @override
   String get studioRefLabel => 'Riferimento';
@@ -172,6 +193,22 @@ class HomeLocalizationsIt extends HomeLocalizations {
 
   @override
   String get studioDownloadJpg => 'JPG';
+
+  @override
+  String get studioDownloadAction => 'Scarica';
+
+  @override
+  String get studioExportPngLabel => 'PNG';
+
+  @override
+  String get studioExportJpgLabel => 'JPG';
+
+  @override
+  String get studioExportSuccess => 'Grafica esportata.';
+
+  @override
+  String get studioExportError =>
+      'Errore durante l’esportazione della grafica.';
 
   @override
   String get studioPreparePost => 'Prepara post social';
@@ -207,4 +244,230 @@ class HomeLocalizationsIt extends HomeLocalizations {
 
   @override
   String get studioWarnMissingCover => 'Foto di copertina non trovata.';
+
+  @override
+  String get studioTemplateSelected => 'Selezionato';
+
+  @override
+  String get studioTemplateComingSoon => 'In arrivo';
+
+  @override
+  String get studioTemplateHint =>
+      'Font e colori sono definiti dal template scelto.';
+
+  @override
+  String get studioPostKindLabel => 'Tipo di grafica';
+
+  @override
+  String get studioPostKindNew => 'Appena messo in vendita';
+
+  @override
+  String get studioPostKindOpenHouse => 'Open House';
+
+  @override
+  String get studioPostKindSold => 'Venduto in XX giorni';
+
+  @override
+  String get studioOpenHouseDateLabel => 'Data Open House';
+
+  @override
+  String get studioOpenHouseDateHint => 'Seleziona data';
+
+  @override
+  String get studioOpenHouseStartLabel => 'Dalle';
+
+  @override
+  String get studioOpenHouseEndLabel => 'Alle';
+
+  @override
+  String get studioSoldDaysLabel => 'Giorni alla vendita';
+
+  @override
+  String get studioSoldDaysHint => 'Es. 14';
+
+  @override
+  String get studioFormatLabel => 'Formato della grafica';
+
+  @override
+  String get studioFormatVertical => 'Post verticale · 1080 × 1350';
+
+  @override
+  String get studioFormatSquare => 'Post quadrato · 1080 × 1080';
+
+  @override
+  String get studioFormatStory => 'Storia · 1080 × 1920';
+
+  @override
+  String get studioCropHint =>
+      'La foto riempie tutta la larghezza. Sposta l’inquadratura per scegliere la parte da mostrare.';
+
+  @override
+  String get studioCropXLabel => 'Inquadratura orizzontale';
+
+  @override
+  String get studioCropYLabel => 'Inquadratura verticale';
+
+  @override
+  String studioPercentValue(int value) {
+    return '$value%';
+  }
+
+  @override
+  String studioPreviewDimensions(int width, int height) {
+    return '$width × $height px';
+  }
+
+  @override
+  String get studioShowPriceLabel => 'Mostra il prezzo';
+
+  @override
+  String get studioShowFactsLabel => 'Mostra superficie, locali e bagni';
+
+  @override
+  String get studioSignatureRestoreDemo => 'Ripristina firma di esempio';
+
+  @override
+  String get studioSignaturePortraitNote =>
+      'Carica un ritratto PNG già scontornato: la trasparenza viene mantenuta. In Platinum classico il consulente si sovrappone alla foto e alla fascia blu.';
+
+  @override
+  String get studioBrandNameLabel => 'Nome agente o agenzia';
+
+  @override
+  String get studioBrandContactLabel => 'Contatto da mostrare';
+
+  @override
+  String get studioBrandContactHint => 'Telefono, email o sito';
+
+  @override
+  String get studioBrandRoleLabel => 'Qualifica';
+
+  @override
+  String get studioBrandRoleHint => 'Es. Agente immobiliare';
+
+  @override
+  String get studioUploadPortrait => 'Carica il ritratto';
+
+  @override
+  String get studioReplacePortrait => 'Sostituisci il ritratto';
+
+  @override
+  String get studioPortraitHint => 'PNG scontornato · sfondo trasparente';
+
+  @override
+  String get studioPortraitLoaded => 'Ritratto caricato';
+
+  @override
+  String get studioRemovePortrait => 'Rimuovi ritratto';
+
+  @override
+  String get studioPortraitAdjustTitle => 'Regola il ritratto';
+
+  @override
+  String get studioPortraitScaleLabel => 'Altezza del ritratto';
+
+  @override
+  String get studioPortraitXLabel => 'Posizione laterale';
+
+  @override
+  String get studioPortraitYLabel => 'Posizione verticale';
+
+  @override
+  String get studioPortraitAdjustNote =>
+      'Controlla l’anteprima e lascia liberi testi e logo.';
+
+  @override
+  String get studioResetPortraitPosition => 'Ripristina posizione';
+
+  @override
+  String get studioUploadLogo => 'Carica il tuo logo';
+
+  @override
+  String get studioReplaceLogo => 'Sostituisci il logo';
+
+  @override
+  String get studioLogoHint => 'JPG, PNG o WebP';
+
+  @override
+  String get studioLogoLoaded => 'Logo caricato';
+
+  @override
+  String get studioRemoveLogo => 'Rimuovi logo';
+
+  @override
+  String get studioLogoOnDarkLabel => 'Sfondo scuro per un logo chiaro';
+
+  @override
+  String get studioTryOtherPlatinumLogo =>
+      'Prova l’altra versione del logo Platinum';
+
+  @override
+  String get studioSignatureFooter =>
+      'Firma, foto e ultima bozza vengono salvate nel tuo archivio personale.';
+
+  @override
+  String get studioSocialTitle => 'Prepara il tuo post';
+
+  @override
+  String get studioSocialSubtitle =>
+      'Controlla la grafica, scegli i canali e modifica il testo. Il salvataggio crea una bozza, senza pubblicarla.';
+
+  @override
+  String get studioSocialPreviewNote =>
+      'Questa è una copia della grafica al momento della preparazione. Le modifiche successive nello Studio non aggiornano la bozza.';
+
+  @override
+  String get studioSocialChannelsTitle => '1. Dove vorrai pubblicare?';
+
+  @override
+  String get studioSocialInstagram => 'Instagram';
+
+  @override
+  String get studioSocialFacebook => 'Pagina Facebook';
+
+  @override
+  String get studioSocialPublishTypeLabel => 'Tipo di pubblicazione';
+
+  @override
+  String get studioSocialPublishFeed => 'Post nel feed';
+
+  @override
+  String get studioSocialPublishStory => 'Storia';
+
+  @override
+  String get studioSocialChannelHint =>
+      'Formato adatto ai post su Instagram e Facebook.';
+
+  @override
+  String get studioSocialNoAccountWarning =>
+      'Nessun account destinatario collegato. La pubblicazione resterà bloccata finché non potremo mostrare e verificare nome e profilo.';
+
+  @override
+  String get studioSocialTextTitle => '2. Controlla il testo';
+
+  @override
+  String get studioSocialCaptionLabel => 'Didascalia';
+
+  @override
+  String studioSocialCaptionHelper(int count) {
+    return '$count/2.200 · Testo modificabile';
+  }
+
+  @override
+  String get studioSocialPublishDisabled => 'Pubblicazione non ancora attiva';
+
+  @override
+  String get studioSocialOpenDrafts => 'Apri le mie bozze social →';
+
+  @override
+  String get studioSocialDraftSaved => 'Bozza salvata.';
+
+  @override
+  String get studioTemplatesErrorTitle => 'Template non disponibili';
+
+  @override
+  String get studioTemplatesErrorMessage => 'Non riesco a caricare i template.';
+
+  @override
+  String get studioRetry => 'Riprova';
 }

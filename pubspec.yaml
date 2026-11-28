@@ -11,6 +11,7 @@ workspace:
   - packages/casacrew_local
   - packages/casacrew_navigation
   - packages/casacrew_network
+  - packages/casacrew_graphics
   - packages/casacrew_test_utils
   - packages/features/splash
   - packages/features/debug

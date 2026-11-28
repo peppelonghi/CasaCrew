@@ -18,6 +18,7 @@ class HomeShellScreen
          viewModel: viewModel,
          safeAreaTop: false,
          safeAreaBottom: false,
+         screenPadding: EdgeInsets.zero,
          backgroundBuilder: (_, child) => CrewBackdrop(child: child),
          onEvent: (context, event) => _handleEvent(context, event, viewModel),
          compactBuilder: (context, state, vm, _) => _HomeShellContent(

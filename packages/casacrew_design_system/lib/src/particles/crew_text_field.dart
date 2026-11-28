@@ -214,6 +214,100 @@ class CrewDropdownField extends StatelessWidget {
   }
 }
 
+/// Glass-styled dropdown field matching [CrewTextField]'s exact dimensions and style.
+class CrewSelectField<T> extends StatelessWidget {
+  final String label;
+  final T value;
+  final List<DropdownMenuItem<T>> items;
+  final ValueChanged<T?>? onChanged;
+  final bool enabled;
+
+  const CrewSelectField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.items,
+    required this.onChanged,
+    this.enabled = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final crew = Theme.of(context).extension<CrewColors>() ?? CrewColors.dark;
+    final disabledFg = scheme.onSurface.withValues(alpha: 0.38);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CrewText.labelMedium(
+          label,
+          color: enabled ? scheme.onSurface : disabledFg,
+        ),
+        const SizedBox(height: 6),
+        DropdownButtonFormField<T>(
+          key: ValueKey(value),
+          initialValue: value,
+          items: items,
+          onChanged: enabled ? onChanged : null,
+          isExpanded: true,
+          dropdownColor: crew.glassOverlay,
+          icon: Icon(
+            Icons.keyboard_arrow_down_rounded,
+            size: CasacrewIconSize.m,
+            color: crew.textSecondary,
+          ),
+          style: CrewText.styleFor(
+            CrewTextRole.bodyLarge,
+            context: context,
+            color: enabled ? scheme.onSurface : disabledFg,
+          ),
+          decoration: InputDecoration(
+            isDense: true,
+            filled: true,
+            fillColor: enabled
+                ? crew.fieldFill
+                : scheme.onSurface.withValues(alpha: 0.04),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: CasacrewRadius.brField,
+              borderSide: BorderSide(
+                color: crew.fieldBorder,
+                width: CasacrewBorderWidth.kCasacrewBorderWidthThin,
+              ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: CasacrewRadius.brField,
+              borderSide: BorderSide(
+                color: crew.fieldBorder,
+                width: CasacrewBorderWidth.kCasacrewBorderWidthThin,
+              ),
+            ),
+            disabledBorder: OutlineInputBorder(
+              borderRadius: CasacrewRadius.brField,
+              borderSide: BorderSide(
+                color: scheme.outlineVariant,
+                width: CasacrewBorderWidth.kCasacrewBorderWidthThin,
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: CasacrewRadius.brField,
+              borderSide: BorderSide(
+                color: crew.link,
+                width: CasacrewBorderWidth.kCasacrewBorderWidthMedium,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// Multiline text area built on [CrewTextField].
 class CrewTextArea extends StatelessWidget {
   final String label;

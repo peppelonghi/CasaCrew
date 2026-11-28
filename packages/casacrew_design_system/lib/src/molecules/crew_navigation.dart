@@ -182,37 +182,39 @@ class CrewSidebar extends StatelessWidget {
       width: CrewBreakpoints.sidebarWidth,
       borderRadius: CasacrewRadius.brDialog,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-            child: CrewText.titleLarge(brandTitle),
-          ),
-          for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const SizedBox(height: 3),
-            _SidebarItem(
-              item: items[i],
-              isSelected: i == selectedIndex,
-              onTap: () => onSelected(i),
-            ),
-          ],
-          if (onMorePressed != null) ...[
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-              child: Divider(height: 1, color: crew.glassPanelBorder),
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+              child: CrewText.titleLarge(brandTitle),
             ),
-            _SidebarItem(
-              item: CrewNavItem(
-                label: moreLabel ?? 'Altro',
-                icon: Icons.more_horiz_rounded,
+            for (var i = 0; i < items.length; i++) ...[
+              if (i > 0) const SizedBox(height: 3),
+              _SidebarItem(
+                item: items[i],
+                isSelected: i == selectedIndex,
+                onTap: () => onSelected(i),
               ),
-              isSelected: false,
-              onTap: onMorePressed!,
-            ),
+            ],
+            if (onMorePressed != null) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+                child: Divider(height: 1, color: crew.glassPanelBorder),
+              ),
+              _SidebarItem(
+                item: CrewNavItem(
+                  label: moreLabel ?? 'Altro',
+                  icon: Icons.more_horiz_rounded,
+                ),
+                isSelected: false,
+                onTap: onMorePressed!,
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

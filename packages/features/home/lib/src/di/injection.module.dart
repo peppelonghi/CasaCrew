@@ -49,6 +49,7 @@ class CasacrewHomePackageModule extends _i526.MicroPackageModule {
     gh.factory<_i957.StudioViewModel>(() => homeInjectionModule.studioViewModel(
           gh<_i668.ConnectivityService>(),
           gh<_i139.ListingImportRepository>(),
+          gh<_i139.GraphicTemplateRepository>(),
         ));
   }
 }
