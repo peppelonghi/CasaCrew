@@ -189,3 +189,4 @@ valore aggiungi la chiave nei tre file e una costante in `AppEnvironment`.
 - Side effects (navigation/dialogs/snackbars) as `UiEffect`s (`emitNavigation`, `FailureEffect`) on the `uiEvents` channel.
 - Features never import `network`/`local` directly — always go through domain
   repositories.
+# casa_crew
