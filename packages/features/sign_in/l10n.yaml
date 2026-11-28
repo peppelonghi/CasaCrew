@@ -1,0 +1,5 @@
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: signin_localizations.dart
+output-class: SigninLocalizations
+synthetic-package: false

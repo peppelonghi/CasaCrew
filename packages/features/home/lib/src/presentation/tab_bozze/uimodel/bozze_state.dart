@@ -1,0 +1,3 @@
+class BozzeData {
+  const BozzeData();
+}

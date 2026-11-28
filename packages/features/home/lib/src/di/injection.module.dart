@@ -1,0 +1,56 @@
+//@GeneratedMicroModule;CasacrewHomePackageModule;package:casacrew_home/src/di/injection.module.dart
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint
+// coverage:ignore-file
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+
+import 'dart:async' as _i687;
+
+import 'package:casacrew_core/casacrew_core.dart' as _i668;
+import 'package:casacrew_domain/casacrew_domain.dart' as _i139;
+import 'package:casacrew_home/src/di/injection.dart' as _i784;
+import 'package:casacrew_home/src/presentation/home_shell/viewmodel/home_shell_viewmodel.dart'
+    as _i782;
+import 'package:casacrew_home/src/presentation/home_view/viewmodel/home_viewmodel.dart'
+    as _i461;
+import 'package:casacrew_home/src/presentation/tab_bozze/viewmodel/bozze_viewmodel.dart'
+    as _i314;
+import 'package:casacrew_home/src/presentation/tab_studio/viewmodel/studio_viewmodel.dart'
+    as _i957;
+import 'package:casacrew_home/src/presentation/tab_team/viewmodel/team_viewmodel.dart'
+    as _i971;
+import 'package:casacrew_home/src/routing/home_coordinator.dart' as _i73;
+import 'package:casacrew_home/src/routing/home_routing_module.dart' as _i466;
+import 'package:casacrew_navigation/casacrew_navigation.dart' as _i119;
+import 'package:injectable/injectable.dart' as _i526;
+
+class CasacrewHomePackageModule extends _i526.MicroPackageModule {
+// initializes the registration of main-scope dependencies inside of GetIt
+  @override
+  _i687.FutureOr<void> init(_i526.GetItHelper gh) {
+    final homeInjectionModule = _$HomeInjectionModule();
+    gh.lazySingleton<_i119.NavigationGraph>(
+      () => _i466.HomeRoutingModule(),
+      instanceName: 'home',
+    );
+    gh.factory<_i782.HomeShellViewModel>(
+        () => homeInjectionModule.homeShellViewModel(
+              gh<_i668.ConnectivityService>(),
+              gh<_i139.SessionRepository>(),
+              gh<_i73.HomeCoordinator>(),
+            ));
+    gh.factory<_i461.HomeViewModel>(() =>
+        homeInjectionModule.homeViewModel(gh<_i668.ConnectivityService>()));
+    gh.factory<_i971.TeamViewModel>(() =>
+        homeInjectionModule.teamViewModel(gh<_i668.ConnectivityService>()));
+    gh.factory<_i314.BozzeViewModel>(() =>
+        homeInjectionModule.bozzeViewModel(gh<_i668.ConnectivityService>()));
+    gh.factory<_i957.StudioViewModel>(() => homeInjectionModule.studioViewModel(
+          gh<_i668.ConnectivityService>(),
+          gh<_i139.ListingImportRepository>(),
+        ));
+  }
+}
+
+class _$HomeInjectionModule extends _i784.HomeInjectionModule {}

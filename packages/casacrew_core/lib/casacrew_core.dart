@@ -32,6 +32,7 @@ export 'src/base/ui_event.dart';
 // NB: BaseScreen/StreamListener sono stati spostati in casacrew_design_system
 // (presentazione), così core non dipende più da widget/token UI.
 export 'src/viewmodel/base_view_model.dart';
+export 'package:flutter_bloc/flutter_bloc.dart' show Emitter;
 export 'src/viewmodel/screen_view_model.dart';
 export 'src/viewmodel/base_entry_point_view_model.dart';
 export 'src/state/entry_point_state.dart';

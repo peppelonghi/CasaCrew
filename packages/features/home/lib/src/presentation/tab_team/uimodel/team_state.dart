@@ -1,0 +1,3 @@
+class TeamData {
+  const TeamData();
+}

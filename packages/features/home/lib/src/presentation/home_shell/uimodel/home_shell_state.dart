@@ -1,0 +1,3 @@
+class HomeShellData {
+  const HomeShellData();
+}

@@ -16,6 +16,14 @@ class SessionExpiredError extends CasacrewError<dynamic> {
     : super('Session expired', code: 'session_expired');
 }
 
+class NoInvitation extends CasacrewError<dynamic> {
+  const NoInvitation([String? message])
+    : super(
+        message ?? 'No active invitation or organization membership found.',
+        code: 'no_invitation',
+      );
+}
+
 class GenericError extends CasacrewError<dynamic> {
   const GenericError([String? message, String? code])
     : super(

@@ -1,7 +1,10 @@
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:injectable/injectable.dart';
+import 'package:casacrew_domain/casacrew_domain.dart';
+import 'package:casacrew_home/casacrew_home.dart';
 import 'package:casacrew_navigation/casacrew_navigation.dart';
+import 'package:casacrew_signin/casacrew_signin.dart';
 import 'package:casacrew_splash/casacrew_splash.dart';
 
 import 'go_router/go_router_navigation_adapter.dart';
@@ -19,6 +22,24 @@ class AppRouter {
         initialLocation: GetIt.I<NavigationGraph>(
           instanceName: kSplashGraphName,
         ).findStartDestination().path,
+        redirect: (context, state) {
+          if (state.uri.path == '/login-callback' ||
+              state.uri.host == 'login-callback') {
+            return SigninRoutingModule.pathSignin;
+          }
+          final isLoggedIn =
+              GetIt.I<SessionRepository>().currentSession != null;
+          final path = state.uri.path;
+          final isAuthRoute = path.startsWith(SigninRoutingModule.pathSignin);
+          final isHomeRoute = path.startsWith(HomeRoutingModule.pathHome);
+          if (!isLoggedIn && isHomeRoute) {
+            return SigninRoutingModule.pathSignin;
+          }
+          if (isLoggedIn && isAuthRoute) {
+            return HomeRoutingModule.pathHome;
+          }
+          return null;
+        },
         routes: const GoRouterNavigationAdapter().buildRoutes(
           [...GetIt.I.getAll<NavigationGraph>(), _PlaceholderGraph()],
         ),

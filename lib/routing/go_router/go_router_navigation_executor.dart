@@ -27,7 +27,7 @@ class GoRouterNavigationExecutor implements NavigationExecutor {
         event.onResult?.call(result);
       case NavigationType.go:
         if (location == null) return;
-        context.go(location, extra: event.extra);
+        Router.neglect(context, () => context.go(location, extra: event.extra));
       case NavigationType.pushReplacement:
         if (location == null) return;
         context.pushReplacement(location, extra: event.extra);

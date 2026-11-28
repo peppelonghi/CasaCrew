@@ -4,6 +4,8 @@ library;
 export 'src/theme/app_theme.dart';
 
 // ── Base ──────────────────────────────────────────────────────────────────────
+export 'src/tokens/crew_colors.dart';
+export 'src/tokens/crew_breakpoints.dart';
 export 'src/tokens/casacrew_spacing.dart';
 export 'src/tokens/casacrew_elevation.dart';
 export 'src/tokens/casacrew_border_width.dart';
@@ -63,3 +65,24 @@ export 'src/molecules/casacrew_pill_header.dart';
 export 'src/components/casacrew_premium_slider.dart';
 export 'src/components/casacrew_circular_gauge.dart';
 export 'src/components/casacrew_glass_fab.dart';
+
+// ── Casa Crew Glass ───────────────────────────────────────────────────────────
+export 'src/atomic/crew_text.dart';
+export 'src/atomic/crew_status_chip.dart';
+export 'src/atomic/crew_avatar.dart';
+export 'src/particles/crew_glass.dart';
+export 'src/particles/crew_backdrop.dart';
+export 'src/particles/crew_text_field.dart';
+export 'src/particles/crew_checkbox.dart';
+export 'src/particles/crew_switch_row.dart';
+export 'src/particles/crew_upload_tile.dart';
+export 'src/molecules/crew_headers.dart';
+export 'src/molecules/crew_form_card.dart';
+export 'src/molecules/crew_switch_card.dart';
+export 'src/molecules/crew_filters.dart';
+export 'src/molecules/crew_rows_and_cards.dart';
+export 'src/molecules/crew_navigation.dart';
+export 'src/components/crew_icon_button.dart';
+export 'src/components/crew_button.dart';
+export 'src/components/crew_feedback.dart';
+export 'src/components/crew_assistant.dart';

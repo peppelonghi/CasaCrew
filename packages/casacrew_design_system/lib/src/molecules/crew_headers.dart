@@ -1,0 +1,247 @@
+import 'package:flutter/material.dart';
+import '../atomic/crew_status_chip.dart';
+import '../atomic/crew_text.dart';
+import '../components/crew_icon_button.dart';
+import '../particles/crew_glass.dart';
+import '../theme/app_theme.dart';
+import '../tokens/casacrew_border_width.dart';
+import '../tokens/casacrew_radius.dart';
+import '../tokens/casacrew_spacing.dart';
+
+/// Section home header: brand mark, optional trailing action, Headline Large title, and context subtitle.
+class CrewHomeHeader extends StatelessWidget {
+  final String brand;
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+  final String? eyebrow;
+  final CrewStatusChip? statusChip;
+
+  const CrewHomeHeader({
+    super.key,
+    this.brand = 'CASA CREW',
+    required this.title,
+    this.subtitle,
+    this.trailing,
+    this.eyebrow,
+    this.statusChip,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return CrewGlass(
+      borderRadius: CasacrewRadius.brPanel,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              CrewText.brand(brand),
+              ?trailing,
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (eyebrow != null) ...[
+            CrewText.labelSmall(eyebrow!),
+            const SizedBox(height: CasacrewSpacing.kCasacrewSpacingXS),
+          ],
+          CrewText.headlineLarge(title),
+          if (subtitle != null) ...[
+            const SizedBox(height: 3),
+            CrewText.bodyMedium(subtitle!),
+          ],
+          if (statusChip != null) ...[
+            const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
+            statusChip!,
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Uppercase section header with bottom hairline divider.
+class CrewSectionHeader extends StatelessWidget {
+  final String title;
+
+  const CrewSectionHeader(this.title, {super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final crew = Theme.of(context).extension<CrewColors>() ?? CrewColors.dark;
+
+    return Padding(
+      padding: const EdgeInsets.only(
+        top: CasacrewSpacing.kCasacrewSpacingL,
+        bottom: CasacrewSpacing.kCasacrewSpacingS,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CrewText.brand(
+            title.toUpperCase(),
+            color: crew.textSecondary,
+          ),
+          const SizedBox(height: CasacrewSpacing.kCasacrewSpacingXS),
+          Divider(
+            height: CasacrewBorderWidth.kCasacrewBorderWidthThin,
+            color: scheme.outlineVariant,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Auth screen header: brand mark (`CASA CREW`), Headline Large heading, and subtitle.
+class CrewAuthHeader extends StatelessWidget {
+  final String brand;
+  final String heading;
+  final String subtitle;
+
+  const CrewAuthHeader({
+    super.key,
+    this.brand = 'CASA CREW',
+    required this.heading,
+    required this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: CasacrewSpacing.kCasacrewSpacingXS,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CrewText.brand(brand),
+          const SizedBox(height: CasacrewSpacing.kCasacrewSpacingXS),
+          CrewText.headlineLarge(heading),
+          const SizedBox(height: CasacrewSpacing.kCasacrewSpacingXS),
+          CrewText.bodyMedium(subtitle),
+        ],
+      ),
+    );
+  }
+}
+
+/// Detail and multi-step flow app bar in glass style.
+class CrewAppBar extends StatelessWidget {
+  final String title;
+  final VoidCallback? onLeadingPressed;
+  final IconData leadingIcon;
+  final String leadingSemanticLabel;
+  final List<Widget> actions;
+  final CrewStatusChip? statusChip;
+  final String? flowContextLabel;
+  final List<String>? flowSteps;
+  final int currentStepIndex;
+
+  const CrewAppBar({
+    super.key,
+    required this.title,
+    this.onLeadingPressed,
+    this.leadingIcon = Icons.arrow_back_rounded,
+    this.leadingSemanticLabel = 'Indietro',
+    this.actions = const [],
+    this.statusChip,
+  }) : flowContextLabel = null,
+       flowSteps = null,
+       currentStepIndex = 0;
+
+  const CrewAppBar.flow({
+    super.key,
+    required this.title,
+    required String this.flowContextLabel,
+    required List<String> this.flowSteps,
+    required this.currentStepIndex,
+    this.onLeadingPressed,
+    this.leadingIcon = Icons.close_rounded,
+    this.leadingSemanticLabel = 'Chiudi',
+  }) : actions = const [],
+       statusChip = null;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final crew = Theme.of(context).extension<CrewColors>() ?? CrewColors.dark;
+    final isFlow = flowSteps != null;
+
+    return CrewGlass(
+      borderRadius: CasacrewRadius.brPanel,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              CrewIconButton(
+                icon: leadingIcon,
+                semanticLabel: leadingSemanticLabel,
+                onPressed: onLeadingPressed,
+              ),
+              if (flowContextLabel != null) ...[
+                const SizedBox(width: 10),
+                Expanded(child: CrewText.bodyMedium(flowContextLabel!)),
+              ] else ...[
+                const Spacer(),
+                for (var i = 0; i < actions.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 10),
+                  actions[i],
+                ],
+              ],
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (statusChip != null) ...[
+            statusChip!,
+            const SizedBox(height: 6),
+          ],
+          CrewText.headlineSmall(title),
+          if (isFlow && flowSteps!.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                for (var i = 0; i < flowSteps!.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 6),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: i <= currentStepIndex
+                                ? crew.link
+                                : scheme.outlineVariant,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        CrewText.labelSmall(
+                          flowSteps![i],
+                          color: i == currentStepIndex
+                              ? scheme.onSurface
+                              : crew.textSecondary,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

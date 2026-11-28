@@ -5,5 +5,8 @@ import 'package:casacrew_navigation/casacrew_navigation.dart';
 /// directly.
 abstract class SplashCoordinator {
   /// First screen shown once startup is done.
-  GraphNode getStartDestination();
+
+  GraphNode getSignin();
+
+  GraphNode getHomeDestination();
 }

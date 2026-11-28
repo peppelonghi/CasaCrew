@@ -13,6 +13,9 @@ workspace:
   - packages/casacrew_network
   - packages/casacrew_test_utils
   - packages/features/splash
+  - packages/features/debug
+  - packages/features/sign_in
+  - packages/features/home
   # MASON: workspace-members
 
 environment:
@@ -48,6 +51,12 @@ dependencies:
     path: packages/casacrew_design_system
   casacrew_splash:
     path: packages/features/splash
+  casacrew_debug:
+    path: packages/features/debug
+  casacrew_signin:
+    path: packages/features/sign_in
+  casacrew_home:
+    path: packages/features/home
   # MASON: feature-deps
 
 dev_dependencies:

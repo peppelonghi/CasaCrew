@@ -9,12 +9,15 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  casacrew_common:
+    path: ../casacrew_common
   dio: ^5.4.0
   get_it: ^9.2.1
   injectable: ^2.7.1+4
   retrofit: ^4.1.0
   json_annotation: ^4.9.0
   pretty_dio_logger: ^1.4.0
+  supabase_flutter: ^2.18.3
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -1,0 +1,210 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'home_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class HomeLocalizationsEn extends HomeLocalizations {
+  HomeLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get homeTitle => 'Recent';
+
+  @override
+  String get tabRecenti => 'Recent';
+
+  @override
+  String get tabTeam => 'Team';
+
+  @override
+  String get tabStudio => 'Studio';
+
+  @override
+  String get tabBozze => 'Drafts';
+
+  @override
+  String get tabMore => 'More';
+
+  @override
+  String get moreAgenda => 'Calendar';
+
+  @override
+  String get moreMaterials => 'Saved materials';
+
+  @override
+  String get moreGallery => 'Gallery';
+
+  @override
+  String get moreAdmin => 'Admin';
+
+  @override
+  String get moreLogout => 'Log out';
+
+  @override
+  String get studioEyebrow => 'MARKETING AGENT / GRAPHICS STUDIO';
+
+  @override
+  String get studioHeading => 'Your next post, ready from here.';
+
+  @override
+  String get studioSubtitle => 'One photo, the right details, and your style.';
+
+  @override
+  String get studioDraftOnline => 'Draft saved online';
+
+  @override
+  String get studioImportTitle => 'Start from a listing';
+
+  @override
+  String get studioImportBadge => 'RE/MAX · TRIAL';
+
+  @override
+  String get studioImportUrlLabel => 'RE/MAX listing link';
+
+  @override
+  String get studioImportUrlHint => 'Paste RE/MAX link';
+
+  @override
+  String get studioImportAction => 'Import';
+
+  @override
+  String get studioImportOr => 'Or upload photo and details below.';
+
+  @override
+  String get studioTryDemoCarla => 'Try with Carla';
+
+  @override
+  String get studioSyncTitle => 'Use this property in other services too';
+
+  @override
+  String get studioSyncHelper =>
+      'When enabled, edits are synced to the team property for upcoming activities. Existing drafts stay unchanged.';
+
+  @override
+  String get studioSegProperty => 'Property';
+
+  @override
+  String get studioSegTemplate => 'Template & post';
+
+  @override
+  String get studioSegSignature => 'Your signature';
+
+  @override
+  String get studioUploadTitle => 'Upload property photo';
+
+  @override
+  String get studioUploadHint => 'JPG, PNG or WebP · max 12 MB';
+
+  @override
+  String get studioTitleLabel => 'Title *';
+
+  @override
+  String get studioTitleHint => 'E.g. Detached villa';
+
+  @override
+  String get studioContractLabel => 'Contract';
+
+  @override
+  String get studioContractSale => 'Sale';
+
+  @override
+  String get studioCityLabel => 'City *';
+
+  @override
+  String get studioCityHint => 'E.g. Catania';
+
+  @override
+  String get studioAreaLabel => 'Area or address';
+
+  @override
+  String get studioAreaHint => 'E.g. Vaccarizzo';
+
+  @override
+  String get studioSqmLabel => 'Area · m²';
+
+  @override
+  String get studioRoomsLabel => 'Rooms';
+
+  @override
+  String get studioBathsLabel => 'Bathrooms';
+
+  @override
+  String get studioPriceLabel => 'Price · €';
+
+  @override
+  String get studioPricePeriodLabel => 'Price period';
+
+  @override
+  String get studioPricePeriodNone => 'Not specified';
+
+  @override
+  String get studioEnergyLabel => 'Energy class';
+
+  @override
+  String get studioRefLabel => 'Reference';
+
+  @override
+  String get studioRefHint => 'Property code';
+
+  @override
+  String get studioEmptyFieldsNote =>
+      'Empty fields are omitted from the graphic. Total rooms and bedrooms are separate.';
+
+  @override
+  String get studioPreviewEyebrow => 'PREVIEW';
+
+  @override
+  String get studioPreviewSize => '1080 × 1350 px';
+
+  @override
+  String get studioPreviewEmptyTitle => 'Your next graphic';
+
+  @override
+  String get studioPreviewEmptySubtitle =>
+      'Import a listing or upload a photo to get started.';
+
+  @override
+  String get studioTryDemoAction => 'Try with sample data';
+
+  @override
+  String get studioDownloadPng => 'Download PNG';
+
+  @override
+  String get studioDownloadJpg => 'JPG';
+
+  @override
+  String get studioPreparePost => 'Prepare social post';
+
+  @override
+  String get studioSaveDraft => 'Save draft';
+
+  @override
+  String get studioMyDraftsLink => 'My social drafts →';
+
+  @override
+  String get studioPreviewFooter =>
+      'Review photo, details, and contacts before using the graphic. Complete title and city to download.';
+
+  @override
+  String get studioCopyPostData => 'Copy post details';
+
+  @override
+  String get studioSectionComingSoon =>
+      'Section configurable in the full version.';
+
+  @override
+  String get studioWarnMissingTitle => 'To complete: title.';
+
+  @override
+  String get studioWarnMissingCity => 'To complete: city.';
+
+  @override
+  String get studioWarnMissingPrice => 'To complete: price.';
+
+  @override
+  String get studioWarnMissingSqm => 'To complete: area.';
+
+  @override
+  String get studioWarnMissingCover => 'Cover photo not found.';
+}

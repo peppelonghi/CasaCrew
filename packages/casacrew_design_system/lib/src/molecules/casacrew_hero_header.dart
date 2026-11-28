@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_theme.dart';
+import '../tokens/crew_colors.dart';
 import '../atomic/casacrew_text.dart';
 import '../base/model/text_ui_model.dart';
 
@@ -22,7 +22,7 @@ class CasacrewHeroHeader extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppTheme.forestGreen, Theme.of(context).colorScheme.surface],
+          colors: [CrewPalette.background, Theme.of(context).colorScheme.surface],
         ),
         borderRadius: const BorderRadius.only(
           bottomLeft: Radius.circular(32),
@@ -37,14 +37,14 @@ class CasacrewHeroHeader extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: AppTheme.glassWhite,
+                color: CrewPalette.fillSubtle,
                 shape: BoxShape.circle,
-                border: Border.all(color: AppTheme.glassBorder),
+                border: Border.all(color: CrewPalette.borderGlass),
               ),
               child: const Icon(
                 Icons.water_drop,
                 size: 56,
-                color: AppTheme.neonCyan,
+                color: CrewPalette.accent,
               ),
             ),
             const SizedBox(height: 24),

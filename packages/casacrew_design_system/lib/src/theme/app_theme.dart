@@ -1,521 +1,501 @@
+// Casa Crew Glass · tema Flutter (dark + light)
+//
+// Uso:
+//   MaterialApp(
+//     theme: AppTheme.light,
+//     darkTheme: AppTheme.dark,
+//     themeMode: ThemeMode.system,
+//   );
+//
+// Colori extra:  Theme.of(context).extension<CrewColors>()!
+// Il font 'Inter' va dichiarato in pubspec.yaml.
+
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import '../tokens/casacrew_radius.dart';
 
-/// Material Design 3 theme for Casacrew.
-/// Seed color: #21825B
-class AppTheme {
-  static const Color _seed = Color(0xFF21825B); // Premium softer Green
+/// Stile di uno stato (chip, avvisi).
+@immutable
+class CrewTone {
+  const CrewTone({required this.fg, required this.bg, required this.border});
 
-  // ── Premium Dashboard Colors ──────────────────────────────────────────────
-  static const Color forestGreen = Color(
-    0xFF0A2B20,
-  ); // Deep background for glassmorphism
-  static const Color neonCyan = Color(0xFF00E5FF); // Glow effect for wet state
-  static const Color moistureYellow = Color(
-    0xFFFFD600,
-  ); // Glow effect for dry state
-  static const Color glassWhite = Color(0x1AFFFFFF); // 10% white for glass card
-  static const Color glassBorder = Color(
-    0x33FFFFFF,
-  ); // 20% white for glass border
-  static const Color pendingBlue = Color(
-    0xFF5B9CF6,
-  ); // Soft blue for pending state
-  static const Color warningOrange = Color(
-    0xFFFFA726,
-  ); // Amber/orange for warnings
+  final Color fg;
+  final Color bg;
+  final Color border;
 
-  static ThemeData get light {
-    final colorScheme =
-        ColorScheme.fromSeed(
-          seedColor: _seed,
-          brightness: Brightness.light,
-        ).copyWith(
-          primary: _seed,
-          onPrimary: Colors.white,
-          surface: const Color(
-            0xFFF7F9FC,
-          ), // Sfondo ghiaccio/panna super elegante
-          primaryContainer: const Color(
-            0xFF21825B,
-          ).withValues(alpha: 0.25), // Orb più saturi
-          secondaryContainer: const Color(0xFF00E5FF).withValues(alpha: 0.20),
-          tertiaryContainer: const Color(0xFF21825B).withValues(alpha: 0.15),
-          surfaceContainerHighest: Colors.white.withValues(
-            alpha: 0.8,
-          ), // Card di vetro chiare
-        );
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: colorScheme,
-      brightness: colorScheme.brightness,
-      textTheme: GoogleFonts.interTextTheme(_textThemeBlack),
-      inputDecorationTheme: _inputDecorationTheme(colorScheme),
-      cardTheme: _cardTheme,
-      elevatedButtonTheme: _elevatedButtonTheme,
-      filledButtonTheme: _filledButtonTheme,
-      outlinedButtonTheme: _outlinedButtonTheme,
-      textButtonTheme: _textButtonTheme,
-      floatingActionButtonTheme: _fabTheme,
-      navigationBarTheme: _navigationBarTheme,
-      chipTheme: _chipTheme,
-      dividerTheme: const DividerThemeData(space: 1, thickness: 1),
-      snackBarTheme: _snackBarTheme,
-      dialogTheme: _dialogTheme(colorScheme),
-      appBarTheme: _appBarTheme(colorScheme),
-      bottomSheetTheme: _bottomSheetTheme(colorScheme),
-    );
-  }
+  static CrewTone lerp(CrewTone a, CrewTone b, double t) => CrewTone(
+        fg: Color.lerp(a.fg, b.fg, t)!,
+        bg: Color.lerp(a.bg, b.bg, t)!,
+        border: Color.lerp(a.border, b.border, t)!,
+      );
+}
 
-  static ThemeData get dark {
-    final colorScheme =
-        ColorScheme.fromSeed(
-          seedColor: _seed,
-          brightness: Brightness.dark,
-        ).copyWith(
-          primary: _seed,
-          onPrimary: Colors.white,
-          surface: const Color(0xFF04100C),
-          secondary: neonCyan,
-          primaryContainer: const Color(0xFF21825B).withValues(alpha: 0.12),
-          secondaryContainer: neonCyan.withValues(alpha: 0.08),
-          tertiaryContainer: const Color(0xFF21825B).withValues(alpha: 0.06),
-          surfaceContainerLowest: const Color(0xFF020907),
-          surfaceContainerLow: const Color(0xFF072118),
-          surfaceContainer: const Color(0xFF0A2B20), // Forest Night!
-          surfaceContainerHigh: const Color(0xFF0E382A),
-          surfaceContainerHighest: Colors.white.withValues(
-            alpha: 0.05,
-          ), // Card di vetro scure
-        );
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: colorScheme,
-      brightness: colorScheme.brightness,
-      scaffoldBackgroundColor: Colors.transparent,
-      textTheme: GoogleFonts.interTextTheme(_textThemeWhite),
-      inputDecorationTheme: _inputDecorationTheme(colorScheme),
-      cardTheme: _cardTheme,
-      elevatedButtonTheme: _elevatedButtonTheme,
-      filledButtonTheme: _filledButtonTheme,
-      outlinedButtonTheme: _outlinedButtonTheme,
-      textButtonTheme: _textButtonTheme,
-      floatingActionButtonTheme: _fabTheme,
-      navigationBarTheme: _navigationBarTheme,
-      chipTheme: _chipTheme,
-      dividerTheme: const DividerThemeData(space: 1, thickness: 1),
-      snackBarTheme: _snackBarTheme,
-      dialogTheme: _dialogTheme(colorScheme),
-      appBarTheme: _appBarTheme(colorScheme),
-      bottomSheetTheme: _bottomSheetTheme(colorScheme),
-    );
-  }
+/// Token che ColorScheme non copre: sfondo, vetro, stati.
+@immutable
+class CrewColors extends ThemeExtension<CrewColors> {
+  const CrewColors({
+    required this.pageBackground,
+    required this.backdrop,
+    required this.glowPrimary,
+    required this.glowAccent,
+    required this.textSecondary,
+    required this.link,
+    required this.glassPanel,
+    required this.glassPanelBorder,
+    required this.glassOverlay,
+    required this.glassOverlayBorder,
+    required this.glassSolid,
+    required this.glassShadow,
+    required this.fieldFill,
+    required this.fieldBorder,
+    required this.success,
+    required this.warning,
+    required this.info,
+    required this.neutral,
+    required this.danger,
+  });
 
-  // ── Typography ────────────────────────────────────────────────────────────
+  final Color pageBackground;
+  final Color backdrop;
+  final Color glowPrimary;
+  final Color glowAccent;
+  final Color textSecondary;
+  final Color link;
+  final Color glassPanel;
+  final Color glassPanelBorder;
+  final Color glassOverlay;
+  final Color glassOverlayBorder;
+  final Color glassSolid;
+  final Color glassShadow;
+  final Color fieldFill;
+  final Color fieldBorder;
+  final CrewTone success;
+  final CrewTone warning;
+  final CrewTone info;
+  final CrewTone neutral;
+  final CrewTone danger;
 
-  static const TextTheme _textThemeBlack = TextTheme(
-    displayLarge: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 57,
-      fontWeight: FontWeight.w400,
-      letterSpacing: -0.25,
-    ),
-    displayMedium: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 45,
-      fontWeight: FontWeight.w400,
-    ),
-    displaySmall: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 36,
-      fontWeight: FontWeight.w400,
-    ),
-    headlineLarge: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 32,
-      fontWeight: FontWeight.w600,
-    ),
-    headlineMedium: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 28,
-      fontWeight: FontWeight.w600,
-    ),
-    headlineSmall: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 24,
-      fontWeight: FontWeight.w600,
-    ),
-    titleLarge: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 22,
-      fontWeight: FontWeight.w700,
-    ),
-    titleMedium: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 16,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 0.15,
-    ),
-    titleSmall: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 14,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 0.1,
-    ),
-    bodyLarge: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 16,
-      fontWeight: FontWeight.w400,
-      letterSpacing: 0.5,
-    ),
-    bodyMedium: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 14,
-      fontWeight: FontWeight.w400,
-      letterSpacing: 0.25,
-    ),
-    bodySmall: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 12,
-      fontWeight: FontWeight.w400,
-      letterSpacing: 0.4,
-    ),
-    labelLarge: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 14,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 0.1,
-    ),
-    labelMedium: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 12,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 0.5,
-    ),
-    labelSmall: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 11,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 0.5,
-    ),
+  static const dark = CrewColors(
+    pageBackground: Color(0xFF101217),
+    backdrop: Color(0xFF14161B),
+    glowPrimary: Color(0x570066FF),
+    glowAccent: Color(0x42B32B45),
+    textSecondary: Color(0xFFAEB3C1),
+    link: Color(0xFF8AB4FF),
+    glassPanel: Color(0x6B181D27),
+    glassPanelBorder: Color(0x2EFFFFFF),
+    glassOverlay: Color(0xC2181D27),
+    glassOverlayBorder: Color(0x38FFFFFF),
+    glassSolid: Color(0xFF272D37),
+    glassShadow: Color(0x3D000000),
+    fieldFill: Color(0x8C0A0D14),
+    fieldBorder: Color(0x33FFFFFF),
+    success: CrewTone(fg: Color(0xFF9BE3B8), bg: Color(0x292EA064), border: Color(0x479BE3B8)),
+    warning: CrewTone(fg: Color(0xFFFFD48A), bg: Color(0x29E3A43B), border: Color(0x47FFD48A)),
+    info: CrewTone(fg: Color(0xFFA9CBFF), bg: Color(0x2E0066FF), border: Color(0x4DA9CBFF)),
+    neutral: CrewTone(fg: Color(0xFFCDD1DB), bg: Color(0x14FFFFFF), border: Color(0x2EFFFFFF)),
+    danger: CrewTone(fg: Color(0xFFFFB0B0), bg: Color(0x2EE52529), border: Color(0x4DFFB0B0)),
   );
 
-  static const TextTheme _textThemeWhite = TextTheme(
-    displayLarge: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 57,
-      fontWeight: FontWeight.w400,
-      letterSpacing: -0.25,
-      color: Colors.white,
-    ),
-    displayMedium: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 45,
-      fontWeight: FontWeight.w400,
-      color: Colors.white,
-    ),
-    displaySmall: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 36,
-      fontWeight: FontWeight.w400,
-      color: Colors.white,
-    ),
-    headlineLarge: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 32,
-      fontWeight: FontWeight.w600,
-      color: Colors.white,
-    ),
-    headlineMedium: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 28,
-      fontWeight: FontWeight.w600,
-      color: Colors.white,
-    ),
-    headlineSmall: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 24,
-      fontWeight: FontWeight.w600,
-      color: Colors.white,
-    ),
-    titleLarge: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 22,
-      fontWeight: FontWeight.w700,
-      color: Colors.white,
-    ),
-    titleMedium: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 16,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 0.15,
-      color: Colors.white,
-    ),
-    titleSmall: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 14,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 0.1,
-      color: Colors.white,
-    ),
-    bodyLarge: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 16,
-      fontWeight: FontWeight.w400,
-      letterSpacing: 0.5,
-      color: Colors.white,
-    ),
-    bodyMedium: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 14,
-      fontWeight: FontWeight.w400,
-      letterSpacing: 0.25,
-      color: Colors.white,
-    ),
-    bodySmall: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 12,
-      fontWeight: FontWeight.w400,
-      letterSpacing: 0.4,
-      color: Colors.white,
-    ),
-    labelLarge: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 14,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 0.1,
-      color: Colors.white,
-    ),
-    labelMedium: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 12,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 0.5,
-      color: Colors.white,
-    ),
-    labelSmall: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 11,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 0.5,
-      color: Colors.white,
-    ),
+  static const light = CrewColors(
+    pageBackground: Color(0xFFE9ECF3),
+    backdrop: Color(0xFFF1F3F8),
+    glowPrimary: Color(0x2E0066FF),
+    glowAccent: Color(0x1FB32B45),
+    textSecondary: Color(0xFF4A5061),
+    link: Color(0xFF0050C8),
+    glassPanel: Color(0x9EFFFFFF),
+    glassPanelBorder: Color(0x1F141E32),
+    glassOverlay: Color(0xDBFFFFFF),
+    glassOverlayBorder: Color(0x24141E32),
+    glassSolid: Color(0xFFFFFFFF),
+    glassShadow: Color(0x1F141E32),
+    fieldFill: Color(0xCCFFFFFF),
+    fieldBorder: Color(0xFF7A8194),
+    success: CrewTone(fg: Color(0xFF0F5C37), bg: Color(0x242EA064), border: Color(0x470F5C37)),
+    warning: CrewTone(fg: Color(0xFF704600), bg: Color(0x33E3A43B), border: Color(0x47704600)),
+    info: CrewTone(fg: Color(0xFF0A469E), bg: Color(0x1F0066FF), border: Color(0x470A469E)),
+    neutral: CrewTone(fg: Color(0xFF3F4554), bg: Color(0x14141E32), border: Color(0x2E141E32)),
+    danger: CrewTone(fg: Color(0xFF9F1D18), bg: Color(0x1FE52529), border: Color(0x479F1D18)),
   );
 
-  // ── App bar ───────────────────────────────────────────────────────────────
-
-  static AppBarTheme _appBarTheme(ColorScheme colorScheme) => AppBarTheme(
-    centerTitle: false,
-    elevation: 0,
-    scrolledUnderElevation: 0,
-    backgroundColor: Colors.transparent,
-    foregroundColor: colorScheme.onSurface,
-    titleTextStyle: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 22,
-      fontWeight: FontWeight.w700,
-      color: colorScheme.onSurface,
-    ),
-  );
-
-  // ── Input decoration ──────────────────────────────────────────────────────
-
-  static InputDecorationTheme _inputDecorationTheme(ColorScheme colorScheme) =>
-      InputDecorationTheme(
-        filled: true,
-        fillColor: colorScheme.brightness == Brightness.light
-            ? const Color(0xFFF4FBF7)
-            : const Color(0xFF1B2224),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(
-            color: colorScheme.onSurface.withValues(alpha: 0.1),
-            width: 1,
-          ),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide(
-            color: colorScheme.onSurface.withValues(alpha: 0.1),
-            width: 1,
-          ),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: _seed, width: 2),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Color(0xFFBA1A1A), width: 1),
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Color(0xFFBA1A1A), width: 2),
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 20,
-          vertical: 18,
-        ),
-        labelStyle: const TextStyle(fontFamily: 'Inter'),
-        hintStyle: TextStyle(
-          fontFamily: 'Inter',
-          color: colorScheme.onSurface.withValues(alpha: 0.5),
-        ),
+  @override
+  CrewColors copyWith({
+    Color? pageBackground,
+    Color? backdrop,
+    Color? glowPrimary,
+    Color? glowAccent,
+    Color? textSecondary,
+    Color? link,
+    Color? glassPanel,
+    Color? glassPanelBorder,
+    Color? glassOverlay,
+    Color? glassOverlayBorder,
+    Color? glassSolid,
+    Color? glassShadow,
+    Color? fieldFill,
+    Color? fieldBorder,
+    CrewTone? success,
+    CrewTone? warning,
+    CrewTone? info,
+    CrewTone? neutral,
+    CrewTone? danger,
+  }) =>
+      CrewColors(
+        pageBackground: pageBackground ?? this.pageBackground,
+        backdrop: backdrop ?? this.backdrop,
+        glowPrimary: glowPrimary ?? this.glowPrimary,
+        glowAccent: glowAccent ?? this.glowAccent,
+        textSecondary: textSecondary ?? this.textSecondary,
+        link: link ?? this.link,
+        glassPanel: glassPanel ?? this.glassPanel,
+        glassPanelBorder: glassPanelBorder ?? this.glassPanelBorder,
+        glassOverlay: glassOverlay ?? this.glassOverlay,
+        glassOverlayBorder: glassOverlayBorder ?? this.glassOverlayBorder,
+        glassSolid: glassSolid ?? this.glassSolid,
+        glassShadow: glassShadow ?? this.glassShadow,
+        fieldFill: fieldFill ?? this.fieldFill,
+        fieldBorder: fieldBorder ?? this.fieldBorder,
+        success: success ?? this.success,
+        warning: warning ?? this.warning,
+        info: info ?? this.info,
+        neutral: neutral ?? this.neutral,
+        danger: danger ?? this.danger,
       );
 
-  // ── Card ──────────────────────────────────────────────────────────────────
+  @override
+  CrewColors lerp(CrewColors? other, double t) {
+    if (other == null) return this;
+    Color c(Color a, Color b) => Color.lerp(a, b, t)!;
+    return CrewColors(
+      pageBackground: c(pageBackground, other.pageBackground),
+      backdrop: c(backdrop, other.backdrop),
+      glowPrimary: c(glowPrimary, other.glowPrimary),
+      glowAccent: c(glowAccent, other.glowAccent),
+      textSecondary: c(textSecondary, other.textSecondary),
+      link: c(link, other.link),
+      glassPanel: c(glassPanel, other.glassPanel),
+      glassPanelBorder: c(glassPanelBorder, other.glassPanelBorder),
+      glassOverlay: c(glassOverlay, other.glassOverlay),
+      glassOverlayBorder: c(glassOverlayBorder, other.glassOverlayBorder),
+      glassSolid: c(glassSolid, other.glassSolid),
+      glassShadow: c(glassShadow, other.glassShadow),
+      fieldFill: c(fieldFill, other.fieldFill),
+      fieldBorder: c(fieldBorder, other.fieldBorder),
+      success: CrewTone.lerp(success, other.success, t),
+      warning: CrewTone.lerp(warning, other.warning, t),
+      info: CrewTone.lerp(info, other.info, t),
+      neutral: CrewTone.lerp(neutral, other.neutral, t),
+      danger: CrewTone.lerp(danger, other.danger, t),
+    );
+  }
+}
 
-  static const CardThemeData _cardTheme = CardThemeData(
-    elevation: 0,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(24)),
-    ),
-    clipBehavior: Clip.antiAlias,
-    margin: EdgeInsets.zero,
+/// Raggi e misure comuni ai due temi.
+abstract final class CrewShape {
+  static const double field = 14;
+  static const double panel = 22;
+  static const double overlay = 28;
+  static const double minTouch = 44;
+}
+
+/// Parametri di sfocatura del vetro (uguali in dark e light).
+abstract final class CrewBlur {
+  static const double panel = 24;
+  static const double overlay = 28;
+}
+
+abstract final class AppTheme {
+  static const String fontFamily = 'Inter';
+
+  static final ThemeData dark = _build(_darkScheme, CrewColors.dark);
+  static final ThemeData light = _build(_lightScheme, CrewColors.light);
+
+  static const _darkScheme = ColorScheme(
+    brightness: Brightness.dark,
+    primary: Color(0xFF0066FF),
+    onPrimary: Color(0xFFFFFFFF),
+    primaryContainer: Color(0xFF12336B),
+    onPrimaryContainer: Color(0xFFD6E4FF),
+    secondary: Color(0xFF8AB4FF),
+    onSecondary: Color(0xFF08244F),
+    secondaryContainer: Color(0xFF1B2F52),
+    onSecondaryContainer: Color(0xFFD6E4FF),
+    error: Color(0xFFFF9C9C),
+    onError: Color(0xFF4A0A0C),
+    surface: Color(0xFF14161B),
+    onSurface: Color(0xFFF5F6F9),
+    onSurfaceVariant: Color(0xFFAEB3C1),
+    surfaceContainerLowest: Color(0xFF101217),
+    surfaceContainerLow: Color(0xFF191C23),
+    surfaceContainer: Color(0xFF1D212A),
+    surfaceContainerHigh: Color(0xFF222731),
+    surfaceContainerHighest: Color(0xFF272D37),
+    outline: Color(0xFF6F7585),
+    outlineVariant: Color(0x1FFFFFFF),
+    inverseSurface: Color(0xFFF1F3F8),
+    onInverseSurface: Color(0xFF14161B),
+    inversePrimary: Color(0xFF0050C8),
+    shadow: Color(0xFF000000),
+    scrim: Color(0xFF000000),
   );
 
-  // ── Buttons ───────────────────────────────────────────────────────────────
+  static const _lightScheme = ColorScheme(
+    brightness: Brightness.light,
+    primary: Color(0xFF0066FF),
+    onPrimary: Color(0xFFFFFFFF),
+    primaryContainer: Color(0xFFD6E4FF),
+    onPrimaryContainer: Color(0xFF06285C),
+    secondary: Color(0xFF0050C8),
+    onSecondary: Color(0xFFFFFFFF),
+    secondaryContainer: Color(0xFFDDE8FF),
+    onSecondaryContainer: Color(0xFF06285C),
+    error: Color(0xFFB3261E),
+    onError: Color(0xFFFFFFFF),
+    surface: Color(0xFFF1F3F8),
+    onSurface: Color(0xFF14161B),
+    onSurfaceVariant: Color(0xFF4A5061),
+    surfaceContainerLowest: Color(0xFFFFFFFF),
+    surfaceContainerLow: Color(0xFFFAFBFD),
+    surfaceContainer: Color(0xFFF5F7FB),
+    surfaceContainerHigh: Color(0xFFEDF0F6),
+    surfaceContainerHighest: Color(0xFFE5E9F1),
+    outline: Color(0xFF7A8194),
+    outlineVariant: Color(0x1F141E32),
+    inverseSurface: Color(0xFF272D37),
+    onInverseSurface: Color(0xFFF5F6F9),
+    inversePrimary: Color(0xFF8AB4FF),
+    shadow: Color(0xFF141E32),
+    scrim: Color(0xFF000000),
+  );
 
-  static final ElevatedButtonThemeData _elevatedButtonTheme =
-      ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          minimumSize: const Size(64, 56),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          textStyle: const TextStyle(
-            fontFamily: 'Inter',
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.1,
-          ),
-        ),
+  static TextStyle _style(double size, double line, FontWeight weight, double tracking) =>
+      TextStyle(
+        fontFamily: fontFamily,
+        fontSize: size,
+        height: line / size,
+        fontWeight: weight,
+        letterSpacing: tracking,
+        leadingDistribution: TextLeadingDistribution.even,
       );
 
-  static final FilledButtonThemeData _filledButtonTheme = FilledButtonThemeData(
-    style: FilledButton.styleFrom(
-      minimumSize: const Size(64, 56),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      textStyle: const TextStyle(
-        fontFamily: 'Inter',
-        fontSize: 16,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0.1,
+  static TextTheme _textTheme(Color primary, Color secondary) {
+    final base = TextTheme(
+      displayLarge: _style(57, 64, FontWeight.w700, -1.5),
+      displayMedium: _style(45, 52, FontWeight.w700, -1.2),
+      displaySmall: _style(36, 44, FontWeight.w700, -0.9),
+      headlineLarge: _style(32, 40, FontWeight.w700, -0.8),
+      headlineMedium: _style(28, 36, FontWeight.w700, -0.6),
+      headlineSmall: _style(24, 32, FontWeight.w700, -0.4),
+      titleLarge: _style(22, 28, FontWeight.w600, -0.3),
+      titleMedium: _style(16, 24, FontWeight.w600, 0),
+      titleSmall: _style(14, 20, FontWeight.w600, 0),
+      bodyLarge: _style(16, 24, FontWeight.w400, 0),
+      bodyMedium: _style(14, 20, FontWeight.w400, 0),
+      bodySmall: _style(12, 16, FontWeight.w400, 0.2),
+      labelLarge: _style(14, 20, FontWeight.w600, 0),
+      labelMedium: _style(12, 16, FontWeight.w600, 0.2),
+      labelSmall: _style(11, 16, FontWeight.w500, 0.2),
+    ).apply(bodyColor: primary, displayColor: primary);
+
+    return base.copyWith(bodySmall: base.bodySmall!.copyWith(color: secondary));
+  }
+
+  static ThemeData _build(ColorScheme scheme, CrewColors crew) {
+    final isDark = scheme.brightness == Brightness.dark;
+    final text = _textTheme(scheme.onSurface, crew.textSecondary);
+
+    const pill = StadiumBorder();
+    const buttonSize = Size(64, CrewShape.minTouch);
+    const buttonPadding = EdgeInsets.symmetric(horizontal: 20);
+
+    final disabledFg = isDark ? const Color(0xFF8D93A3) : const Color(0xFF6B7183);
+    final disabledBg = isDark ? const Color(0x12FFFFFF) : const Color(0x12141E32);
+    final tonalBg = isDark ? const Color(0x17FFFFFF) : const Color(0xB3FFFFFF);
+
+    OutlineInputBorder inputBorder(Color color, [double width = 1]) => OutlineInputBorder(
+          borderRadius: BorderRadius.circular(CrewShape.field),
+          borderSide: BorderSide(color: color, width: width),
+        );
+
+    RoundedRectangleBorder rounded(double radius, Color border) => RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radius),
+          side: BorderSide(color: border),
+        );
+
+    WidgetStateProperty<TextStyle?> navLabel() => WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? text.labelSmall!.copyWith(color: crew.link, fontWeight: FontWeight.w700)
+              : text.labelSmall!.copyWith(color: crew.textSecondary),
+        );
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: scheme.brightness,
+      colorScheme: scheme,
+      fontFamily: fontFamily,
+      textTheme: text,
+      scaffoldBackgroundColor: crew.backdrop,
+      canvasColor: crew.backdrop,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      extensions: <ThemeExtension<dynamic>>[crew],
+      appBarTheme: AppBarTheme(
+        backgroundColor: Colors.transparent,
+        foregroundColor: scheme.onSurface,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        titleTextStyle: text.titleLarge,
       ),
-    ),
-  );
-
-  static final OutlinedButtonThemeData _outlinedButtonTheme =
-      OutlinedButtonThemeData(
+      cardTheme: CardThemeData(
+        color: crew.glassPanel,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        shape: rounded(CrewShape.panel, crew.glassPanelBorder),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: scheme.primary,
+          foregroundColor: scheme.onPrimary,
+          disabledBackgroundColor: disabledBg,
+          disabledForegroundColor: disabledFg,
+          minimumSize: buttonSize,
+          padding: buttonPadding,
+          shape: pill,
+          textStyle: text.labelLarge,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(64, 56),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          textStyle: const TextStyle(
-            fontFamily: 'Inter',
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.1,
-          ),
+          backgroundColor: tonalBg,
+          foregroundColor: scheme.onSurface,
+          disabledForegroundColor: disabledFg,
+          side: BorderSide(color: crew.glassPanelBorder),
+          minimumSize: buttonSize,
+          padding: buttonPadding,
+          shape: pill,
+          textStyle: text.labelLarge,
         ),
-      );
-
-  static final TextButtonThemeData _textButtonTheme = TextButtonThemeData(
-    style: TextButton.styleFrom(
-      minimumSize: const Size(64, 56),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      textStyle: const TextStyle(
-        fontFamily: 'Inter',
-        fontSize: 16,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 0.1,
       ),
-    ),
-  );
-
-  // ── FAB ───────────────────────────────────────────────────────────────────
-
-  static const FloatingActionButtonThemeData _fabTheme =
-      FloatingActionButtonThemeData(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(24)),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: crew.link,
+          disabledForegroundColor: disabledFg,
+          minimumSize: buttonSize,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          shape: pill,
+          textStyle: text.labelLarge,
         ),
-        elevation: 3,
-        focusElevation: 4,
-        hoverElevation: 4,
-        highlightElevation: 6,
-      );
-
-  // ── Navigation bar ────────────────────────────────────────────────────────
-
-  static const NavigationBarThemeData _navigationBarTheme =
-      NavigationBarThemeData(
-        height: 80,
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        indicatorShape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(16)),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          foregroundColor: scheme.onSurface,
+          minimumSize: const Size.square(CrewShape.minTouch),
         ),
-      );
-
-  // ── Chips ─────────────────────────────────────────────────────────────────
-
-  static const ChipThemeData _chipTheme = ChipThemeData(
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(8)),
-    ),
-    labelStyle: TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 14,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 0.1,
-    ),
-  );
-
-  // ── Snack bar ─────────────────────────────────────────────────────────────
-
-  static final SnackBarThemeData _snackBarTheme = SnackBarThemeData(
-    behavior: SnackBarBehavior.floating,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    contentTextStyle: const TextStyle(
-      fontFamily: 'Inter',
-      fontSize: 14,
-      fontWeight: FontWeight.w400,
-    ),
-  );
-
-  // ── Dialog ────────────────────────────────────────────────────────────────
-
-  static DialogThemeData _dialogTheme(ColorScheme colorScheme) =>
-      DialogThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(32)),
-        backgroundColor: colorScheme.surface,
-        titleTextStyle: TextStyle(
-          fontFamily: 'Inter',
-          fontSize: 24,
-          fontWeight: FontWeight.w700,
-          color: colorScheme.onSurface,
+      ),
+      inputDecorationTheme: InputDecorationThemeData(
+        filled: true,
+        fillColor: crew.fieldFill,
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        hintStyle: text.bodyLarge!.copyWith(color: crew.textSecondary),
+        labelStyle: text.bodyLarge!.copyWith(color: crew.textSecondary),
+        helperStyle: text.bodySmall,
+        errorStyle: text.bodySmall!.copyWith(color: scheme.error),
+        border: inputBorder(crew.fieldBorder),
+        enabledBorder: inputBorder(crew.fieldBorder),
+        disabledBorder: inputBorder(scheme.outlineVariant),
+        focusedBorder: inputBorder(crew.link, 2),
+        errorBorder: inputBorder(scheme.error, 2),
+        focusedErrorBorder: inputBorder(scheme.error, 2),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: tonalBg,
+        selectedColor: scheme.secondaryContainer,
+        side: BorderSide(color: crew.glassPanelBorder),
+        shape: pill,
+        labelStyle: text.labelMedium!.copyWith(color: scheme.onSurface),
+        secondaryLabelStyle: text.labelMedium!.copyWith(color: scheme.onSecondaryContainer),
+        checkmarkColor: scheme.onSecondaryContainer,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? scheme.secondaryContainer : crew.fieldFill,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected)
+                ? scheme.onSecondaryContainer
+                : crew.textSecondary,
+          ),
+          side: WidgetStatePropertyAll(BorderSide(color: crew.glassPanelBorder)),
+          shape: const WidgetStatePropertyAll(pill),
+          textStyle: WidgetStatePropertyAll(text.labelMedium),
+          minimumSize: const WidgetStatePropertyAll(buttonSize),
         ),
-        contentTextStyle: TextStyle(
-          fontFamily: 'Inter',
-          fontSize: 14,
-          fontWeight: FontWeight.w400,
-          letterSpacing: 0.25,
-          color: colorScheme.onSurfaceVariant,
-        ),
-      );
-
-  static BottomSheetThemeData _bottomSheetTheme(ColorScheme colorScheme) =>
-      BottomSheetThemeData(
-        backgroundColor: colorScheme.surface,
-        surfaceTintColor: Colors.transparent,
-        elevation: 4,
+      ),
+      checkboxTheme: CheckboxThemeData(
+        side: BorderSide(color: scheme.outline, width: 2),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+      ),
+      // Dialog, sheet e menu usano il fondo "solid": il blur non si può
+      // impostare dal tema, lo aggiungono i widget CrewGlass.
+      dialogTheme: DialogThemeData(
+        backgroundColor: crew.glassSolid,
+        elevation: 0,
+        shape: rounded(CrewShape.overlay, crew.glassOverlayBorder),
+        titleTextStyle: text.titleLarge,
+        contentTextStyle: text.bodyMedium,
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: crew.glassSolid,
+        modalBackgroundColor: crew.glassSolid,
+        elevation: 0,
+        showDragHandle: true,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.only(
-            topLeft: CasacrewRadius.rXL,
-            topRight: CasacrewRadius.rXL,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(CrewShape.overlay)),
+        ),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: crew.glassSolid,
+        elevation: 0,
+        shape: rounded(CrewShape.overlay, crew.glassOverlayBorder),
+        textStyle: text.bodyMedium,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: scheme.inverseSurface,
+        contentTextStyle: text.bodyMedium!.copyWith(color: scheme.onInverseSurface),
+        actionTextColor: scheme.inversePrimary,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(CrewShape.field)),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: crew.glassOverlay,
+        elevation: 0,
+        indicatorColor: scheme.secondaryContainer,
+        indicatorShape: pill,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (s) => IconThemeData(
+            color: s.contains(WidgetState.selected) ? crew.link : crew.textSecondary,
           ),
         ),
-      );
+        labelTextStyle: navLabel(),
+      ),
+      navigationDrawerTheme: NavigationDrawerThemeData(
+        backgroundColor: crew.glassSolid,
+        elevation: 0,
+        indicatorColor: scheme.secondaryContainer,
+        indicatorShape: pill,
+        labelTextStyle: WidgetStatePropertyAll(text.labelLarge),
+      ),
+      listTileTheme: ListTileThemeData(
+        iconColor: crew.textSecondary,
+        titleTextStyle: text.titleMedium,
+        subtitleTextStyle: text.bodySmall,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+      ),
+      dividerTheme: DividerThemeData(color: scheme.outlineVariant, thickness: 1, space: 1),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: crew.link),
+    );
+  }
 }

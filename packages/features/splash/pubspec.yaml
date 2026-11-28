@@ -17,6 +17,8 @@ dependencies:
     path: ../../casacrew_navigation
   casacrew_core:
     path: ../../casacrew_core
+  casacrew_domain:
+    path: ../../casacrew_domain
 dev_dependencies:
   # Base dei test (BaseTest, ViewModelTest, mocktail): vedi AGENTS.md, sezione Test.
   casacrew_test_utils:

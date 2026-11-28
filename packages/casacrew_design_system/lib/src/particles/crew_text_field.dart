@@ -1,0 +1,253 @@
+import 'package:flutter/material.dart';
+import '../atomic/crew_text.dart';
+import '../theme/app_theme.dart';
+import '../tokens/casacrew_border_width.dart';
+import '../tokens/casacrew_icon_size.dart';
+import '../tokens/casacrew_radius.dart';
+
+/// Glass-styled text field with label above, radius 14, focus accent border (2px),
+/// optional password visibility toggle, error message below, and disabled explanation.
+class CrewTextField extends StatefulWidget {
+  final String label;
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
+  final String? hintText;
+  final String? helperText;
+  final String? errorText;
+  final bool enabled;
+  final bool readOnly;
+  final bool obscureText;
+  final bool isPassword;
+  final Widget? trailing;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final Iterable<String>? autofillHints;
+  final ValueChanged<String>? onChanged;
+  final VoidCallback? onTap;
+  final int maxLines;
+
+  const CrewTextField({
+    super.key,
+    required this.label,
+    this.controller,
+    this.focusNode,
+    this.hintText,
+    this.helperText,
+    this.errorText,
+    this.enabled = true,
+    this.readOnly = false,
+    this.obscureText = false,
+    this.isPassword = false,
+    this.trailing,
+    this.keyboardType,
+    this.textInputAction,
+    this.autofillHints,
+    this.onChanged,
+    this.onTap,
+    this.maxLines = 1,
+  });
+
+  @override
+  State<CrewTextField> createState() => _CrewTextFieldState();
+}
+
+class _CrewTextFieldState extends State<CrewTextField> {
+  late bool _obscured = widget.isPassword || widget.obscureText;
+
+  @override
+  void didUpdateWidget(covariant CrewTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.obscureText != widget.obscureText && !widget.isPassword) {
+      _obscured = widget.obscureText;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final crew = Theme.of(context).extension<CrewColors>() ?? CrewColors.dark;
+    final hasError = widget.errorText != null && widget.errorText!.isNotEmpty;
+    final caption = hasError ? widget.errorText : widget.helperText;
+    final disabledFg = scheme.onSurface.withValues(alpha: 0.38);
+
+    final suffix = widget.isPassword
+        ? IconButton(
+            onPressed: widget.enabled
+                ? () => setState(() => _obscured = !_obscured)
+                : null,
+            tooltip: _obscured ? 'Mostra password' : 'Nascondi password',
+            icon: Icon(
+              _obscured
+                  ? Icons.visibility_outlined
+                  : Icons.visibility_off_outlined,
+              size: CasacrewIconSize.m,
+              color: crew.textSecondary,
+            ),
+          )
+        : widget.trailing;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CrewText.labelMedium(
+          widget.label,
+          color: widget.enabled ? scheme.onSurface : disabledFg,
+        ),
+        const SizedBox(height: 6),
+        TextField(
+          controller: widget.controller,
+          focusNode: widget.focusNode,
+          enabled: widget.enabled,
+          readOnly: widget.readOnly,
+          obscureText: widget.isPassword ? _obscured : widget.obscureText,
+          keyboardType: widget.keyboardType,
+          textInputAction: widget.textInputAction,
+          autofillHints: widget.autofillHints,
+          onChanged: widget.onChanged,
+          onTap: widget.onTap,
+          maxLines: widget.isPassword ? 1 : widget.maxLines,
+          style: CrewText.styleFor(
+            CrewTextRole.bodyLarge,
+            context: context,
+            color: widget.enabled ? scheme.onSurface : disabledFg,
+          ),
+          decoration: InputDecoration(
+            hintText: widget.hintText,
+            hintStyle: CrewText.styleFor(
+              CrewTextRole.bodyLarge,
+              context: context,
+              color: crew.textSecondary,
+            ),
+            filled: true,
+            fillColor: widget.enabled
+                ? crew.fieldFill
+                : scheme.onSurface.withValues(alpha: 0.04),
+            suffixIcon: suffix,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: CasacrewRadius.brField,
+              borderSide: BorderSide(
+                color: hasError ? scheme.error : crew.fieldBorder,
+                width: hasError
+                    ? CasacrewBorderWidth.kCasacrewBorderWidthMedium
+                    : CasacrewBorderWidth.kCasacrewBorderWidthThin,
+              ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: CasacrewRadius.brField,
+              borderSide: BorderSide(
+                color: hasError ? scheme.error : crew.fieldBorder,
+                width: hasError
+                    ? CasacrewBorderWidth.kCasacrewBorderWidthMedium
+                    : CasacrewBorderWidth.kCasacrewBorderWidthThin,
+              ),
+            ),
+            disabledBorder: OutlineInputBorder(
+              borderRadius: CasacrewRadius.brField,
+              borderSide: BorderSide(
+                color: scheme.outlineVariant,
+                width: CasacrewBorderWidth.kCasacrewBorderWidthThin,
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: CasacrewRadius.brField,
+              borderSide: BorderSide(
+                color: hasError ? scheme.error : crew.link,
+                width: CasacrewBorderWidth.kCasacrewBorderWidthMedium,
+              ),
+            ),
+          ),
+        ),
+        if (caption != null && caption.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          CrewText.bodySmall(
+            caption,
+            color: hasError ? scheme.error : crew.textSecondary,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Read-only dropdown trigger built on [CrewTextField].
+class CrewDropdownField extends StatelessWidget {
+  final String label;
+  final String valueText;
+  final VoidCallback? onTap;
+  final String? helperText;
+  final String? errorText;
+  final bool enabled;
+
+  const CrewDropdownField({
+    super.key,
+    required this.label,
+    required this.valueText,
+    this.onTap,
+    this.helperText,
+    this.errorText,
+    this.enabled = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final crew = Theme.of(context).extension<CrewColors>() ?? CrewColors.dark;
+
+    return CrewTextField(
+      label: label,
+      controller: TextEditingController(text: valueText),
+      readOnly: true,
+      enabled: enabled,
+      helperText: helperText,
+      errorText: errorText,
+      onTap: enabled ? onTap : null,
+      trailing: Icon(
+        Icons.keyboard_arrow_down_rounded,
+        size: CasacrewIconSize.m,
+        color: crew.textSecondary,
+      ),
+    );
+  }
+}
+
+/// Multiline text area built on [CrewTextField].
+class CrewTextArea extends StatelessWidget {
+  final String label;
+  final TextEditingController? controller;
+  final String? hintText;
+  final String? helperText;
+  final String? errorText;
+  final bool enabled;
+  final ValueChanged<String>? onChanged;
+  final int maxLines;
+
+  const CrewTextArea({
+    super.key,
+    required this.label,
+    this.controller,
+    this.hintText,
+    this.helperText,
+    this.errorText,
+    this.enabled = true,
+    this.onChanged,
+    this.maxLines = 4,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return CrewTextField(
+      label: label,
+      controller: controller,
+      hintText: hintText,
+      helperText: helperText,
+      errorText: errorText,
+      enabled: enabled,
+      onChanged: onChanged,
+      maxLines: maxLines,
+    );
+  }
+}

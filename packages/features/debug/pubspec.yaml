@@ -1,0 +1,35 @@
+name: casacrew_debug
+description: "Debug feature for Casacrew."
+version: 0.0.1
+publish_to: "none"
+resolution: workspace
+environment:
+  sdk: ^3.10.3
+  flutter: ">=3.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  get_it: ^9.2.1
+  injectable: ^2.7.1+4
+  casacrew_domain:
+    path: ../../casacrew_domain
+  casacrew_design_system:
+    path: ../../casacrew_design_system
+  casacrew_navigation:
+    path: ../../casacrew_navigation
+  casacrew_core:
+    path: ../../casacrew_core
+dev_dependencies:
+  # Base dei test (BaseTest, ViewModelTest, mocktail): vedi AGENTS.md, sezione Test.
+  casacrew_test_utils:
+    path: ../../casacrew_test_utils
+  injectable_generator: ^2.12.1
+  build_runner: ^2.4.6
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  generate: true

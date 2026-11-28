@@ -1,0 +1,3 @@
+class DebugData {
+  const DebugData();
+}

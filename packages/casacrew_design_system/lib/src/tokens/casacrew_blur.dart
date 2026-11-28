@@ -11,4 +11,10 @@ class CasacrewBlur {
 
   /// 16 — blur marcato (glass card).
   static const double kCasacrewBlurL = 16.0;
+
+  /// 24 — blur pannello Casa Crew Glass (`CrewGlassLevel.panel`).
+  static const double panel = 24.0;
+
+  /// 28 — blur overlay Casa Crew Glass (`CrewGlassLevel.overlay`).
+  static const double overlay = 28.0;
 }
