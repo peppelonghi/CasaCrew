@@ -76,7 +76,6 @@ class _StudioImportCardState extends State<StudioImportCard> {
             label: l10n.studioImportAction,
             style: CrewButtonStyle.primary,
             expand: true,
-            loading: widget.isLoading,
             enabled: widget.data.canImport && !widget.isLoading,
             onPressed: widget.data.canImport
                 ? () => widget.onIntent(const StudioImportRequested())
@@ -93,29 +92,15 @@ class _StudioImportCardState extends State<StudioImportCard> {
                   widget.onIntent(const StudioOpenListingRequested()),
             ),
           ],
-          if (widget.data.importedAt != null) ...[
+          if (widget.data.importedAt != null &&
+              widget.data.importWarnings.isNotEmpty) ...[
             const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
             CrewText.bodySmall(
-              widget.data.importWarnings.isNotEmpty
-                  ? widget.data.importWarnings
-                        .map((code) => _localizeWarning(l10n, code))
-                        .join(' ')
-                  : l10n.studioDraftOnline,
+              widget.data.importWarnings
+                  .map((code) => _localizeWarning(l10n, code))
+                  .join(' '),
             ),
           ],
-          const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(child: CrewText.bodySmall(l10n.studioImportOr)),
-              CrewButton(
-                label: l10n.studioTryDemoCarla,
-                style: CrewButtonStyle.text,
-                onPressed: () =>
-                    widget.onIntent(const StudioDemoDataRequested()),
-              ),
-            ],
-          ),
         ],
       ),
     );

@@ -11,6 +11,8 @@ dependencies:
     sdk: flutter
   get_it: ^9.2.1
   injectable: ^2.7.1+4
+  casacrew_common:
+    path: ../casacrew_common
   casacrew_core:
     path: ../casacrew_core
   casacrew_domain:
@@ -19,7 +21,13 @@ dependencies:
     path: ../casacrew_network
   casacrew_local:
     path: ../casacrew_local
+  rxdart: ^0.28.0
+  synchronized: ^3.3.0
+  uuid: ^4.5.1
 dev_dependencies:
+  casacrew_test_utils:
+    path: ../casacrew_test_utils
+  drift: ">=2.30.0 <2.35.0"
   injectable_generator: ^2.12.1
   build_runner: ^2.4.6
   flutter_test:

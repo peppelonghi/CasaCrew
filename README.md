@@ -1,175 +1,96 @@
-# Casacrew
+# Casa Crew
 
-Flutter app scaffolded from the clean-architecture brick. Multi-package monorepo
-(thin app shell + layered packages), MVI presentation with Bloc ViewModels,
-modular DI (injectable micro-packages over get_it), router-neutral navigation
-graphs + per-feature coordinators (go_router adapter in the shell), and a design system.
+App per consulenti immobiliari: ogni agente dell'agenzia lavora con il suo
+assistente (Platinotto), il calendario e lo studio grafiche per gli annunci.
+Rifacimento in Flutter della vecchia web app Casa Crew Platinum.
 
-## Database su Flutter Web
+- **Client:** Flutter — iOS, Android e Web dallo stesso codice
+- **Backend:** Supabase (Auth, database, storage), progetti separati per staging e prod
+- **Accesso:** registrazione solo su invito, login con Google
+- **Ruoli:** `owner`, `manager`, `agent`
 
-StackLoom prepara `web/sqlite3.wasm` e `web/drift_worker.js` quando generi
-il target Web. Dopo un aggiornamento di Drift o SQLite, esegui
-`flutter pub get` e `dart tool/setup_web_database.dart` dalla root.
-In produzione, il server deve servire `sqlite3.wasm` con il tipo MIME
-`application/wasm`.
+Architettura: monorepo multi-package (shell sottile + package a strati),
+presentation MVI con ViewModel Bloc, DI modulare (injectable sopra get_it),
+grafi di navigazione indipendenti dal router + coordinator per feature
+(adapter go_router nello shell) e design system proprio.
 
-## Come funziona una schermata MVI
+## Documentazione
 
-La **View** traduce i gesti dell’utente in intenti e disegna lo stato che riceve.
-Il **ViewModel** registra gli handler in `registerIntents()` tramite `onIntent`.
-La UI invia gli intenti con `dispatch(intent)`, senza chiamare direttamente i
-metodi che caricano o modificano i dati.
-
-| Tipo | Direzione | Esempio |
-| --- | --- | --- |
-| `UiIntent` | View → ViewModel | `RefreshRequested` o `ItemSelected(id)`. Descrive cosa è successo, senza decidere come gestirlo. |
-| `UiState<Data>` | ViewModel → View | Lista corrente, `isLoading`, errore. È una fotografia immutabile di ciò che va mostrato. |
-| `UiEffect` | ViewModel → View, una volta | Aprire una schermata, mostrare uno snackbar o chiedere di riprovare. |
-| `ScreenResumed` / `ScreenPaused` | BaseScreen → ViewModel | Notifiche di ciclo di vita tramite `onCommonEvent`, distinte dagli intenti della feature. |
-
-Un filtro selezionato appartiene allo **stato**: deve essere ancora visibile
-alla prossima ricomposizione. Aprire il dettaglio è un **effetto**: la
-ricomposizione non deve aprirlo di nuovo. Il canale degli effetti
-(`uiEvents`) è separato dallo stato e accoda quelli emessi prima che la
-schermata si metta in ascolto.
-
-```mermaid
-flowchart LR
-    View["View / BaseScreen"]
-    VM["BaseViewModel"]
-    Domain["Contratto repository in domain"]
-    Data["Implementazione in data"]
-    Router["NavigationExecutor nello shell"]
-    View -->|"dispatch(UiIntent)"| VM
-    VM -->|"UiState: data, loading, error"| View
-    VM -->|"UiEffect: messaggio, errore, navigazione"| View
-    VM --> Domain
-    Data -.->|implementa| Domain
-    View -->|"inoltra NavigationEffect"| Router
-```
-
-### Esempio: ricaricare una lista
-
-`networkAction` gestisce il caricamento e l’esito della chiamata. Se
-l’operazione fallisce, `handleFailure` aggiorna lo stato ed emette un
-`FailureEffect`. `BaseScreen` decide come mostrarlo e, se il ViewModel ha
-fornito un callback, consente di riprovare. Se la sorgente produce aggiornamenti
-continui, si usa `streamAction` con uno stream o un flow di risultati.
-
-```mermaid
-sequenceDiagram
-    actor U as Utente
-    participant V as View / BaseScreen
-    participant VM as ViewModel
-    participant R as Repository
-    U->>V: Tocca Aggiorna
-    V->>VM: dispatch(RefreshRequested)
-    VM-->>V: Stato con isLoading = true
-    VM->>R: Carica la lista
-    alt Successo
-        R-->>VM: Dati
-        VM-->>V: Nuovo stato con lista e loading spento
-    else Errore
-        R-->>VM: Errore
-        VM-->>V: Stato di errore e FailureEffect
-        V-->>U: Messaggio ed eventuale Riprova
-    end
-```
-
-## Come funziona la navigazione
-
-Una feature **dichiara** le schermate che offre; l’app **decide** come
-collegarle; il router **esegue** lo spostamento.
-
-| Pezzo | Cosa fa |
+| Argomento | Dove |
 | --- | --- |
-| `NavigationGraph` / `GraphNode` | La feature dichiara le sue route: percorso, contenuto, eventuale destinazione iniziale e sottorotte. |
-| Coordinator | La feature espone una domanda come `getStartDestination()`. Lo shell implementa la risposta in `AppSplashCoordinator`, così Splash non importa la feature di destinazione. |
-| `NavigationEffect` | Il ViewModel chiede un’azione come push, replace o pop. `BaseScreen` ascolta l’effetto e lo passa al `NavigationExecutor`. |
-| Adapter | Nello shell (`lib/routing/go_router/`) converte i grafi in route di **go_router** e l’executor traduce gli effetti nelle operazioni sul back stack. |
+| Schermate: View, ViewModel, stato ed effetti (MVI) | [`docs/MVI.md`](docs/MVI.md) |
+| Navigazione: grafi, coordinator, go_router | [`docs/NAVIGAZIONE.md`](docs/NAVIGAZIONE.md) |
+| Local-first: dati sul dispositivo, sync con Supabase, quando parte, un database per utente | [`docs/SYNC.md`](docs/SYNC.md) |
+| Backend: tabelle, regole, migration | [`supabase/README.md`](supabase/README.md) |
+| Design system: componenti, colori, tipografia | [`packages/casacrew_design_system/docs/design-system.md`](packages/casacrew_design_system/docs/design-system.md) |
+| Login con Google e inviti | [`packages/features/sign_in/README.md`](packages/features/sign_in/README.md) |
+| Home e Studio grafiche (stato rispetto alla vecchia app) | [`packages/features/home/README.md`](packages/features/home/README.md) |
+| Grafiche: template, anteprima, export | [`packages/casacrew_graphics/README.md`](packages/casacrew_graphics/README.md) |
+| Agenti AI, ruoli, test | [`AGENTS.md`](AGENTS.md), [`docs/agents/`](docs/agents/) |
+| Specifiche delle feature | [`docs/specs/`](docs/specs/) |
 
-**Perché c’è l’adapter?** Il grafo descrive una destinazione senza tipi del
-router. Il ViewModel non usa un controller né un contesto di navigazione.
-Così puoi testare che il ViewModel emetta la richiesta giusta senza avviare
-il router, e cambiare la libreria di navigazione intervenendo nello shell.
-Restano responsabilità dell’adapter la traduzione delle route, il back stack
-e il modo in cui il router trasporta gli argomenti.
-
-### Esempio: dalla Splash alla schermata iniziale
-
-Il ViewModel chiede al coordinator la destinazione e chiama
-`emitNavigation(NavigationEffect.go(destination))`.
-Lo shell può rispondere con il segnaposto. L’effetto viene consumato una
-volta: ridisegnare la Splash non ripete la navigazione.
-
-```mermaid
-sequenceDiagram
-    participant VM as SplashViewModel
-    participant C as AppSplashCoordinator
-    participant B as BaseScreen
-    participant E as NavigationExecutor
-    participant R as go_router
-    VM->>C: getStartDestination()
-    C-->>VM: GraphNode della destinazione
-    VM-->>B: NavigationEffect
-    B->>E: execute(effect)
-    E->>R: Aggiorna il back stack
-```
-
-Se due feature usano tipi diversi per gli argomenti della stessa transizione,
-registra nello shell una conversione in `NavigationArgsRegistry`. Non serve
-che la feature di partenza importi la feature di arrivo.
-
-## Structure
+## Struttura
 
 ```
 casacrew/
-├── lib/                       # app shell
-│   ├── app/                   # CasacrewApp, providers, app_state/ (ThemeBloc, LanguageBloc)
-│   ├── di/                    # app_injection.dart (composition root)
-│   ├── l10n/                  # app_localizations.g.dart (generated delegate list)
-│   └── routing/               # AppRouter, coordinators/, go_router/ adapter
-├── tool/                      # generate_localizations.dart
+├── lib/                          # shell dell'app
+│   ├── app/                      # CasacrewApp, providers, app_state/ (ThemeBloc, LanguageBloc)
+│   ├── di/                       # app_injection.dart (composition root)
+│   ├── l10n/                     # app_localizations.g.dart (delegate generati)
+│   └── routing/                  # AppRouter, coordinators/, adapter go_router/
+├── env/                          # dev.json, staging.json, prod.json
+├── tool/                         # localizzazioni, DB web, generatore
 └── packages/
-    ├── casacrew_common/        # pure primitives (Result, Failure)
-    ├── casacrew_core/          # MVI/Bloc base classes, DI, UI models
-    ├── casacrew_domain/        # models + repository contracts  (RepoExample)
-    ├── casacrew_data/          # repository implementations     (RepoExampleImpl)
-    ├── casacrew_network/       # Dio + Retrofit clients         (ExampleApiClient)
-    ├── casacrew_local/         # drift / SQLite persistence
-    ├── casacrew_navigation/    # navigation contracts
-    ├── casacrew_design_system/ # Casacrew* widgets + theme
+    ├── casacrew_common/          # primitive pure (Result, Failure)
+    ├── casacrew_core/            # base MVI/Bloc, DI, UI model
+    ├── casacrew_domain/          # modelli + contratti dei repository
+    ├── casacrew_data/            # implementazioni dei repository
+    ├── casacrew_network/         # accesso remoto (Supabase), AppEnvironment
+    ├── casacrew_local/           # persistenza Drift / SQLite (un database per utente)
+    ├── casacrew_navigation/      # contratti di navigazione
+    ├── casacrew_design_system/   # widget Casacrew* + tema (stile glass)
+    ├── casacrew_graphics/        # template grafici renderizzati per l'export
+    ├── casacrew_test_utils/      # base dei test e check di architettura
     └── features/
-        └── splash/                             # example feature (MVI/Bloc)
+        ├── splash/
+        ├── sign_in/              # invito + Google
+        ├── home/
+        └── debug/
 ```
 
-A screen sends an intent to its ViewModel, which updates the state observed by
-the UI. When the ViewModel needs data, it calls a repository contract in
-`domain`. Dependency injection provides the implementation from `data`, which
-coordinates the API client in `network` and storage in `local`. The app shell
-connects the feature graphs to go_router.
+Una schermata invia un intent al suo ViewModel, che aggiorna lo stato
+osservato dalla UI. Quando servono dati, il ViewModel chiama un contratto
+repository in `domain`. La DI fornisce l’implementazione da `data`, che
+coordina l’accesso remoto in `network` e lo storage in `local`. Lo shell
+collega i grafi delle feature a go_router.
 
-Start with [`packages/features/splash`](packages/features/splash/) to see the
-structure of a feature. The example repository in `domain` and its implementation
-in `data` show how to add application data.
+I dati sono **local-first**: l'app legge e scrive sul database del
+dispositivo (Drift, un file per utente) e `SyncScheduler` li allinea con
+Supabase da solo: quando l'accesso è verificato (login o controllo
+dell'invito all'avvio), quando l'app torna in primo piano e quando torna la
+rete. `main.dart` lo avvia con `SyncRepository.start()`. Dettagli e
+diagrammi: [`docs/SYNC.md`](docs/SYNC.md).
 
-## Commands
+## Comandi
 
-Dart pub workspace configured under `workspace:` in the root `pubspec.yaml`.
+Pub workspace configurato sotto `workspace:` nel `pubspec.yaml` di root.
 
 ```bash
-flutter pub get                              # resolve the whole workspace
-dart run tool/generate_localizations.dart    # after adding/changing a package l10n
-dart run build_runner build --workspace      # injectable / retrofit / json / drift
+flutter pub get                              # risolve tutto il workspace
+dart run tool/generate_localizations.dart    # dopo aver aggiunto/modificato le l10n di un package
+dart run build_runner build --workspace      # injectable / json / drift
 flutter analyze
-flutter test                                 # inside a package that has test/
+flutter test                                 # dentro un package che ha test/
 ```
+
+Scaffolding: `./generate feature|screen|repository <nome>` (su Windows
+`generate.bat`).
 
 ## Ambienti
 
 `env/dev.json`, `env/staging.json` e `env/prod.json` contengono la
-configurazione di ogni ambiente (`APP_ENV`, `API_BASE_URL`, …). Si sceglie alla
-build, e nel codice si legge da `AppEnvironment` (package network):
+configurazione di ogni ambiente (`APP_ENV`, URL e chiavi Supabase, …). Si
+sceglie alla build, e nel codice si legge da `AppEnvironment` (package network):
 
 ```bash
 flutter run --dart-define-from-file=env/dev.json
@@ -179,15 +100,25 @@ flutter build apk --dart-define-from-file=env/prod.json
 In VS Code ci sono già le configurazioni dev, staging e prod. Per un nuovo
 valore aggiungi la chiave nei tre file e una costante in `AppEnvironment`.
 
-## Conventions
+## Convenzioni
 
-- Each screen = `Screen` (View) + `ViewModel` (`BaseViewModel`) + `State`
-  (`UiState`) + `Intent` (`UiIntent`). The View only feeds input via `dispatch`;
-  handlers are registered in `registerIntents()`.
-- No `BuildContext` in ViewModels; UI text via `TextUiModel`.
-- No exceptions in upper layers: return `Result<T>`; errors are `CasacrewError`.
-- Side effects (navigation/dialogs/snackbars) as `UiEffect`s (`emitNavigation`, `FailureEffect`) on the `uiEvents` channel.
-- Features never import `network`/`local` directly — always go through domain
-  repositories.
-# casa_crew
-# casa_crew
+- Ogni schermata = `Screen` (View) + `ViewModel` (`BaseViewModel`) + `State`
+  (`UiState`) + `Intent` (`UiIntent`). La View passa l’input solo con
+  `dispatch`; gli handler si registrano in `registerIntents()`.
+- Nelle schermate si usano sempre i componenti del design system.
+- Niente `BuildContext` nei ViewModel; testi UI tramite `TextUiModel`.
+- Niente eccezioni negli strati alti: si ritorna `Result<T>`; gli errori sono
+  `CasacrewError`.
+- Side effect (navigazione/dialog/snackbar) come `UiEffect` (`emitNavigation`,
+  `FailureEffect`) sul canale `uiEvents`.
+- Le feature non importano mai `network`/`local` direttamente: passano sempre
+  dai repository di `domain`.
+
+## Database su Flutter Web
+
+Ogni utente ha il suo database sul dispositivo: `casacrew_<userId>`. Il
+target Web usa `web/sqlite3.wasm` e `web/drift_worker.js`. Dopo un
+aggiornamento di Drift o SQLite, esegui `flutter pub get` e
+`dart tool/setup_web_database.dart` dalla root.
+In produzione, il server deve servire `sqlite3.wasm` con il tipo MIME
+`application/wasm`.

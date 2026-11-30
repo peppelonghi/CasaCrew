@@ -30,6 +30,7 @@ abstract class BaseViewModel<
     extends Bloc<Event, State>
     implements ScreenViewModel<State, Event> {
   final ConnectivityService? _connectivityService;
+  Object? _lastDeliveredArguments;
   final Map<Event, ListQueue<_DispatchTicket>> _dispatchTickets =
       HashMap<Event, ListQueue<_DispatchTicket>>.identity();
 
@@ -44,6 +45,20 @@ abstract class BaseViewModel<
   /// initializer list), ma non quelli assegnati nel suo corpo.
   @protected
   void registerIntents();
+
+  /// Consegna gli argomenti di navigazione forniti da `ViewModelProvider`,
+  /// evitando di reinoltrare lo stesso oggetto identico su rebuild ripetuti.
+  void deliverArguments(Object? arguments) {
+    if (arguments == null || identical(_lastDeliveredArguments, arguments)) {
+      return;
+    }
+    _lastDeliveredArguments = arguments;
+    onArguments(arguments);
+  }
+
+  /// Hook opzionale per i ViewModel che ricevono argomenti dalla route.
+  @protected
+  void onArguments(Object arguments) {}
 
   /// Ingresso pubblico degli intenti della UI.
   void dispatch(Event event) {

@@ -3,4 +3,13 @@ library;
 
 export 'injection.module.dart' show CasacrewLocalPackageModule;
 export 'src/database/app_database.dart' show AppDatabase;
-export 'src/datasource/example_item_dao.dart' show ExampleItemDao;
+export 'src/entity/draft_entity.dart';
+export 'src/sync/authored_local_data_source.dart';
+export 'src/sync/in_memory_sync_local_data_source.dart';
+export 'src/sync/sync_local_data_source.dart';
+export 'src/sync/sync_meta.dart';
+export 'src/sync/sync_table_columns.dart';
+export 'src/sync/syncable_entity.dart';
+export 'src/datasource/draft_dao.dart' show DraftDao;
+export 'src/database/user_database.dart';
+export 'src/sync/user_scoped_local_data_source.dart';

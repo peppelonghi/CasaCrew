@@ -12,8 +12,6 @@ import 'package:casacrew_network/src/auth/auth_remote_data_source.dart'
     as _i452;
 import 'package:casacrew_network/src/auth/supabase_auth_remote_data_source.dart'
     as _i669;
-import 'package:casacrew_network/src/example/api/example_api_client.dart'
-    as _i812;
 import 'package:casacrew_network/src/scraping/api/listing_scraping_api_client.dart'
     as _i256;
 import 'package:dio/dio.dart' as _i361;
@@ -32,8 +30,6 @@ class CasacrewNetworkPackageModule extends _i526.MicroPackageModule {
     );
     gh.lazySingleton<_i452.AuthRemoteDataSource>(
         () => _i669.SupabaseAuthRemoteDataSource(gh<_i454.SupabaseClient>()));
-    gh.lazySingleton<_i812.ExampleApiClient>(
-        () => networkInjectionModule.exampleApiClient(gh<_i361.Dio>()));
     gh.lazySingleton<_i256.ListingScrapingApiClient>(
         () => networkInjectionModule.listingScrapingApiClient(
               gh<_i361.Dio>(),

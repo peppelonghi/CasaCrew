@@ -160,7 +160,98 @@
   "studioSocialPublishDisabled": "Pubblicazione non ancora attiva",
   "studioSocialOpenDrafts": "Apri le mie bozze social →",
   "studioSocialDraftSaved": "Bozza salvata.",
+  "studioDemoDataNotSaved": "I dati di prova non vengono salvati. Importa un annuncio o carica una tua foto per salvare la bozza.",
+  "studioErrPostNewRequiresSale": "“Appena messo in vendita” richiede un immobile in vendita.",
+  "studioErrPostSoldRequiresDays": "Indica in quanti giorni è stato venduto l’immobile (1–9999).",
+  "studioErrPostSoldRequiresSale": "Per “Venduto” il contratto deve essere Vendita.",
+  "studioErrPostOpenHouseMissingDate": "Indica la data dell’Open House.",
+  "studioErrPostOpenHouseInvalidTimeRange": "Indica un orario di fine successivo a quello di inizio.",
+  "studioGoToTemplateAction": "Vai a Template e post",
+  "studioGoToPropertyAction": "Vai a Immobile",
+  "studioErrNumbersSummary": "Usa numeri maggiori di zero. Locali e bagni devono essere interi.",
+  "studioErrPositiveNumber": "Inserisci un numero > 0",
+  "studioErrPositiveInteger": "Inserisci un intero > 0",
   "studioTemplatesErrorTitle": "Template non disponibili",
   "studioTemplatesErrorMessage": "Non riesco a caricare i template.",
-  "studioRetry": "Riprova"
+  "studioRetry": "Riprova",
+  "studioGraphicHeadingNew": "APPENA MESSO IN VENDITA",
+  "studioGraphicHeadingOpenHouse": "OPEN HOUSE",
+  "studioGraphicHeadingSoldDays": "VENDUTO IN {days} GIORNI",
+  "@studioGraphicHeadingSoldDays": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "studioGraphicHeadingSoldPlaceholder": "VENDUTO IN XX GIORNI",
+  "studioGraphicDatePending": "Data",
+  "studioPriceSuffixMonth": "/mese",
+  "studioPriceSuffixWeek": "/settimana",
+  "studioPriceSuffixDay": "/giorno",
+  "studioFactSqmUnit": "MQ",
+  "studioFactSqmUnitShort": "mq",
+  "studioFactRooms": "{count} locali",
+  "@studioFactRooms": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "studioFactBathsSingular": "1 bagno",
+  "studioFactBathsPlural": "{count} bagni",
+  "@studioFactBathsPlural": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "studioErrImageUnsupportedFormat": "Formato non supportato. Usa JPG, PNG o WebP.",
+  "studioErrImageTooLarge": "File troppo grande (massimo {maxMb} MB).",
+  "@studioErrImageTooLarge": {
+    "placeholders": {
+      "maxMb": { "type": "int" }
+    }
+  },
+  "studioPhotoResolutionPx": "Risoluzione foto: {width} × {height} px",
+  "@studioPhotoResolutionPx": {
+    "placeholders": {
+      "width": { "type": "int" },
+      "height": { "type": "int" }
+    }
+  },
+  "studioPhotoUpscaleWarning": "La foto ({width} × {height} px) verrà ingrandita nel formato {formatWidth} × {formatHeight} px e potrebbe perdere nitidezza.",
+  "@studioPhotoUpscaleWarning": {
+    "placeholders": {
+      "width": { "type": "int" },
+      "height": { "type": "int" },
+      "formatWidth": { "type": "int" },
+      "formatHeight": { "type": "int" }
+    }
+  },
+  "studioPostDataCopied": "Dati del post copiati negli appunti",
+  "bozzeEyebrow": "I TUOI SOCIAL",
+  "bozzeHeading": "Dalla grafica al post.",
+  "bozzeSubtitle": "Prepara il testo e conserva le bozze nel tuo account.",
+  "bozzeConnectTitle": "Collega i tuoi account",
+  "bozzeConnectBody": "La connessione ufficiale Meta deve ancora essere attivata. Quando sarà pronta, accederai direttamente su Instagram o Facebook e autorizzerai Casa Crew. Non inserire qui le password.",
+  "bozzeInstagramNotConnected": "Instagram · Non collegato",
+  "bozzeFacebookNotConnected": "Pagina Facebook · Non collegata",
+  "bozzeConnectHint": "Per Instagram servirà un account professionale. Per Facebook collegheremo una Pagina. Nessun account è collegato in questa prova.",
+  "bozzeAccountsTitle": "I tuoi account",
+  "bozzeInstagramRequirement": "Serve un account professionale",
+  "bozzeFacebookRequirement": "Serve una Pagina",
+  "bozzeConnected": "Collegato",
+  "bozzeNotConnected": "Non collegato",
+  "bozzeConnect": "Collega",
+  "bozzeDisconnect": "Scollega",
+  "bozzeAccountsHint": "Controlla nome e profilo prima di pubblicare. Le bozze non vengono pubblicate da sole.",
+  "bozzeDraftsTitle": "Bozze social",
+  "bozzeCreateGraphic": "Crea una grafica",
+  "bozzeLoading": "Recupero le bozze…",
+  "bozzeEmptyTitle": "Nessuna bozza",
+  "bozzeEmptyMessage": "Apri una grafica o un contenuto e premi “Salva bozza”.",
+  "bozzeErrorTitle": "Bozze non disponibili",
+  "bozzeErrorMessage": "Operazione non riuscita. Riprova.",
+  "draftDeleteTitle": "Elimina bozza",
+  "draftDeleteMessage": "Vuoi eliminare questa bozza? L'operazione non può essere annullata.",
+  "draftDeleteConfirm": "Elimina",
+  "draftDeleteCancel": "Annulla",
+  "studioDemoDraftSaveWarning": "I dati di prova non vengono salvati. Importa un annuncio o carica una tua foto per salvare la bozza."
 }

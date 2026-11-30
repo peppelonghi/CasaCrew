@@ -962,6 +962,72 @@ abstract class HomeLocalizations {
   /// **'Draft saved.'**
   String get studioSocialDraftSaved;
 
+  /// No description provided for @studioDemoDataNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo data is not saved. Import a listing or upload your own photo to save the draft.'**
+  String get studioDemoDataNotSaved;
+
+  /// No description provided for @studioErrPostNewRequiresSale.
+  ///
+  /// In en, this message translates to:
+  /// **'“Just listed” requires a property for sale.'**
+  String get studioErrPostNewRequiresSale;
+
+  /// No description provided for @studioErrPostSoldRequiresDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter how many days it took to sell the property (1–9999).'**
+  String get studioErrPostSoldRequiresDays;
+
+  /// No description provided for @studioErrPostSoldRequiresSale.
+  ///
+  /// In en, this message translates to:
+  /// **'For “Sold”, the contract must be Sale.'**
+  String get studioErrPostSoldRequiresSale;
+
+  /// No description provided for @studioErrPostOpenHouseMissingDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the Open House date.'**
+  String get studioErrPostOpenHouseMissingDate;
+
+  /// No description provided for @studioErrPostOpenHouseInvalidTimeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an end time after the start time.'**
+  String get studioErrPostOpenHouseInvalidTimeRange;
+
+  /// No description provided for @studioGoToTemplateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Template & post'**
+  String get studioGoToTemplateAction;
+
+  /// No description provided for @studioGoToPropertyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Property'**
+  String get studioGoToPropertyAction;
+
+  /// No description provided for @studioErrNumbersSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Use numbers greater than zero. Rooms and bathrooms must be whole numbers.'**
+  String get studioErrNumbersSummary;
+
+  /// No description provided for @studioErrPositiveNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number > 0'**
+  String get studioErrPositiveNumber;
+
+  /// No description provided for @studioErrPositiveInteger.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number > 0'**
+  String get studioErrPositiveInteger;
+
   /// No description provided for @studioTemplatesErrorTitle.
   ///
   /// In en, this message translates to:
@@ -979,6 +1045,287 @@ abstract class HomeLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get studioRetry;
+
+  /// No description provided for @studioGraphicHeadingNew.
+  ///
+  /// In en, this message translates to:
+  /// **'JUST LISTED'**
+  String get studioGraphicHeadingNew;
+
+  /// No description provided for @studioGraphicHeadingOpenHouse.
+  ///
+  /// In en, this message translates to:
+  /// **'OPEN HOUSE'**
+  String get studioGraphicHeadingOpenHouse;
+
+  /// No description provided for @studioGraphicHeadingSoldDays.
+  ///
+  /// In en, this message translates to:
+  /// **'SOLD IN {days} DAYS'**
+  String studioGraphicHeadingSoldDays(int days);
+
+  /// No description provided for @studioGraphicHeadingSoldPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'SOLD IN XX DAYS'**
+  String get studioGraphicHeadingSoldPlaceholder;
+
+  /// No description provided for @studioGraphicDatePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get studioGraphicDatePending;
+
+  /// No description provided for @studioPriceSuffixMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'/mo'**
+  String get studioPriceSuffixMonth;
+
+  /// No description provided for @studioPriceSuffixWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'/wk'**
+  String get studioPriceSuffixWeek;
+
+  /// No description provided for @studioPriceSuffixDay.
+  ///
+  /// In en, this message translates to:
+  /// **'/day'**
+  String get studioPriceSuffixDay;
+
+  /// No description provided for @studioFactSqmUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'SQM'**
+  String get studioFactSqmUnit;
+
+  /// No description provided for @studioFactSqmUnitShort.
+  ///
+  /// In en, this message translates to:
+  /// **'sqm'**
+  String get studioFactSqmUnitShort;
+
+  /// No description provided for @studioFactRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} rooms'**
+  String studioFactRooms(int count);
+
+  /// No description provided for @studioFactBathsSingular.
+  ///
+  /// In en, this message translates to:
+  /// **'1 bath'**
+  String get studioFactBathsSingular;
+
+  /// No description provided for @studioFactBathsPlural.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} baths'**
+  String studioFactBathsPlural(int count);
+
+  /// No description provided for @studioErrImageUnsupportedFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported format. Use JPG, PNG or WebP.'**
+  String get studioErrImageUnsupportedFormat;
+
+  /// No description provided for @studioErrImageTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'File too large (max {maxMb} MB).'**
+  String studioErrImageTooLarge(int maxMb);
+
+  /// No description provided for @studioPhotoResolutionPx.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo resolution: {width} × {height} px'**
+  String studioPhotoResolutionPx(int width, int height);
+
+  /// No description provided for @studioPhotoUpscaleWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo ({width} × {height} px) will be upscaled for {formatWidth} × {formatHeight} px and may lose sharpness.'**
+  String studioPhotoUpscaleWarning(
+    int width,
+    int height,
+    int formatWidth,
+    int formatHeight,
+  );
+
+  /// No description provided for @studioPostDataCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Post data copied to clipboard'**
+  String get studioPostDataCopied;
+
+  /// No description provided for @bozzeEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR SOCIALS'**
+  String get bozzeEyebrow;
+
+  /// No description provided for @bozzeHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'From graphic to post.'**
+  String get bozzeHeading;
+
+  /// No description provided for @bozzeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the text and keep your drafts in your account.'**
+  String get bozzeSubtitle;
+
+  /// No description provided for @bozzeConnectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your accounts'**
+  String get bozzeConnectTitle;
+
+  /// No description provided for @bozzeConnectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The official Meta connection is not active yet. When it is ready, you will sign in on Instagram or Facebook and authorize Casa Crew. Do not enter passwords here.'**
+  String get bozzeConnectBody;
+
+  /// No description provided for @bozzeInstagramNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Instagram · Not connected'**
+  String get bozzeInstagramNotConnected;
+
+  /// No description provided for @bozzeFacebookNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Facebook Page · Not connected'**
+  String get bozzeFacebookNotConnected;
+
+  /// No description provided for @bozzeConnectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Instagram will require a professional account. For Facebook we will connect a Page. No account is connected in this trial.'**
+  String get bozzeConnectHint;
+
+  /// No description provided for @bozzeAccountsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your accounts'**
+  String get bozzeAccountsTitle;
+
+  /// No description provided for @bozzeInstagramRequirement.
+  ///
+  /// In en, this message translates to:
+  /// **'A professional account is required'**
+  String get bozzeInstagramRequirement;
+
+  /// No description provided for @bozzeFacebookRequirement.
+  ///
+  /// In en, this message translates to:
+  /// **'A Page is required'**
+  String get bozzeFacebookRequirement;
+
+  /// No description provided for @bozzeConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get bozzeConnected;
+
+  /// No description provided for @bozzeNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get bozzeNotConnected;
+
+  /// No description provided for @bozzeConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get bozzeConnect;
+
+  /// No description provided for @bozzeDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get bozzeDisconnect;
+
+  /// No description provided for @bozzeAccountsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check name and profile before publishing. Drafts are never published on their own.'**
+  String get bozzeAccountsHint;
+
+  /// No description provided for @bozzeDraftsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Social drafts'**
+  String get bozzeDraftsTitle;
+
+  /// No description provided for @bozzeCreateGraphic.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a graphic'**
+  String get bozzeCreateGraphic;
+
+  /// No description provided for @bozzeLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading drafts…'**
+  String get bozzeLoading;
+
+  /// No description provided for @bozzeEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No drafts'**
+  String get bozzeEmptyTitle;
+
+  /// No description provided for @bozzeEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a graphic or a piece of content and tap “Save draft”.'**
+  String get bozzeEmptyMessage;
+
+  /// No description provided for @bozzeErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts unavailable'**
+  String get bozzeErrorTitle;
+
+  /// No description provided for @bozzeErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get bozzeErrorMessage;
+
+  /// No description provided for @draftDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete draft'**
+  String get draftDeleteTitle;
+
+  /// No description provided for @draftDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to delete this draft? This action cannot be undone.'**
+  String get draftDeleteMessage;
+
+  /// No description provided for @draftDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get draftDeleteConfirm;
+
+  /// No description provided for @draftDeleteCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get draftDeleteCancel;
+
+  /// No description provided for @studioDemoDraftSaveWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo data is not saved. Import a listing or pick your own photo to save a draft.'**
+  String get studioDemoDraftSaveWarning;
 }
 
 class _HomeLocalizationsDelegate

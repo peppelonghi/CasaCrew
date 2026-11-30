@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:casacrew_design_system/casacrew_design_system.dart';
 import 'package:casacrew_home/l10n/home_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../event/studio_event.dart';
+import '../uimodel/studio_enum_l10n.dart';
 import '../uimodel/studio_state.dart';
 import '../viewmodel/studio_viewmodel.dart';
+import 'studio_graphic_spec.dart';
 import 'sections/studio_import_section.dart';
 import 'sections/studio_preview_section.dart';
 import 'sections/studio_property_section.dart';
@@ -37,11 +42,68 @@ class StudioScreen
   ) {
     if (event is! StudioEffect) return;
     switch (event) {
-      case ShowSocialPostComposerEffect(:final initialCaption):
+      case ShowSocialPostComposerEffect():
+        final l10n = HomeLocalizations.of(context)!;
+        final data = viewModel.state.data ?? const StudioData();
+        final copy = studioGraphicSpec(data, l10n: l10n)?.copy;
         showStudioSocialPostComposer(
           context,
-          data: viewModel.state.data ?? const StudioData(),
-          initialCaption: initialCaption,
+          data: data,
+          initialCaption: data.socialCaption(l10n),
+          onSaveDraft: ({
+            required caption,
+            required channels,
+            required placement,
+          }) => viewModel.dispatch(
+            StudioSaveDraftRequested(
+              caption: caption,
+              channels: channels,
+              placement: placement,
+              copy: copy,
+            ),
+          ),
+        );
+      case ShowExportFeedbackEffect(:final success):
+        final l10n = HomeLocalizations.of(context)!;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              success ? l10n.studioExportSuccess : l10n.studioExportError,
+            ),
+          ),
+        );
+      case ShowPostValidationErrorEffect(:final error):
+        final l10n = HomeLocalizations.of(context)!;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(error.label(l10n)),
+            action: SnackBarAction(
+              label: l10n.studioGoToTemplateAction,
+              onPressed: () => viewModel.dispatch(
+                const StudioSectionChanged(StudioSection.template),
+              ),
+            ),
+          ),
+        );
+      case ShowNumberValidationErrorEffect():
+        final l10n = HomeLocalizations.of(context)!;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.studioErrNumbersSummary),
+            action: SnackBarAction(
+              label: l10n.studioGoToPropertyAction,
+              onPressed: () => viewModel.dispatch(
+                const StudioSectionChanged(StudioSection.property),
+              ),
+            ),
+          ),
+        );
+      case CopyPostDataToClipboardEffect():
+        final l10n = HomeLocalizations.of(context)!;
+        final data = viewModel.state.data ?? const StudioData();
+        Clipboard.setData(ClipboardData(text: data.socialCaption(l10n)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.studioPostDataCopied)),
         );
     }
   }
@@ -79,10 +141,6 @@ class _StudioContent extends StatelessWidget {
     eyebrow: l10n.studioEyebrow,
     title: l10n.studioHeading,
     subtitle: l10n.studioSubtitle,
-    statusChip: CrewStatusChip(
-      label: l10n.studioDraftOnline,
-      tone: CrewStatusTone.success,
-    ),
     trailing: const CrewStatusChip(
       label: 'Platinum',
       tone: CrewStatusTone.neutral,
@@ -139,75 +197,86 @@ class _StudioContent extends StatelessWidget {
       bottomInset,
     );
 
-    if (isWide) {
-      return SingleChildScrollView(
-        padding: padding,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _buildHeader(l10n),
-            const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      StudioImportCard(
-                        data: data,
-                        isLoading: isLoading,
-                        onIntent: onIntent,
-                      ),
-                      const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
-                      StudioSyncCard(
-                        syncWithTeam: data.syncWithTeam,
-                        onChanged: (v) => onIntent(StudioSyncChanged(v)),
-                      ),
-                      const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
-                      _buildSegmented(l10n),
-                      const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
-                      _buildSectionBody(),
-                    ],
+    final child = isWide
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildHeader(l10n),
+              const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        StudioImportCard(
+                          data: data,
+                          isLoading: isLoading,
+                          onIntent: onIntent,
+                        ),
+                        const SizedBox(
+                          height: CasacrewSpacing.kCasacrewSpacingM,
+                        ),
+                        StudioSyncCard(
+                          syncWithTeam: data.syncWithTeam,
+                          onChanged: (v) => onIntent(StudioSyncChanged(v)),
+                        ),
+                        const SizedBox(
+                          height: CasacrewSpacing.kCasacrewSpacingM,
+                        ),
+                        _buildSegmented(l10n),
+                        const SizedBox(
+                          height: CasacrewSpacing.kCasacrewSpacingM,
+                        ),
+                        _buildSectionBody(),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: CasacrewSpacing.kCasacrewSpacingM),
-                Expanded(
-                  flex: 2,
-                  child: StudioPreviewSection(data: data, onIntent: onIntent),
-                ),
-              ],
-            ),
-          ],
-        ),
-      );
-    }
+                  const SizedBox(width: CasacrewSpacing.kCasacrewSpacingM),
+                  Expanded(
+                    flex: 2,
+                    child: StudioPreviewSection(data: data, onIntent: onIntent),
+                  ),
+                ],
+              ),
+            ],
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildHeader(l10n),
+              const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
+              StudioImportCard(
+                data: data,
+                isLoading: isLoading,
+                onIntent: onIntent,
+              ),
+              const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
+              StudioSyncCard(
+                syncWithTeam: data.syncWithTeam,
+                onChanged: (v) => onIntent(StudioSyncChanged(v)),
+              ),
+              const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
+              _buildSegmented(l10n),
+              const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
+              _buildSectionBody(),
+              const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
+              StudioPreviewSection(data: data, onIntent: onIntent),
+            ],
+          );
 
-    return SingleChildScrollView(
-      padding: padding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _buildHeader(l10n),
-          const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
-          StudioImportCard(
-            data: data,
-            isLoading: isLoading,
-            onIntent: onIntent,
-          ),
-          const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
-          StudioSyncCard(
-            syncWithTeam: data.syncWithTeam,
-            onChanged: (v) => onIntent(StudioSyncChanged(v)),
-          ),
-          const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
-          _buildSegmented(l10n),
-          const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
-          _buildSectionBody(),
-          const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
-          StudioPreviewSection(data: data, onIntent: onIntent),
-        ],
+    return RefreshIndicator(
+      onRefresh: () {
+        final completer = Completer<void>();
+        onIntent(StudioRefreshRequested(completer: completer));
+        return completer.future;
+      },
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: padding,
+        child: child,
       ),
     );
   }

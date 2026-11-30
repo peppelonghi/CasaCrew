@@ -1,15 +1,15 @@
 import 'package:casacrew_design_system/casacrew_design_system.dart';
 import 'package:casacrew_graphics/casacrew_graphics.dart';
 import 'package:casacrew_home/l10n/home_localizations.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../event/studio_event.dart';
+import '../../uimodel/studio_enum_l10n.dart';
 import '../../uimodel/studio_state.dart';
 import '../studio_graphic_spec.dart';
 
 /// Colonna anteprima, download e azioni social.
-class StudioPreviewSection extends StatefulWidget {
+class StudioPreviewSection extends StatelessWidget {
   const StudioPreviewSection({
     super.key,
     required this.data,
@@ -20,48 +20,10 @@ class StudioPreviewSection extends StatefulWidget {
   final void Function(StudioIntent intent) onIntent;
 
   @override
-  State<StudioPreviewSection> createState() => _StudioPreviewSectionState();
-}
-
-class _StudioPreviewSectionState extends State<StudioPreviewSection> {
-  GraphicExportFormat _selectedFormat = GraphicExportFormat.png;
-  bool _isExporting = false;
-
-  Future<void> _export(HomeLocalizations l10n) async {
-    final spec = studioGraphicSpec(widget.data);
-    if (spec == null || _isExporting) return;
-
-    final format = _selectedFormat;
-    final messenger = ScaffoldMessenger.of(context);
-    setState(() => _isExporting = true);
-    try {
-      final exporter = GraphicExporter();
-      final bytes = format == GraphicExportFormat.png
-          ? await exporter.exportPng(context, spec)
-          : await exporter.exportJpg(context, spec);
-      final saved = await FilePicker.saveFile(
-        fileName: GraphicExporter.fileName(spec, format: format),
-        bytes: bytes,
-        mimeType: switch (format) {
-          GraphicExportFormat.png => 'image/png',
-          GraphicExportFormat.jpg => 'image/jpeg',
-        },
-      );
-      if (!mounted || saved == null) return;
-      messenger.showSnackBar(SnackBar(content: Text(l10n.studioExportSuccess)));
-    } catch (_) {
-      if (!mounted) return;
-      messenger.showSnackBar(SnackBar(content: Text(l10n.studioExportError)));
-    } finally {
-      if (mounted) setState(() => _isExporting = false);
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
     final l10n = HomeLocalizations.of(context)!;
-    final data = widget.data;
-    final canDownload = data.canDownload && studioGraphicSpec(data) != null;
+    final spec = studioGraphicSpec(data, l10n: l10n);
+    final canDownload = data.canDownload && spec != null;
     final formatSize = data.graphicFormat.size;
 
     return CrewGlass(
@@ -90,7 +52,7 @@ class _StudioPreviewSectionState extends State<StudioPreviewSection> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (studioGraphicSpec(data) case final spec?)
+                if (spec != null)
                   GraphicPreview(spec: spec)
                 else
                   const Icon(Icons.image_outlined, size: CasacrewIconSize.xl),
@@ -108,16 +70,47 @@ class _StudioPreviewSectionState extends State<StudioPreviewSection> {
                 CrewButton(
                   label: l10n.studioTryDemoAction,
                   style: CrewButtonStyle.secondary,
-                  onPressed: () =>
-                      widget.onIntent(const StudioDemoDataRequested()),
+                  onPressed: () => onIntent(const StudioDemoDataRequested()),
                 ),
               ],
             ),
           ),
           const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
+          if (data.hasInvalidNumbers) ...[
+            CrewInlineNotice(
+              tone: CrewNoticeTone.warning,
+              message: l10n.studioErrNumbersSummary,
+            ),
+            const SizedBox(height: CasacrewSpacing.kCasacrewSpacingXS),
+            Center(
+              child: CrewButton(
+                label: l10n.studioGoToPropertyAction,
+                style: CrewButtonStyle.text,
+                onPressed: () =>
+                    onIntent(const StudioSectionChanged(StudioSection.property)),
+              ),
+            ),
+            const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
+          ],
+          if (data.postValidationError case final validationError?) ...[
+            CrewInlineNotice(
+              tone: CrewNoticeTone.warning,
+              message: validationError.label(l10n),
+            ),
+            const SizedBox(height: CasacrewSpacing.kCasacrewSpacingXS),
+            Center(
+              child: CrewButton(
+                label: l10n.studioGoToTemplateAction,
+                style: CrewButtonStyle.text,
+                onPressed: () =>
+                    onIntent(const StudioSectionChanged(StudioSection.template)),
+              ),
+            ),
+            const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
+          ],
           CrewSegmentedControl<GraphicExportFormat>(
-            selected: _selectedFormat,
-            onChanged: (format) => setState(() => _selectedFormat = format),
+            selected: data.exportFormat,
+            onChanged: (format) => onIntent(StudioExportFormatChanged(format)),
             options: [
               CrewOptionItem(
                 value: GraphicExportFormat.png,
@@ -134,10 +127,9 @@ class _StudioPreviewSectionState extends State<StudioPreviewSection> {
             label: l10n.studioDownloadAction,
             style: CrewButtonStyle.primary,
             expand: true,
-            loading: _isExporting,
-            enabled: canDownload && !_isExporting,
-            onPressed: canDownload && !_isExporting
-                ? () => _export(l10n)
+            enabled: canDownload && !data.isExporting,
+            onPressed: canDownload && !data.isExporting
+                ? () => onIntent(StudioExportRequested(copy: spec.copy))
                 : null,
           ),
           const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
@@ -150,8 +142,7 @@ class _StudioPreviewSectionState extends State<StudioPreviewSection> {
                   expand: true,
                   enabled: canDownload,
                   onPressed: canDownload
-                      ? () =>
-                            widget.onIntent(const StudioPrepareSocialPostRequested())
+                      ? () => onIntent(const StudioPrepareSocialPostRequested())
                       : null,
                 ),
               ),
@@ -161,8 +152,15 @@ class _StudioPreviewSectionState extends State<StudioPreviewSection> {
                   label: l10n.studioSaveDraft,
                   style: CrewButtonStyle.secondary,
                   expand: true,
-                  enabled: canDownload,
-                  onPressed: canDownload ? () {} : null,
+                  enabled: canDownload && !data.isSavingDraft,
+                  onPressed: canDownload && !data.isSavingDraft
+                      ? () => onIntent(
+                          StudioSaveDraftRequested(
+                            caption: data.socialCaption(l10n),
+                            copy: spec.copy,
+                          ),
+                        )
+                      : null,
                 ),
               ),
             ],
@@ -183,7 +181,9 @@ class _StudioPreviewSectionState extends State<StudioPreviewSection> {
               label: l10n.studioCopyPostData,
               style: CrewButtonStyle.text,
               enabled: canDownload,
-              onPressed: canDownload ? () {} : null,
+              onPressed: canDownload
+                  ? () => onIntent(const StudioCopyPostDataRequested())
+                  : null,
             ),
           ),
         ],

@@ -5,6 +5,7 @@ import 'package:casacrew_home/l10n/home_localizations.dart';
 import 'package:flutter/material.dart';
 
 import '../../event/studio_event.dart';
+import '../../uimodel/studio_enum_l10n.dart';
 import '../../uimodel/studio_state.dart';
 import '../studio_graphic_spec.dart';
 
@@ -76,7 +77,11 @@ class _StudioTemplateSectionState extends State<StudioTemplateSection> {
       '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
 
   Widget _buildTemplateCard(HomeLocalizations l10n, GraphicTemplate template) {
-    final thumbnail = studioTemplateThumbnail(widget.data, template);
+    final thumbnail = studioTemplateThumbnail(
+      widget.data,
+      template,
+      l10n: l10n,
+    );
     final available = thumbnail != null;
     final selected = widget.data.templateId == template.id;
     return CrewMediaCard(
@@ -111,18 +116,8 @@ class _StudioTemplateSectionState extends State<StudioTemplateSection> {
             label: l10n.studioPostKindLabel,
             value: d.postKind,
             items: [
-              DropdownMenuItem(
-                value: PostKind.nuovo,
-                child: Text(l10n.studioPostKindNew),
-              ),
-              DropdownMenuItem(
-                value: PostKind.openHouse,
-                child: Text(l10n.studioPostKindOpenHouse),
-              ),
-              DropdownMenuItem(
-                value: PostKind.venduto,
-                child: Text(l10n.studioPostKindSold),
-              ),
+              for (final kind in PostKind.values)
+                DropdownMenuItem(value: kind, child: Text(kind.label(l10n))),
             ],
             onChanged: (v) {
               if (v != null) {
@@ -160,12 +155,13 @@ class _StudioTemplateSectionState extends State<StudioTemplateSection> {
               ],
             ),
           ],
-          if (d.postKind == PostKind.venduto) ...[
+          if (d.postKind == PostKind.sold) ...[
             const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
             CrewTextField(
               label: l10n.studioSoldDaysLabel,
               controller: _soldDaysController,
               hintText: l10n.studioSoldDaysHint,
+              maxLength: StudioFieldLimits.soldInDays,
               keyboardType: TextInputType.number,
               onChanged: (v) =>
                   widget.onIntent(StudioPostOptionsChanged(soldInDays: v)),
@@ -176,18 +172,11 @@ class _StudioTemplateSectionState extends State<StudioTemplateSection> {
             label: l10n.studioFormatLabel,
             value: d.graphicFormat,
             items: [
-              DropdownMenuItem(
-                value: GraphicFormat.verticale,
-                child: Text(l10n.studioFormatVertical),
-              ),
-              DropdownMenuItem(
-                value: GraphicFormat.quadrato,
-                child: Text(l10n.studioFormatSquare),
-              ),
-              DropdownMenuItem(
-                value: GraphicFormat.storia,
-                child: Text(l10n.studioFormatStory),
-              ),
+              for (final format in GraphicFormat.values)
+                DropdownMenuItem(
+                  value: format,
+                  child: Text(format.localizedLabel(l10n)),
+                ),
             ],
             onChanged: (v) {
               if (v != null) {

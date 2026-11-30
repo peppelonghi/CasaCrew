@@ -1,23 +1,17 @@
 # Guida visiva
 
-Compila le scelte approvate per la tua app. Indica i token e i componenti che
-le implementano nel codice.
+La guida completa (regole, componenti, colori, tipografia, mockup) è in
+[`packages/casacrew_design_system/docs/design-system.md`](../packages/casacrew_design_system/docs/design-system.md),
+accanto al codice e ai mockup che cita.
 
-## Stile dell’app
+In breve:
 
-- Direzione visiva. Descrivi l’aspetto atteso e la densità delle schermate.
-- Palette e tipografia. Indica i ruoli del tema e dove usarli, per esempio il
-  colore dell’azione primaria o lo stile dei titoli di sezione.
-- Spaziatura, bordi e angoli. Indica i token per schermate, sezioni e componenti.
-
-## Componenti e stati
-
-- Indica i componenti da riusare per pulsanti, campi, card, barre e liste.
-- Descrivi come mostrare gli stati selezionato, disabilitato, caricamento,
-  errore e vuoto quando applicabili.
-- Specifica come cambia il layout su schermi compatti e ampi.
-
-## Riferimenti approvati
-
-- Collega una schermata e un componente del repository da usare come esempio.
-- Aggiungi eventuali screenshot o link a mockup approvati.
+- Nelle schermate si usano solo i componenti `Crew*` del design system; se ne
+  manca uno si aggiunge prima lì.
+- Testo solo dai ruoli del `TextTheme`, colori solo da `ColorScheme` o
+  `CrewColors`: niente valori scritti a mano (lo controlla il test di
+  architettura in `casacrew_test_utils`).
+- Una sola azione primaria per area, pulsanti a pillola, aree toccabili di
+  almeno 44.
+- Il colore da solo non comunica uno stato: serve sempre il testo.
+- Non usare il logo RE/MAX.

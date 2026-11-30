@@ -3,8 +3,6 @@ import 'package:injectable/injectable.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'src/config/app_environment.dart';
-import 'src/config/network_config.dart';
-import 'src/example/api/example_api_client.dart';
 import 'src/scraping/api/listing_scraping_api_client.dart';
 
 /// Build-time marker for this package's Injectable registrations.
@@ -30,10 +28,6 @@ abstract class NetworkInjectionModule {
       return instance.client;
     }
   }
-
-  @lazySingleton
-  ExampleApiClient exampleApiClient(Dio dio) =>
-      ExampleApiClient(dio, baseUrl: const NetworkConfig().baseUrl);
 
   @lazySingleton
   ListingScrapingApiClient listingScrapingApiClient(

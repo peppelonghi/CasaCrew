@@ -83,6 +83,8 @@ export 'src/molecules/crew_switch_card.dart';
 export 'src/molecules/crew_filters.dart';
 export 'src/molecules/crew_rows_and_cards.dart';
 export 'src/molecules/crew_navigation.dart';
+export 'src/molecules/crew_draft_card.dart';
+export 'src/molecules/crew_connection_row.dart';
 export 'src/components/crew_icon_button.dart';
 export 'src/components/crew_button.dart';
 export 'src/components/crew_feedback.dart';

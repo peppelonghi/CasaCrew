@@ -7,8 +7,7 @@
 
 import 'dart:async' as _i687;
 
-import 'package:casacrew_local/src/database/app_database.dart' as _i66;
-import 'package:casacrew_local/src/datasource/example_item_dao.dart' as _i139;
+import 'package:casacrew_local/src/database/user_database.dart' as _i179;
 import 'package:casacrew_local/src/di/injection_module.dart' as _i384;
 import 'package:injectable/injectable.dart' as _i526;
 
@@ -17,9 +16,7 @@ class CasacrewLocalPackageModule extends _i526.MicroPackageModule {
   @override
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
     final localInjectionModule = _$LocalInjectionModule();
-    gh.singleton<_i66.AppDatabase>(() => localInjectionModule.database);
-    gh.lazySingleton<_i139.ExampleItemDao>(
-        () => localInjectionModule.exampleItemDao(gh<_i66.AppDatabase>()));
+    gh.singleton<_i179.UserDatabase>(() => localInjectionModule.userDatabase);
   }
 }
 

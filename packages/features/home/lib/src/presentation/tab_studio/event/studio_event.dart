@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:casacrew_core/casacrew_core.dart';
+import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_graphics/casacrew_graphics.dart';
 import '../uimodel/studio_state.dart';
 
@@ -7,7 +10,21 @@ sealed class StudioIntent extends UiIntent {
 }
 
 class InitStudio extends StudioIntent {
-  const InitStudio();
+  final Draft? draft;
+
+  const InitStudio({this.draft});
+}
+
+class StudioDraftIdsSynced extends StudioIntent {
+  final Set<String> existingIds;
+
+  const StudioDraftIdsSynced(this.existingIds);
+}
+
+class StudioRefreshRequested extends StudioIntent {
+  final Completer<void>? completer;
+
+  const StudioRefreshRequested({this.completer});
 }
 
 class StudioListingUrlChanged extends StudioIntent {
@@ -154,12 +171,59 @@ class StudioPrepareSocialPostRequested extends StudioIntent {
   const StudioPrepareSocialPostRequested();
 }
 
+class StudioExportFormatChanged extends StudioIntent {
+  final GraphicExportFormat format;
+
+  const StudioExportFormatChanged(this.format);
+}
+
+class StudioExportRequested extends StudioIntent {
+  final GraphicCopy? copy;
+  const StudioExportRequested({this.copy});
+}
+
+class StudioCopyPostDataRequested extends StudioIntent {
+  const StudioCopyPostDataRequested();
+}
+
+class StudioSaveDraftRequested extends StudioIntent {
+  final String caption;
+  final Set<DraftChannel> channels;
+  final SocialPublishType? placement;
+  final GraphicCopy? copy;
+
+  const StudioSaveDraftRequested({
+    required this.caption,
+    this.channels = const {},
+    this.placement,
+    this.copy,
+  });
+}
+
 sealed class StudioEffect implements UiEffect {
   const StudioEffect();
 }
 
 class ShowSocialPostComposerEffect extends StudioEffect {
-  final String initialCaption;
+  const ShowSocialPostComposerEffect();
+}
 
-  const ShowSocialPostComposerEffect({required this.initialCaption});
+class ShowExportFeedbackEffect extends StudioEffect {
+  final bool success;
+
+  const ShowExportFeedbackEffect({required this.success});
+}
+
+class ShowPostValidationErrorEffect extends StudioEffect {
+  final PostValidationError error;
+
+  const ShowPostValidationErrorEffect(this.error);
+}
+
+class ShowNumberValidationErrorEffect extends StudioEffect {
+  const ShowNumberValidationErrorEffect();
+}
+
+class CopyPostDataToClipboardEffect extends StudioEffect {
+  const CopyPostDataToClipboardEffect();
 }

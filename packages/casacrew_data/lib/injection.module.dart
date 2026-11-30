@@ -7,19 +7,26 @@
 
 import 'dart:async' as _i687;
 
+import 'package:casacrew_core/casacrew_core.dart' as _i668;
 import 'package:casacrew_data/src/auth/auth_strategy_factory_impl.dart'
     as _i199;
+import 'package:casacrew_data/src/datasource/draft/draft_local_datasource.dart'
+    as _i446;
+import 'package:casacrew_data/src/datasource/draft/draft_remote_client.dart'
+    as _i825;
 import 'package:casacrew_data/src/datasource/graphic_template/graphic_template_remote_client.dart'
     as _i316;
+import 'package:casacrew_data/src/repositories/draft_repository_impl.dart'
+    as _i863;
 import 'package:casacrew_data/src/repositories/graphic_template_repository_impl.dart'
     as _i839;
 import 'package:casacrew_data/src/repositories/listing_import_repository_impl.dart'
     as _i193;
-import 'package:casacrew_data/src/repositories/repo_example_impl.dart'
-    as _i1039;
 import 'package:casacrew_data/src/repositories/session_repository_impl.dart'
     as _i197;
+import 'package:casacrew_data/src/sync/sync_scheduler.dart' as _i36;
 import 'package:casacrew_domain/casacrew_domain.dart' as _i139;
+import 'package:casacrew_local/casacrew_local.dart' as _i80;
 import 'package:casacrew_network/casacrew_network.dart' as _i145;
 import 'package:injectable/injectable.dart' as _i526;
 
@@ -32,14 +39,34 @@ class CasacrewDataPackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i139.ListingImportRepository>(() =>
         _i193.ListingImportRepositoryImpl(
             gh<_i145.ListingScrapingApiClient>()));
+    gh.lazySingleton<_i446.DraftLocalDataSource>(
+        () => _i446.DraftLocalDataSourceImpl(
+              gh<_i80.UserDatabase>(),
+              gh<_i145.SupabaseClient>(),
+            ));
     gh.lazySingleton<_i139.AuthStrategyFactory>(
         () => _i199.AuthStrategyFactoryImpl(gh<_i145.AuthRemoteDataSource>()));
-    gh.lazySingleton<_i139.RepoExample>(
-        () => _i1039.RepoExampleImpl(gh<_i145.ExampleApiClient>()));
     gh.lazySingleton<_i139.GraphicTemplateRepository>(() =>
         _i839.GraphicTemplateRepositoryImpl(
             remoteClient: gh<_i316.GraphicTemplateRemoteClient>()));
+    gh.lazySingleton<_i825.DraftRemoteClient>(() => _i825.DraftRemoteClientImpl(
+          gh<_i145.SupabaseClient>(),
+          gh<_i80.UserDatabase>(),
+        ));
     gh.lazySingleton<_i139.SessionRepository>(
         () => _i197.SessionRepositoryImpl(gh<_i145.AuthRemoteDataSource>()));
+    gh.lazySingleton<_i139.DraftRepository>(() => _i863.DraftRepositoryImpl(
+          localDataSource: gh<_i446.DraftLocalDataSource>(),
+          remoteClient: gh<_i825.DraftRemoteClient>(),
+        ));
+    gh.lazySingleton<_i139.SyncRepository>(
+      () => _i36.SyncScheduler(
+        gh<_i139.SessionRepository>(),
+        gh<_i80.UserDatabase>(),
+        gh<_i668.ConnectivityService>(),
+        gh<_i139.DraftRepository>(),
+      ),
+      dispose: (i) => i.dispose(),
+    );
   }
 }

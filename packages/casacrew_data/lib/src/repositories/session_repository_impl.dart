@@ -1,6 +1,7 @@
 import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_network/casacrew_network.dart';
 import 'package:injectable/injectable.dart';
+import 'package:rxdart/rxdart.dart';
 import '../auth/supabase_session_mapper.dart';
 
 /// Provider-agnostic implementation of [SessionRepository] using [AuthRemoteDataSource]
@@ -8,13 +9,32 @@ import '../auth/supabase_session_mapper.dart';
 @LazySingleton(as: SessionRepository)
 class SessionRepositoryImpl implements SessionRepository {
   final AuthRemoteDataSource _remote;
+  final _verified = BehaviorSubject<UserSession?>.seeded(null);
 
-  SessionRepositoryImpl(this._remote);
+  SessionRepositoryImpl(this._remote) {
+    // Se la sessione Supabase finisce o cambia utente, l'accesso verificato
+    // non vale più.
+    _remote.watchSession().listen((dto) {
+      if (dto == null || dto.userId != _verified.value?.userId) _setVerified(null);
+    });
+  }
+
+  void _setVerified(UserSession? session) {
+    if (session?.userId != _verified.value?.userId) _verified.add(session);
+  }
+
+  @override
+  UserSession? get verifiedSession => _verified.value;
+
+  @override
+  Stream<UserSession?> watchVerifiedSession() => _verified.stream;
 
   @override
   Future<Result<UserSession>> signIn(AuthStrategy strategy) async {
     try {
       final session = await strategy.authenticate();
+      // authenticate() ha già controllato l'invito (claimAndCheckAccess).
+      _setVerified(session);
       return Success(session);
     } on NoInvitationException catch (e) {
       return Failure(NoInvitation(e.message));
@@ -69,6 +89,7 @@ class SessionRepositoryImpl implements SessionRepository {
   @override
   Future<Result<void>> signOut() async {
     try {
+      _setVerified(null);
       await _remote.signOut();
       return const Success(null);
     } on NoInvitationException catch (e) {
@@ -85,7 +106,10 @@ class SessionRepositoryImpl implements SessionRepository {
     try {
       final hasAccess = await _remote.claimAndCheckAccess();
       if (!hasAccess) {
+        _setVerified(null);
         await _remote.signOut();
+      } else {
+        _setVerified(currentSession);
       }
       return Success(hasAccess);
     } on NoInvitationException catch (e) {

@@ -1,13 +1,12 @@
 import 'package:injectable/injectable.dart';
 
-import '../database/app_database.dart';
-import '../datasource/example_item_dao.dart';
+import '../database/user_database.dart';
 
 @module
 abstract class LocalInjectionModule {
+  /// Il database del dispositivo dell'utente collegato. I DAO si prendono da
+  /// qui (`userDatabase.current.draftDao`), non dalla DI: cambiano con
+  /// l'utente.
   @singleton
-  AppDatabase get database => AppDatabase();
-
-  @lazySingleton
-  ExampleItemDao exampleItemDao(AppDatabase database) => database.exampleItemDao;
+  UserDatabase get userDatabase => UserDatabase();
 }

@@ -32,6 +32,11 @@ class GenericError extends CasacrewError<dynamic> {
       );
 }
 
+class NotFoundError extends CasacrewError<dynamic> {
+  const NotFoundError([String? message])
+    : super(message ?? 'Resource not found', code: 'not_found');
+}
+
 class MultiValidationFailure extends CasacrewError<List<CasacrewError>> {
   MultiValidationFailure(List<CasacrewError> failures)
     : super(

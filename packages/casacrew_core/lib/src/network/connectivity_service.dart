@@ -20,6 +20,12 @@ class ConnectivityService {
     return !result.contains(ConnectivityResult.none) && result.isNotEmpty;
   }
 
+  /// `true`/`false` a ogni cambio di connessione (solo quando cambia
+  /// davvero). Serve a far partire il sync appena torna la rete.
+  Stream<bool> watchConnection() => _connectivity.onConnectivityChanged
+      .map((results) => results.isNotEmpty && !results.contains(ConnectivityResult.none))
+      .distinct();
+
   /// Gets the current connection type
   Future<ConnectivityResult?> getConnectionType() async {
     // Get the current connectivity result

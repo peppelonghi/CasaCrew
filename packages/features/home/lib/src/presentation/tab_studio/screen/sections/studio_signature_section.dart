@@ -3,6 +3,7 @@ import 'package:casacrew_home/l10n/home_localizations.dart';
 import 'package:flutter/material.dart';
 
 import '../../event/studio_event.dart';
+import '../../uimodel/studio_image_kind.dart';
 import '../../uimodel/studio_state.dart';
 import '../studio_image_picker.dart';
 
@@ -55,13 +56,19 @@ class _StudioSignatureSectionState extends State<StudioSignatureSection> {
   }
 
   Future<void> _pickPortrait() async {
-    final ref = await pickStudioImageRef();
+    final ref = await pickValidatedStudioImage(
+      context,
+      kind: StudioImageKind.portrait,
+    );
     if (ref == null || !mounted) return;
     widget.onIntent(StudioSignatureChanged(portraitUrl: ref));
   }
 
   Future<void> _pickLogo() async {
-    final ref = await pickStudioImageRef();
+    final ref = await pickValidatedStudioImage(
+      context,
+      kind: StudioImageKind.logo,
+    );
     if (ref == null || !mounted) return;
     widget.onIntent(StudioSignatureChanged(logoUrl: ref));
   }
@@ -125,6 +132,7 @@ class _StudioSignatureSectionState extends State<StudioSignatureSection> {
               CrewTextField(
                 label: l10n.studioBrandNameLabel,
                 controller: _nameController,
+                maxLength: StudioFieldLimits.brandName,
                 onChanged: (v) =>
                     widget.onIntent(StudioSignatureChanged(brandName: v)),
               ),
@@ -133,6 +141,7 @@ class _StudioSignatureSectionState extends State<StudioSignatureSection> {
                 label: l10n.studioBrandContactLabel,
                 controller: _contactController,
                 hintText: l10n.studioBrandContactHint,
+                maxLength: StudioFieldLimits.brandContact,
                 onChanged: (v) =>
                     widget.onIntent(StudioSignatureChanged(brandContact: v)),
               ),
@@ -141,6 +150,7 @@ class _StudioSignatureSectionState extends State<StudioSignatureSection> {
                 label: l10n.studioBrandRoleLabel,
                 controller: _roleController,
                 hintText: l10n.studioBrandRoleHint,
+                maxLength: StudioFieldLimits.brandRole,
                 onChanged: (v) =>
                     widget.onIntent(StudioSignatureChanged(brandRole: v)),
               ),

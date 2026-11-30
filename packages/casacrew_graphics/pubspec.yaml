@@ -11,6 +11,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  casacrew_common:
+    path: ../casacrew_common
   google_fonts: ^8.2.0
   image: ^4.13.1
   screenshot: ^3.0.0

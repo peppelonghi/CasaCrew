@@ -16,6 +16,7 @@ dependencies:
     path: ../casacrew_core
   drift: ">=2.30.0 <2.35.0"
   drift_flutter: ^0.3.1
+  rxdart: ^0.28.0
 dev_dependencies:
   injectable_generator: ^2.12.1
   flutter_test:

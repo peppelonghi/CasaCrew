@@ -4,8 +4,11 @@ import 'package:casacrew_home/l10n/home_localizations.dart';
 import 'package:flutter/material.dart';
 
 import '../../event/studio_event.dart';
+import '../../uimodel/studio_enum_l10n.dart';
+import '../../uimodel/studio_image_kind.dart';
 import '../../uimodel/studio_state.dart';
 import '../studio_image_picker.dart';
+import 'studio_photo_resolution_badge.dart';
 
 /// Tab 1 — Immobile: caricamento foto e campi principali dell'immobile.
 class StudioPropertySection extends StatefulWidget {
@@ -88,18 +91,13 @@ class _StudioPropertySectionState extends State<StudioPropertySection> {
   }
 
   Future<void> _pickCoverPhoto() async {
-    final ref = await pickStudioImageRef();
+    final ref = await pickValidatedStudioImage(
+      context,
+      kind: StudioImageKind.propertyPhoto,
+    );
     if (ref == null || !mounted) return;
     widget.onIntent(StudioCoverPhotoSelected(ref));
   }
-
-  String _pricePeriodLabel(HomeLocalizations l10n, PricePeriod period) =>
-      switch (period) {
-        PricePeriod.nessuno => l10n.studioPricePeriodNone,
-        PricePeriod.mese => l10n.studioPricePeriodMonth,
-        PricePeriod.settimana => l10n.studioPricePeriodWeek,
-        PricePeriod.giorno => l10n.studioPricePeriodDay,
-      };
 
   @override
   Widget build(BuildContext context) {
@@ -135,6 +133,13 @@ class _StudioPropertySectionState extends State<StudioPropertySection> {
               ),
             ),
           ),
+          if (widget.data.coverImageUrl case final coverUrl?) ...[
+            const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
+            StudioPhotoResolutionBadge(
+              imageRef: coverUrl,
+              format: widget.data.graphicFormat,
+            ),
+          ],
           if (widget.data.canOpenListing) ...[
             const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
             CrewButton(
@@ -142,7 +147,6 @@ class _StudioPropertySectionState extends State<StudioPropertySection> {
               icon: Icons.refresh_rounded,
               style: CrewButtonStyle.secondary,
               expand: true,
-              loading: widget.isLoading,
               enabled: !widget.isLoading,
               onPressed: () =>
                   widget.onIntent(const StudioRefreshCoverPhotoRequested()),
@@ -166,14 +170,11 @@ class _StudioPropertySectionState extends State<StudioPropertySection> {
                   label: l10n.studioContractLabel,
                   value: widget.data.contract,
                   items: [
-                    DropdownMenuItem(
-                      value: ListingContract.vendita,
-                      child: Text(l10n.studioContractSale),
-                    ),
-                    DropdownMenuItem(
-                      value: ListingContract.affitto,
-                      child: Text(l10n.studioContractRent),
-                    ),
+                    for (final contract in ListingContract.values)
+                      DropdownMenuItem(
+                        value: contract,
+                        child: Text(contract.label(l10n)),
+                      ),
                   ],
                   onChanged: (v) {
                     if (v != null) {
@@ -196,6 +197,7 @@ class _StudioPropertySectionState extends State<StudioPropertySection> {
             label: l10n.studioAreaLabel,
             controller: _areaController,
             hintText: l10n.studioAreaHint,
+            maxLength: StudioFieldLimits.area,
             onChanged: (v) => widget.onIntent(StudioFieldChanged(area: v)),
           ),
           const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
@@ -206,6 +208,10 @@ class _StudioPropertySectionState extends State<StudioPropertySection> {
                   label: l10n.studioSqmLabel,
                   controller: _sqmController,
                   hintText: '180',
+                  maxLength: StudioFieldLimits.sqm,
+                  errorText: widget.data.isSqmValid
+                      ? null
+                      : l10n.studioErrPositiveNumber,
                   keyboardType: TextInputType.number,
                   onChanged: (v) => widget.onIntent(StudioFieldChanged(sqm: v)),
                 ),
@@ -216,6 +222,10 @@ class _StudioPropertySectionState extends State<StudioPropertySection> {
                   label: l10n.studioRoomsLabel,
                   controller: _roomsController,
                   hintText: '5',
+                  maxLength: StudioFieldLimits.rooms,
+                  errorText: widget.data.isRoomsValid
+                      ? null
+                      : l10n.studioErrPositiveInteger,
                   keyboardType: TextInputType.number,
                   onChanged: (v) =>
                       widget.onIntent(StudioFieldChanged(rooms: v)),
@@ -227,6 +237,10 @@ class _StudioPropertySectionState extends State<StudioPropertySection> {
                   label: l10n.studioBathsLabel,
                   controller: _bathsController,
                   hintText: '3',
+                  maxLength: StudioFieldLimits.baths,
+                  errorText: widget.data.isBathsValid
+                      ? null
+                      : l10n.studioErrPositiveInteger,
                   keyboardType: TextInputType.number,
                   onChanged: (v) =>
                       widget.onIntent(StudioFieldChanged(baths: v)),
@@ -242,6 +256,10 @@ class _StudioPropertySectionState extends State<StudioPropertySection> {
                   label: l10n.studioPriceLabel,
                   controller: _priceController,
                   hintText: '500',
+                  maxLength: StudioFieldLimits.price,
+                  errorText: widget.data.isPriceValid
+                      ? null
+                      : l10n.studioErrPositiveNumber,
                   keyboardType: TextInputType.number,
                   onChanged: (v) =>
                       widget.onIntent(StudioFieldChanged(price: v)),
@@ -256,7 +274,7 @@ class _StudioPropertySectionState extends State<StudioPropertySection> {
                     for (final period in PricePeriod.values)
                       DropdownMenuItem(
                         value: period,
-                        child: Text(_pricePeriodLabel(l10n, period)),
+                        child: Text(period.label(l10n)),
                       ),
                   ],
                   onChanged: (v) {
@@ -276,6 +294,7 @@ class _StudioPropertySectionState extends State<StudioPropertySection> {
                   label: l10n.studioEnergyLabel,
                   controller: _energyController,
                   hintText: l10n.studioEnergyHint,
+                  maxLength: StudioFieldLimits.energyClass,
                   onChanged: (v) =>
                       widget.onIntent(StudioFieldChanged(energyClass: v)),
                 ),
@@ -286,6 +305,7 @@ class _StudioPropertySectionState extends State<StudioPropertySection> {
                   label: l10n.studioRefLabel,
                   controller: _refController,
                   hintText: l10n.studioRefHint,
+                  maxLength: StudioFieldLimits.referenceCode,
                   onChanged: (v) =>
                       widget.onIntent(StudioFieldChanged(referenceCode: v)),
                 ),

@@ -1,3 +1,4 @@
+import 'package:casacrew_common/casacrew_common.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'scraped_listing_dto.g.dart';
@@ -7,14 +8,16 @@ part 'scraped_listing_dto.g.dart';
 class ScrapedListingDto {
   final String sourceUrl;
   final String title;
-  final String contract;
+  @JsonKey(unknownEnumValue: ListingContract.sale)
+  final ListingContract contract;
   final String city;
   final String area;
   final String sqm;
   final String rooms;
   final String baths;
   final String price;
-  final String pricePeriod;
+  @JsonKey(unknownEnumValue: PricePeriod.none)
+  final PricePeriod pricePeriod;
   final String energyClass;
   final String referenceCode;
   final String? coverImageUrl;
@@ -24,14 +27,14 @@ class ScrapedListingDto {
   const ScrapedListingDto({
     required this.sourceUrl,
     this.title = '',
-    this.contract = 'Vendita',
+    this.contract = ListingContract.sale,
     this.city = '',
     this.area = '',
     this.sqm = '',
     this.rooms = '',
     this.baths = '',
     this.price = '',
-    this.pricePeriod = 'Non indicato',
+    this.pricePeriod = PricePeriod.none,
     this.energyClass = '',
     this.referenceCode = '',
     this.coverImageUrl,

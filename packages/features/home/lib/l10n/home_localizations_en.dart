@@ -462,6 +462,45 @@ class HomeLocalizationsEn extends HomeLocalizations {
   String get studioSocialDraftSaved => 'Draft saved.';
 
   @override
+  String get studioDemoDataNotSaved =>
+      'Demo data is not saved. Import a listing or upload your own photo to save the draft.';
+
+  @override
+  String get studioErrPostNewRequiresSale =>
+      '“Just listed” requires a property for sale.';
+
+  @override
+  String get studioErrPostSoldRequiresDays =>
+      'Enter how many days it took to sell the property (1–9999).';
+
+  @override
+  String get studioErrPostSoldRequiresSale =>
+      'For “Sold”, the contract must be Sale.';
+
+  @override
+  String get studioErrPostOpenHouseMissingDate => 'Select the Open House date.';
+
+  @override
+  String get studioErrPostOpenHouseInvalidTimeRange =>
+      'Select an end time after the start time.';
+
+  @override
+  String get studioGoToTemplateAction => 'Go to Template & post';
+
+  @override
+  String get studioGoToPropertyAction => 'Go to Property';
+
+  @override
+  String get studioErrNumbersSummary =>
+      'Use numbers greater than zero. Rooms and bathrooms must be whole numbers.';
+
+  @override
+  String get studioErrPositiveNumber => 'Enter a number > 0';
+
+  @override
+  String get studioErrPositiveInteger => 'Enter a whole number > 0';
+
+  @override
   String get studioTemplatesErrorTitle => 'Templates unavailable';
 
   @override
@@ -469,4 +508,167 @@ class HomeLocalizationsEn extends HomeLocalizations {
 
   @override
   String get studioRetry => 'Try again';
+
+  @override
+  String get studioGraphicHeadingNew => 'JUST LISTED';
+
+  @override
+  String get studioGraphicHeadingOpenHouse => 'OPEN HOUSE';
+
+  @override
+  String studioGraphicHeadingSoldDays(int days) {
+    return 'SOLD IN $days DAYS';
+  }
+
+  @override
+  String get studioGraphicHeadingSoldPlaceholder => 'SOLD IN XX DAYS';
+
+  @override
+  String get studioGraphicDatePending => 'Date';
+
+  @override
+  String get studioPriceSuffixMonth => '/mo';
+
+  @override
+  String get studioPriceSuffixWeek => '/wk';
+
+  @override
+  String get studioPriceSuffixDay => '/day';
+
+  @override
+  String get studioFactSqmUnit => 'SQM';
+
+  @override
+  String get studioFactSqmUnitShort => 'sqm';
+
+  @override
+  String studioFactRooms(int count) {
+    return '$count rooms';
+  }
+
+  @override
+  String get studioFactBathsSingular => '1 bath';
+
+  @override
+  String studioFactBathsPlural(int count) {
+    return '$count baths';
+  }
+
+  @override
+  String get studioErrImageUnsupportedFormat =>
+      'Unsupported format. Use JPG, PNG or WebP.';
+
+  @override
+  String studioErrImageTooLarge(int maxMb) {
+    return 'File too large (max $maxMb MB).';
+  }
+
+  @override
+  String studioPhotoResolutionPx(int width, int height) {
+    return 'Photo resolution: $width × $height px';
+  }
+
+  @override
+  String studioPhotoUpscaleWarning(
+    int width,
+    int height,
+    int formatWidth,
+    int formatHeight,
+  ) {
+    return 'The photo ($width × $height px) will be upscaled for $formatWidth × $formatHeight px and may lose sharpness.';
+  }
+
+  @override
+  String get studioPostDataCopied => 'Post data copied to clipboard';
+
+  @override
+  String get bozzeEyebrow => 'YOUR SOCIALS';
+
+  @override
+  String get bozzeHeading => 'From graphic to post.';
+
+  @override
+  String get bozzeSubtitle =>
+      'Write the text and keep your drafts in your account.';
+
+  @override
+  String get bozzeConnectTitle => 'Connect your accounts';
+
+  @override
+  String get bozzeConnectBody =>
+      'The official Meta connection is not active yet. When it is ready, you will sign in on Instagram or Facebook and authorize Casa Crew. Do not enter passwords here.';
+
+  @override
+  String get bozzeInstagramNotConnected => 'Instagram · Not connected';
+
+  @override
+  String get bozzeFacebookNotConnected => 'Facebook Page · Not connected';
+
+  @override
+  String get bozzeConnectHint =>
+      'Instagram will require a professional account. For Facebook we will connect a Page. No account is connected in this trial.';
+
+  @override
+  String get bozzeAccountsTitle => 'Your accounts';
+
+  @override
+  String get bozzeInstagramRequirement => 'A professional account is required';
+
+  @override
+  String get bozzeFacebookRequirement => 'A Page is required';
+
+  @override
+  String get bozzeConnected => 'Connected';
+
+  @override
+  String get bozzeNotConnected => 'Not connected';
+
+  @override
+  String get bozzeConnect => 'Connect';
+
+  @override
+  String get bozzeDisconnect => 'Disconnect';
+
+  @override
+  String get bozzeAccountsHint =>
+      'Check name and profile before publishing. Drafts are never published on their own.';
+
+  @override
+  String get bozzeDraftsTitle => 'Social drafts';
+
+  @override
+  String get bozzeCreateGraphic => 'Create a graphic';
+
+  @override
+  String get bozzeLoading => 'Loading drafts…';
+
+  @override
+  String get bozzeEmptyTitle => 'No drafts';
+
+  @override
+  String get bozzeEmptyMessage =>
+      'Open a graphic or a piece of content and tap “Save draft”.';
+
+  @override
+  String get bozzeErrorTitle => 'Drafts unavailable';
+
+  @override
+  String get bozzeErrorMessage => 'Something went wrong. Try again.';
+
+  @override
+  String get draftDeleteTitle => 'Delete draft';
+
+  @override
+  String get draftDeleteMessage =>
+      'Do you want to delete this draft? This action cannot be undone.';
+
+  @override
+  String get draftDeleteConfirm => 'Delete';
+
+  @override
+  String get draftDeleteCancel => 'Cancel';
+
+  @override
+  String get studioDemoDraftSaveWarning =>
+      'Demo data is not saved. Import a listing or pick your own photo to save a draft.';
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../atomic/crew_text.dart';
 import '../theme/app_theme.dart';
 import '../tokens/casacrew_border_width.dart';
@@ -25,6 +26,8 @@ class CrewTextField extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final VoidCallback? onTap;
   final int maxLines;
+  final int? maxLength;
+  final List<TextInputFormatter>? inputFormatters;
 
   const CrewTextField({
     super.key,
@@ -45,6 +48,8 @@ class CrewTextField extends StatefulWidget {
     this.onChanged,
     this.onTap,
     this.maxLines = 1,
+    this.maxLength,
+    this.inputFormatters,
   });
 
   @override
@@ -107,12 +112,15 @@ class _CrewTextFieldState extends State<CrewTextField> {
           onChanged: widget.onChanged,
           onTap: widget.onTap,
           maxLines: widget.isPassword ? 1 : widget.maxLines,
+          maxLength: widget.maxLength,
+          inputFormatters: widget.inputFormatters,
           style: CrewText.styleFor(
             CrewTextRole.bodyLarge,
             context: context,
             color: widget.enabled ? scheme.onSurface : disabledFg,
           ),
           decoration: InputDecoration(
+            counterText: widget.maxLength != null ? '' : null,
             hintText: widget.hintText,
             hintStyle: CrewText.styleFor(
               CrewTextRole.bodyLarge,

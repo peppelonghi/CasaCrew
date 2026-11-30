@@ -189,6 +189,12 @@ class CrewColors extends ThemeExtension<CrewColors> {
   }
 }
 
+/// Accesso rapido a [CrewColors] dal [BuildContext].
+extension CrewColorsContext on BuildContext {
+  CrewColors get crewColors =>
+      Theme.of(this).extension<CrewColors>() ?? CrewColors.dark;
+}
+
 /// Raggi e misure comuni ai due temi.
 abstract final class CrewShape {
   static const double field = 14;

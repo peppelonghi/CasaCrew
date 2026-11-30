@@ -21,7 +21,7 @@ class GraphicTemplateStyleTest extends BaseTest {
     test('converte layout, colori hex, font e titolo', () {
       final style = templateStyle(_template(GraphicTemplateLayout.classico, GraphicFontPreset.serif));
 
-      expect(style.layout, TemplateLayout.classico);
+      expect(style.layout, TemplateLayout.classic);
       expect(style.paper.toARGB32(), 0xFF051B50);
       expect(style.ink.toARGB32(), 0xFFFFFFFF);
       expect(style.fontFamily, 'Lora');

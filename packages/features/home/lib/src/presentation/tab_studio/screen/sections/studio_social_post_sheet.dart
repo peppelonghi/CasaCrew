@@ -1,12 +1,19 @@
 import 'package:casacrew_design_system/casacrew_design_system.dart';
+import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_graphics/casacrew_graphics.dart';
 import 'package:casacrew_home/l10n/home_localizations.dart';
 import 'package:flutter/material.dart';
 
+import '../../uimodel/studio_enum_l10n.dart';
 import '../../uimodel/studio_state.dart';
 import '../studio_graphic_spec.dart';
 
-enum SocialPublishType { feed, story }
+/// Callback invocato quando l'utente salva il post come bozza dal compositore.
+typedef SaveSocialDraftCallback = void Function({
+  required String caption,
+  required Set<DraftChannel> channels,
+  required SocialPublishType placement,
+});
 
 /// Apre il compositore social adatto al dispositivo: dialog a due colonne su
 /// desktop/tablet, bottom sheet su mobile.
@@ -14,6 +21,7 @@ Future<void> showStudioSocialPostComposer(
   BuildContext context, {
   required StudioData data,
   required String initialCaption,
+  required SaveSocialDraftCallback onSaveDraft,
 }) {
   final isWide = MediaQuery.sizeOf(context).width >= CrewBreakpoints.compactMax;
   if (isWide) {
@@ -21,7 +29,7 @@ Future<void> showStudioSocialPostComposer(
       context: context,
       useRootNavigator: true,
       builder: (_) => Dialog(
-        backgroundColor: Colors.transparent,
+        backgroundColor: CrewPalette.transparent,
         insetPadding: const EdgeInsets.all(CasacrewSpacing.kCasacrewSpacingL),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 920, maxHeight: 720),
@@ -29,6 +37,7 @@ Future<void> showStudioSocialPostComposer(
             data: data,
             initialCaption: initialCaption,
             isDesktopDialog: true,
+            onSaveDraft: onSaveDraft,
           ),
         ),
       ),
@@ -39,13 +48,14 @@ Future<void> showStudioSocialPostComposer(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
-    backgroundColor: Colors.transparent,
+    backgroundColor: CrewPalette.transparent,
     builder: (sheetContext) => FractionallySizedBox(
       heightFactor: 0.92,
       child: _SocialPostComposerBody(
         data: data,
         initialCaption: initialCaption,
         isDesktopDialog: false,
+        onSaveDraft: onSaveDraft,
       ),
     ),
   );
@@ -56,11 +66,13 @@ class _SocialPostComposerBody extends StatefulWidget {
     required this.data,
     required this.initialCaption,
     required this.isDesktopDialog,
+    required this.onSaveDraft,
   });
 
   final StudioData data;
   final String initialCaption;
   final bool isDesktopDialog;
+  final SaveSocialDraftCallback onSaveDraft;
 
   @override
   State<_SocialPostComposerBody> createState() =>
@@ -109,7 +121,7 @@ class _SocialPostComposerBodyState extends State<_SocialPostComposerBody> {
   );
 
   Widget _buildPreview(HomeLocalizations l10n, {required double maxShotWidth}) {
-    final spec = studioGraphicSpec(widget.data);
+    final spec = studioGraphicSpec(widget.data, l10n: l10n);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -132,7 +144,7 @@ class _SocialPostComposerBodyState extends State<_SocialPostComposerBody> {
   }
 
   Widget _buildForm(HomeLocalizations l10n) {
-    final crew = Theme.of(context).extension<CrewColors>() ?? CrewColors.dark;
+    final crew = context.crewColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -154,14 +166,8 @@ class _SocialPostComposerBodyState extends State<_SocialPostComposerBody> {
           label: l10n.studioSocialPublishTypeLabel,
           value: _publishType,
           items: [
-            DropdownMenuItem(
-              value: SocialPublishType.feed,
-              child: Text(l10n.studioSocialPublishFeed),
-            ),
-            DropdownMenuItem(
-              value: SocialPublishType.story,
-              child: Text(l10n.studioSocialPublishStory),
-            ),
+            for (final type in SocialPublishType.values)
+              DropdownMenuItem(value: type, child: Text(type.label(l10n))),
           ],
           onChanged: (v) {
             if (v != null) setState(() => _publishType = v);
@@ -223,10 +229,15 @@ class _SocialPostComposerBodyState extends State<_SocialPostComposerBody> {
           style: CrewButtonStyle.primary,
           expand: true,
           onPressed: () {
-            final messenger = ScaffoldMessenger.of(context);
+            final channels = <DraftChannel>{
+              if (_instagram) DraftChannel.instagram,
+              if (_facebook) DraftChannel.facebook,
+            };
             Navigator.of(context).pop();
-            messenger.showSnackBar(
-              SnackBar(content: Text(l10n.studioSocialDraftSaved)),
+            widget.onSaveDraft(
+              caption: _captionController.text.trim(),
+              channels: channels,
+              placement: _publishType,
             );
           },
         ),
@@ -237,7 +248,7 @@ class _SocialPostComposerBodyState extends State<_SocialPostComposerBody> {
   @override
   Widget build(BuildContext context) {
     final l10n = HomeLocalizations.of(context)!;
-    final crew = Theme.of(context).extension<CrewColors>() ?? CrewColors.dark;
+    final crew = context.crewColors;
 
     return CrewGlass(
       level: CrewGlassLevel.overlay,

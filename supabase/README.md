@@ -1,28 +1,37 @@
 # Casa Crew — backend Supabase
 
-Schema Postgres per la parte necessaria dell'app: Studio grafiche, bozze social, Agenda (Google Calendar in lettura) e chatbot. Ogni dato appartiene a un'**agenzia** (`organizations`) e l'isolamento è applicato da **RLS** nel database, non dall'app.
+Schema Postgres dell'app: Studio grafiche, bozze social, chatbot e abbonamenti. Google Calendar si legge direttamente dall'app, senza token nel database. Ogni dato appartiene a un'**agenzia** (`organizations`) e l'isolamento è applicato da **RLS** nel database, non dall'app.
 
 ## Struttura
 
 ```
 supabase/
   migrations/
-    ..._core.sql        agenzie, membri, profili, inviti, funzioni di supporto
-    ..._studio.sql      file, template, immobili, bozze grafiche, bozze social
-    ..._assistant.sql   impostazioni chatbot, conversazioni, messaggi, documenti, consumi AI
-    ..._google.sql      collegamento Google Calendar (token solo lato backend)
-    ..._storage.sql     bucket media/knowledge e permessi sui file
-  seed.sql              3 template globali neutri
-db-tests/               test di isolamento su Postgres locale (non vanno su Supabase)
+    ..._core.sql                 agenzie, membri, profili, inviti, funzioni di supporto
+    ..._studio.sql               file, template, immobili, bozze grafiche, bozze social
+    ..._assistant.sql            impostazioni chatbot, conversazioni, messaggi, documenti, consumi AI
+    ..._google.sql               Google Calendar (tabelle tolte poi da _drop_google)
+    ..._storage.sql              bucket media/knowledge e permessi sui file
+    ..._drop_google.sql          Google Calendar letto dall'app: via le tabelle dei token
+    ..._rename_roles.sql         ruoli owner / manager / agent
+    ..._reserve_duplicate.sql    budget AI: prenotazioni ripetute
+    20261127000009.sql           abbonamento personale (paywall su creare e modificare)
+    ..._social_drafts_sync.sql   deleted_at sulle bozze social (sync local-first)
+    ..._social_drafts_image_path.sql  grafica della bozza nello Storage (image_path)
+  functions/
+    chat/                        chatbot
+    import-listing/              import annuncio RE/MAX
+  seed.sql                       3 template globali neutri
 ```
 
 ## Avvio
 
+Dalla root del progetto:
+
 ```bash
-cd casa-crew-backend
-supabase init          # crea config.toml, lascia intatte migrations/ e seed.sql
 supabase start         # Supabase locale (serve Docker)
 supabase db reset      # applica migrazioni + seed
+supabase migration list  # Local e Remote devono avere le stesse righe
 ```
 
 Per il progetto online: `supabase link --project-ref <ref>`, poi `supabase db push`.
@@ -37,12 +46,13 @@ select public.create_organization('Nome Agenzia', '<uuid utente owner>');
 
 | Ruolo | Cosa può fare |
 | --- | --- |
-| **owner / admin** | Gestisce l'agenzia, i template, i file condivisi, i documenti e le istruzioni del chatbot. Invita membri. Legge immobili e bozze di tutti |
-| **member** | Crea e modifica solo i suoi immobili, bozze e file personali. Usa template e file condivisi |
-| **backend (service_role)** | Chiamate OpenAI, consumi AI, token Google, risposte del chatbot |
+| **owner / manager** | Gestisce l'agenzia, i template, i file condivisi, i documenti e le istruzioni del chatbot. Invita membri. Legge immobili e bozze di tutti |
+| **agent** | Crea e modifica solo i suoi immobili, bozze e file personali. Usa template e file condivisi |
+| **backend (service_role)** | Chiamate OpenAI, consumi AI, risposte del chatbot, abbonamenti (webhook Stripe) |
 
-- **Chat private:** le conversazioni le vede solo chi le ha scritte, nemmeno l'admin.
-- **Conflitti di salvataggio:** immobili e bozze hanno `revision`. Il client manda la revisione che ha letto; se nel frattempo è cambiata, Postgres risponde con l'errore `40001` e non sovrascrive.
+- **Chat private:** le conversazioni le vede solo chi le ha scritte, nemmeno il manager.
+- **Conflitti di salvataggio:** immobili e bozze hanno `revision`. Il client manda la revisione che ha letto; se nel frattempo è cambiata, Postgres risponde con l'errore `40001` e non sovrascrive. L'app lo usa per il sync local-first: [`docs/SYNC.md`](../docs/SYNC.md).
+- **Abbonamento:** creare o modificare contenuti richiede abbonamento personale attivo e agenzia attiva (policy `*_paywall_*`); leggere i propri dati resta sempre possibile.
 - **Budget AI:** `reserve_ai_usage` prenota il costo prima della chiamata e `settle_ai_usage` registra il costo reale. Il tetto è per agenzia e per mese (fuso Europe/Rome), con una quota personale opzionale. Le richieste parallele sono serializzate, quindi il budget non si sfora.
 - **Riferimenti tra agenzie:** le chiavi esterne composte `(organization_id, id)` impediscono a una bozza di puntare a un immobile o a un file di un'altra agenzia.
 - **Creazione agenzie:** solo dal backend (`create_organization`). Gli utenti entrano tramite invito (`create_invitation` / `accept_invitation`), e l'email dell'account deve coincidere con quella dell'invito.
@@ -61,20 +71,12 @@ select public.create_organization('Nome Agenzia', '<uuid utente owner>');
 | `assistant_conversations` (array JSON) | `conversations` + `messages` |
 | `knowledge_documents` | `knowledge_documents` |
 | `assistant_usage` (somma globale) | `ai_usage` (per agenzia, utente, mese) |
-| `google_oauth_*` + `google_assistant_*` (6 tabelle) | `google_connections` + `oauth_states` |
+| `google_oauth_*` + `google_assistant_*` (6 tabelle) | nessuna: Google Calendar si legge dall'app |
 
-**Tolte:** `workspaces` (i tre finti assistenti del Team), `assistant_live_sessions` (Live vocale), `assistant_chats` (vecchio formato), `assistant_preferences`, `lab_settings` (Guide e Lab). Le credenziali del client Google passano dal database ai secrets delle Edge Functions.
+**Tolte:** `workspaces` (i tre finti assistenti del Team), `assistant_live_sessions` (Live vocale), `assistant_chats` (vecchio formato), `assistant_preferences`, `lab_settings` (Guide e Lab).
 
-## Test
+## Da fare
 
-```bash
-db-tests/run.sh   # serve un Postgres 15+ locale (variabili PGHOST, PGPORT, PGUSER)
-```
-
-Simula `auth` e `storage` di Supabase e verifica, con due agenzie e quattro utenti, 37 controlli: isolamento tra agenzie, permessi admin/membro, chat private, conflitti di revisione, budget AI, inviti, storage, token Google.
-
-## Da fare dopo
-
-- Edge Functions: `chat` (OpenAI + ricerca web + documenti), `google-oauth` (collegamento e cifratura token), `google-calendar` (lettura giorno e orari liberi), `import-listing` (parser RE/MAX), `index-document`.
-- Cron per `release_stale_ai_reservations` e per pulire gli `oauth_states` scaduti.
+- Edge Function `index-document` (documenti per il chatbot).
+- Cron per `release_stale_ai_reservations` e, se servirà, per eliminare le bozze con `deleted_at` vecchio.
 - Script di import dei dati dal backup v19, se serve davvero.

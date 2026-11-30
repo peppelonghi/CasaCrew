@@ -5,9 +5,9 @@ import 'package:flutter/painting.dart';
 /// Template del repository → stile con cui disegnare la grafica.
 TemplateStyle templateStyle(GraphicTemplate t) => TemplateStyle(
   layout: switch (t.layout) {
-    GraphicTemplateLayout.firma => TemplateLayout.firma,
-    GraphicTemplateLayout.fascia => TemplateLayout.fascia,
-    GraphicTemplateLayout.classico => TemplateLayout.classico,
+    GraphicTemplateLayout.firma => TemplateLayout.signature,
+    GraphicTemplateLayout.fascia => TemplateLayout.band,
+    GraphicTemplateLayout.classico => TemplateLayout.classic,
   },
   paper: _hex(t.paper),
   ink: _hex(t.ink),

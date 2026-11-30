@@ -1,25 +1,73 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
-import '../datasource/example_item_dao.dart';
-import 'tables.dart';
+import '../datasource/draft_dao.dart';
+import '../entity/draft_entity.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [ExampleItems], daos: [ExampleItemDao])
+/// Il database del dispositivo. Uno per utente: si apre da `UserDatabase`.
+@DriftDatabase(tables: [DraftTable], daos: [DraftDao])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase([QueryExecutor? executor])
-    : super(
-        executor ??
-            driftDatabase(
-              name: 'casacrew_db',
-              web: DriftWebOptions(
-                sqlite3Wasm: Uri.parse('sqlite3.wasm'),
-                driftWorker: Uri.parse('drift_worker.js'),
-              ),
-            ),
+  AppDatabase(super.executor);
+
+  /// Il file dell'utente [userId]: `casacrew_<userId>`.
+  factory AppDatabase.forUser(String userId) => AppDatabase(
+        driftDatabase(
+          name: 'casacrew_${userId.replaceAll(RegExp('[^A-Za-z0-9]'), '')}',
+          web: DriftWebOptions(
+            sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+            driftWorker: Uri.parse('drift_worker.js'),
+          ),
+        ),
       );
 
+  /// 3: colonne reali di Studio su DraftTable.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 3;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (m, from, to) async {
+          if (from < 2) await m.createTable(draftTable);
+          if (from < 3) {
+            for (final column in [
+              draftTable.title,
+              draftTable.contract,
+              draftTable.city,
+              draftTable.area,
+              draftTable.sqm,
+              draftTable.rooms,
+              draftTable.baths,
+              draftTable.price,
+              draftTable.pricePeriod,
+              draftTable.energyClass,
+              draftTable.referenceCode,
+              draftTable.coverImageUrl,
+              draftTable.importedSourceUrl,
+              draftTable.templateId,
+              draftTable.cropX,
+              draftTable.cropY,
+              draftTable.showPrice,
+              draftTable.showFacts,
+              draftTable.postKind,
+              draftTable.openHouseDate,
+              draftTable.openHouseStart,
+              draftTable.openHouseEnd,
+              draftTable.soldInDays,
+              draftTable.brandName,
+              draftTable.brandRole,
+              draftTable.brandContact,
+              draftTable.portraitUrl,
+              draftTable.portraitScale,
+              draftTable.portraitX,
+              draftTable.portraitY,
+              draftTable.logoUrl,
+              draftTable.logoOnDark,
+            ]) {
+              await m.addColumn(draftTable, column);
+            }
+          }
+        },
+      );
 }

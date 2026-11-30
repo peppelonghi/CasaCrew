@@ -28,4 +28,13 @@ abstract class SessionRepository {
 
   /// Emits session changes over time (`null` when signed out).
   Stream<UserSession?> watchSession();
+
+  /// La sessione **con accesso verificato** (invito accettato, fa parte di
+  /// un'agenzia): dopo un `signIn` riuscito o un `checkAccess` positivo.
+  /// `null` finché non è verificata e dopo il logout.
+  UserSession? get verifiedSession;
+
+  /// Come [verifiedSession], nel tempo: emette subito il valore attuale.
+  /// Il database del dispositivo si apre solo per questa sessione.
+  Stream<UserSession?> watchVerifiedSession();
 }

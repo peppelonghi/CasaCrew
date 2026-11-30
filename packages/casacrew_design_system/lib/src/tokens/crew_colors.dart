@@ -80,4 +80,7 @@ class CrewPalette {
   static const Color errorText = Color(0xFFFFB0B0);
   static const Color errorBg = Color(0x2EE52529); // rgba(229,37,41,.18)
   static const Color errorBorder = Color(0x4DFFB0B0); // rgba(255,176,176,.30)
+
+  // ── Utilities ─────────────────────────────────────────────────────────────
+  static const Color transparent = Colors.transparent;
 }

@@ -1,32 +1,40 @@
 import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_graphics/casacrew_graphics.dart';
 
+import '../../../../l10n/home_localizations.dart';
 import '../uimodel/graphic_template_style.dart';
+import '../uimodel/studio_enum_l10n.dart';
 import '../uimodel/studio_state.dart';
 
 /// Converte i dati dello Studio nella grafica da mostrare ed esportare.
 /// Null se manca la foto o il template non è ancora disegnabile.
-/// Firma, formato e post sono provvisori.
-GraphicSpec? studioGraphicSpec(StudioData d, {GraphicTemplate? template}) {
+GraphicSpec? studioGraphicSpec(
+  StudioData d, {
+  GraphicTemplate? template,
+  HomeLocalizations? l10n,
+  GraphicCopy? copy,
+}) {
   final cover = d.coverImageUrl;
   final t = template ?? d.templates.where((t) => t.id == d.templateId).firstOrNull;
   if (cover == null || t == null || !isTemplateRenderable(t)) return null;
   double? num(String v) => double.tryParse(v.replaceAll(',', '.'));
+  final listingData = ListingData(
+    title: d.title,
+    contract: d.contract,
+    city: d.city,
+    area: d.area,
+    price: num(d.price),
+    pricePeriod: d.pricePeriod,
+    sqm: num(d.sqm),
+    rooms: int.tryParse(d.rooms),
+    bathrooms: int.tryParse(d.baths),
+    energy: d.energyClass,
+    reference: d.referenceCode,
+  );
+  final post = d.postSettings;
   return GraphicSpec(
     template: templateStyle(t),
-    data: ListingData(
-      title: d.title,
-      contract: d.contract,
-      city: d.city,
-      area: d.area,
-      price: num(d.price),
-      pricePeriod: d.pricePeriod,
-      sqm: num(d.sqm),
-      rooms: int.tryParse(d.rooms),
-      bathrooms: int.tryParse(d.baths),
-      energy: d.energyClass,
-      reference: d.referenceCode,
-    ),
+    data: listingData,
     brand: AgentBrand(
       name: d.brandName,
       role: d.brandRole,
@@ -47,31 +55,21 @@ GraphicSpec? studioGraphicSpec(StudioData d, {GraphicTemplate? template}) {
       showPrice: d.showPrice,
       showFacts: d.showFacts,
     ),
-    post: PostSettings(
-      kind: d.postKind,
-      date: d.openHouseDate,
-      start: d.openHouseStart,
-      end: d.openHouseEnd,
-      soldInDays: int.tryParse(d.soldInDays.trim()),
-    ),
+    post: post,
     photo: graphicImage(cover),
+    copy: copy ?? (l10n != null ? listingData.toGraphicCopy(l10n, post) : const GraphicCopy()),
   );
 }
 
 /// Miniatura per la galleria: i dati attuali, oppure quelli demo se
 /// l'immobile non ha ancora una foto. Null se il layout non è disegnabile.
-GraphicSpec? studioTemplateThumbnail(StudioData d, GraphicTemplate template) =>
-    studioGraphicSpec(d, template: template) ??
+GraphicSpec? studioTemplateThumbnail(
+  StudioData d,
+  GraphicTemplate template, {
+  HomeLocalizations? l10n,
+}) =>
+    studioGraphicSpec(d, template: template, l10n: l10n) ??
     studioGraphicSpec(
-      const StudioData(
-        title: 'Villa indipendente',
-        city: 'Aci Castello',
-        area: 'Scogliera',
-        sqm: '180',
-        rooms: '5',
-        baths: '3',
-        price: '420000',
-        coverImageUrl: demoPropertyPhoto,
-      ),
+      const StudioData(),
       template: template,
     );

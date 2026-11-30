@@ -97,9 +97,12 @@ function humanizeSlug(slug: string): string {
     .join(" ");
 }
 
+type ListingContract = "sale" | "rent";
+type PricePeriod = "none" | "month" | "week" | "day";
+
 function parseUrlSlug(uri: URL) {
   const segments = uri.pathname.split("/").filter((s) => s.length > 0);
-  let contract = "Vendita";
+  let contract: ListingContract = "sale";
   let title = "";
   let city = "";
   let area = "";
@@ -108,10 +111,10 @@ function parseUrlSlug(uri: URL) {
   if (segments.length >= 1) {
     const first = segments[0].toLowerCase();
     if (first.startsWith("affitto-")) {
-      contract = "Affitto";
+      contract = "rent";
       title = humanizeSlug(first.slice("affitto-".length));
     } else if (first.startsWith("vendita-")) {
-      contract = "Vendita";
+      contract = "sale";
       title = humanizeSlug(first.slice("vendita-".length));
     }
   }
@@ -372,8 +375,8 @@ async function parseRemaxHtml(uri: URL, html: string) {
   const floorSize =
     (jsonLd?.floorSize as Record<string, unknown> | undefined) ?? {};
 
-  const contract = uri.pathname.toLowerCase().includes("affitto")
-    ? "Affitto"
+  const contract: ListingContract = uri.pathname.toLowerCase().includes("affitto")
+    ? "rent"
     : slug.contract;
 
   const htmlTitleMatch = html.match(/<title>([\s\S]*?)<\/title>/i);
@@ -404,7 +407,7 @@ async function parseRemaxHtml(uri: URL, html: string) {
     extractDigits(html, /(\d[\d.]{2,})\s*€/),
     extractDigits(html, /€\s*(\d[\d.,]+)/),
   ]);
-  const pricePeriod = contract === "Affitto" ? "Mese" : "Non indicato";
+  const pricePeriod: PricePeriod = contract === "rent" ? "month" : "none";
   const sqm = firstNonEmpty([
     floorSize.value != null
       ? String(floorSize.value).replace(/[^\d]/g, "")

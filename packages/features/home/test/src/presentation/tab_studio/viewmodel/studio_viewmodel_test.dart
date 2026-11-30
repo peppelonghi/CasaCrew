@@ -1,9 +1,16 @@
+import 'dart:async';
+import 'dart:typed_data';
+import 'dart:ui' show Color;
+
+import 'package:casacrew_core/casacrew_core.dart';
 import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_graphics/casacrew_graphics.dart';
 import 'package:casacrew_navigation/casacrew_navigation.dart';
 import 'package:casacrew_home/src/presentation/tab_studio/event/studio_event.dart';
 import 'package:casacrew_home/src/presentation/tab_studio/uimodel/studio_state.dart';
+import 'package:casacrew_home/src/presentation/tab_studio/export/studio_graphic_exporter.dart';
 import 'package:casacrew_home/src/presentation/tab_studio/viewmodel/studio_viewmodel.dart';
+import 'package:casacrew_home/src/routing/home_routing_module.dart';
 import 'package:casacrew_test_utils/casacrew_test_utils.dart';
 
 class MockListingImportRepository extends Mock
@@ -11,6 +18,10 @@ class MockListingImportRepository extends Mock
 
 class MockGraphicTemplateRepository extends Mock
     implements GraphicTemplateRepository {}
+
+class MockDraftRepository extends Mock implements DraftRepository {}
+
+class MockStudioGraphicExporter extends Mock implements StudioGraphicExporter {}
 
 const _firma = GraphicTemplate(
   id: 'firma',
@@ -40,12 +51,98 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
   late MockConnectivityService connectivity;
   late MockListingImportRepository importRepository;
   late MockGraphicTemplateRepository templateRepository;
+  late MockDraftRepository draftRepository;
+  late MockStudioGraphicExporter exporter;
 
   @override
   void setUpEach() {
+    registerFallbackValue(
+      GraphicSpec(
+        template: const TemplateStyle(
+          layout: TemplateLayout.classic,
+          paper: Color(0xFF051B50),
+          ink: Color(0xFFFFFFFF),
+          accent: Color(0xFFE5231F),
+          fontFamily: 'Inter',
+          titleSize: 68,
+        ),
+        data: const ListingData(),
+        brand: const AgentBrand(),
+        settings: const GraphicSettings(),
+        photo: graphicImage(demoPropertyPhoto),
+      ),
+    );
+    registerFallbackValue(GraphicExportFormat.png);
+    registerFallbackValue(DraftFormat.vertical);
+    registerFallbackValue(Uint8List(0));
+    registerFallbackValue(
+      const Draft(
+        id: 'fallback',
+        caption: '',
+        format: DraftFormat.vertical,
+      ),
+    );
     connectivity = MockConnectivityService();
     importRepository = MockListingImportRepository();
     templateRepository = MockGraphicTemplateRepository();
+    draftRepository = MockDraftRepository();
+    exporter = MockStudioGraphicExporter();
+    when(() => exporter.exportAndSave(any(), any())).thenAnswer((_) async => true);
+    when(() => exporter.render(any(), any()))
+        .thenAnswer((_) async => Uint8List.fromList([1, 2, 3]));
+    when(
+      () => draftRepository.create(
+        image: any(named: 'image'),
+        caption: any(named: 'caption'),
+        format: any(named: 'format'),
+        channels: any(named: 'channels'),
+        placement: any(named: 'placement'),
+        title: any(named: 'title'),
+        contract: any(named: 'contract'),
+        city: any(named: 'city'),
+        area: any(named: 'area'),
+        sqm: any(named: 'sqm'),
+        rooms: any(named: 'rooms'),
+        baths: any(named: 'baths'),
+        price: any(named: 'price'),
+        pricePeriod: any(named: 'pricePeriod'),
+        energyClass: any(named: 'energyClass'),
+        referenceCode: any(named: 'referenceCode'),
+        coverImageUrl: any(named: 'coverImageUrl'),
+        importedSourceUrl: any(named: 'importedSourceUrl'),
+        templateId: any(named: 'templateId'),
+        cropX: any(named: 'cropX'),
+        cropY: any(named: 'cropY'),
+        showPrice: any(named: 'showPrice'),
+        showFacts: any(named: 'showFacts'),
+        postKind: any(named: 'postKind'),
+        openHouseDate: any(named: 'openHouseDate'),
+        openHouseStart: any(named: 'openHouseStart'),
+        openHouseEnd: any(named: 'openHouseEnd'),
+        soldInDays: any(named: 'soldInDays'),
+        brandName: any(named: 'brandName'),
+        brandRole: any(named: 'brandRole'),
+        brandContact: any(named: 'brandContact'),
+        portraitUrl: any(named: 'portraitUrl'),
+        portraitScale: any(named: 'portraitScale'),
+        portraitX: any(named: 'portraitX'),
+        portraitY: any(named: 'portraitY'),
+        logoUrl: any(named: 'logoUrl'),
+        logoOnDark: any(named: 'logoOnDark'),
+      ),
+    ).thenAnswer(
+      (_) async => const Success(
+        Draft(
+          id: 'draft-1',
+          caption: 'Villa indipendente',
+          format: DraftFormat.vertical,
+        ),
+      ),
+    );
+    when(() => draftRepository.update(any()))
+        .thenAnswer((_) async => const Success(null));
+    when(() => draftRepository.watchAll())
+        .thenAnswer((_) => const Stream.empty());
     when(() => templateRepository.getTemplates())
         .thenAnswer((_) async => const Success([_firma, _classico]));
     when(() => connectivity.hasConnection()).thenAnswer((_) async => true);
@@ -54,7 +151,7 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
         ImportedListing(
           sourceUrl: 'https://platinum.remax.it/vendita-villa-singola/san-giovanni-la-punta/centro-30721228-354',
           title: 'Villa Singola',
-          contract: 'Vendita',
+          contract: ListingContract.sale,
           city: 'San Giovanni La Punta',
           area: 'Centro',
           sqm: '220',
@@ -70,8 +167,13 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
   }
 
   @override
-  StudioViewModel createViewModel() =>
-      StudioViewModel(connectivity, importRepository, templateRepository);
+  StudioViewModel createViewModel() => StudioViewModel(
+    connectivity,
+    importRepository,
+    templateRepository,
+    draftRepository,
+    exporter,
+  );
 
   @override
   void tests() {
@@ -195,14 +297,14 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
 
       vm.dispatch(
         const StudioFieldChanged(
-          contract: ListingContract.affitto,
-          pricePeriod: PricePeriod.mese,
+          contract: ListingContract.rent,
+          pricePeriod: PricePeriod.month,
         ),
       );
       await pump();
 
-      expect(vm.state.data?.contract, ListingContract.affitto);
-      expect(vm.state.data?.pricePeriod, PricePeriod.mese);
+      expect(vm.state.data?.contract, ListingContract.rent);
+      expect(vm.state.data?.pricePeriod, PricePeriod.month);
     });
 
     test('StudioRefreshCoverPhotoRequested riscarica solo la foto preservando i campi', () async {
@@ -241,7 +343,7 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
           openHouseDate: openDate,
           openHouseStart: '11:00',
           openHouseEnd: '13:30',
-          graphicFormat: GraphicFormat.quadrato,
+          graphicFormat: GraphicFormat.square,
           cropX: 25,
           cropY: 75,
           showPrice: false,
@@ -254,7 +356,7 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
       expect(vm.state.data?.openHouseDate, openDate);
       expect(vm.state.data?.openHouseStart, '11:00');
       expect(vm.state.data?.openHouseEnd, '13:30');
-      expect(vm.state.data?.graphicFormat, GraphicFormat.quadrato);
+      expect(vm.state.data?.graphicFormat, GraphicFormat.square);
       expect(vm.state.data?.cropX, 25);
       expect(vm.state.data?.cropY, 75);
       expect(vm.state.data?.showPrice, isFalse);
@@ -312,10 +414,619 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
       vm.dispatch(const StudioPrepareSocialPostRequested());
       await pump();
 
-      final effect = emitted.whereType<ShowSocialPostComposerEffect>().single;
-      expect(effect.initialCaption, contains('APPENA MESSO IN VENDITA'));
-      expect(effect.initialCaption, contains('Villa indipendente'));
+      expect(emitted.whereType<ShowSocialPostComposerEffect>(), hasLength(1));
+
+      vm.dispatch(const StudioCopyPostDataRequested());
+      await pump();
+
+      expect(emitted.whereType<CopyPostDataToClipboardEffect>(), hasLength(1));
     });
+
+    test('StudioExportFormatChanged e StudioExportRequested esportano dal ViewModel', () async {
+      await pump();
+
+      final emitted = <Object?>[];
+      final sub = vm.uiEvents.listen(emitted.add);
+      addTearDown(sub.cancel);
+
+      vm.dispatch(const StudioExportFormatChanged(GraphicExportFormat.jpg));
+      await pump();
+      expect(vm.state.data?.exportFormat, GraphicExportFormat.jpg);
+
+      vm.dispatch(const StudioExportRequested());
+      await pump();
+
+      verify(() => exporter.exportAndSave(any(), GraphicExportFormat.jpg)).called(1);
+      expect(vm.state.data?.isExporting, isFalse);
+      final feedback = emitted.whereType<ShowExportFeedbackEffect>().single;
+      expect(feedback.success, isTrue);
+    });
+
+    test('StudioExportRequested blocca export se la validazione del post fallisce', () async {
+      await pump();
+
+      final emitted = <Object?>[];
+      final sub = vm.uiEvents.listen(emitted.add);
+      addTearDown(sub.cancel);
+
+      vm.dispatch(const StudioFieldChanged(contract: ListingContract.rent));
+      vm.dispatch(const StudioExportRequested());
+      await pump();
+
+      verifyNever(() => exporter.exportAndSave(any(), any()));
+      expect(
+        emitted.whereType<ShowPostValidationErrorEffect>().last.error,
+        PostValidationError.newListingRequiresSale,
+      );
+
+      vm.dispatch(const StudioFieldChanged(contract: ListingContract.sale));
+      vm.dispatch(const StudioPostOptionsChanged(postKind: PostKind.sold));
+      vm.dispatch(const StudioExportRequested());
+      await pump();
+
+      verifyNever(() => exporter.exportAndSave(any(), any()));
+      expect(
+        emitted.whereType<ShowPostValidationErrorEffect>().last.error,
+        PostValidationError.soldRequiresDays,
+      );
+
+      vm.dispatch(const StudioPostOptionsChanged(postKind: PostKind.openHouse));
+      vm.dispatch(const StudioExportRequested());
+      await pump();
+
+      verifyNever(() => exporter.exportAndSave(any(), any()));
+      expect(
+        emitted.whereType<ShowPostValidationErrorEffect>().last.error,
+        PostValidationError.openHouseMissingDate,
+      );
+    });
+
+    test('Validazione numeri controlla m², prezzo > 0 e locali/bagni interi', () async {
+      await pump();
+
+      final emitted = <Object?>[];
+      final sub = vm.uiEvents.listen(emitted.add);
+      addTearDown(sub.cancel);
+
+      vm.dispatch(const StudioFieldChanged(sqm: '0', rooms: '2.5', price: '-10'));
+      await pump();
+
+      expect(vm.state.data?.isSqmValid, isFalse);
+      expect(vm.state.data?.isRoomsValid, isFalse);
+      expect(vm.state.data?.isPriceValid, isFalse);
+      expect(vm.state.data?.isBathsValid, isTrue);
+      expect(vm.state.data?.hasInvalidNumbers, isTrue);
+
+      vm.dispatch(const StudioExportRequested());
+      await pump();
+
+      verifyNever(() => exporter.exportAndSave(any(), any()));
+      expect(emitted.whereType<ShowNumberValidationErrorEffect>(), hasLength(1));
+
+      vm.dispatch(const StudioFieldChanged(sqm: '120,5', rooms: '4', price: '250000'));
+      await pump();
+      expect(vm.state.data?.hasInvalidNumbers, isFalse);
+    });
+
+    test('Campi Studio rispettano le lunghezze massime', () async {
+      await pump();
+
+      vm.dispatch(
+        StudioFieldChanged(
+          area: 'a' * 150,
+          sqm: '1' * 20,
+          rooms: '2' * 10,
+          baths: '3' * 10,
+          price: '4' * 30,
+          energyClass: 'E' * 40,
+          referenceCode: 'R' * 80,
+        ),
+      );
+      vm.dispatch(StudioPostOptionsChanged(soldInDays: '9' * 10));
+      vm.dispatch(
+        StudioSignatureChanged(
+          brandName: 'N' * 80,
+          brandRole: 'Q' * 80,
+          brandContact: 'C' * 120,
+        ),
+      );
+      await pump();
+
+      final data = vm.state.data!;
+      expect(data.area.length, StudioFieldLimits.area);
+      expect(data.sqm.length, StudioFieldLimits.sqm);
+      expect(data.rooms.length, StudioFieldLimits.rooms);
+      expect(data.baths.length, StudioFieldLimits.baths);
+      expect(data.price.length, StudioFieldLimits.price);
+      expect(data.energyClass.length, StudioFieldLimits.energyClass);
+      expect(data.referenceCode.length, StudioFieldLimits.referenceCode);
+      expect(data.soldInDays.length, StudioFieldLimits.soldInDays);
+      expect(data.brandName.length, StudioFieldLimits.brandName);
+      expect(data.brandRole.length, StudioFieldLimits.brandRole);
+      expect(data.brandContact.length, StudioFieldLimits.brandContact);
+    });
+
+    test('StudioSaveDraftRequested salva la bozza tramite DraftRepository', () async {
+      await pump();
+
+      final emitted = <Object?>[];
+      final sub = vm.uiEvents.listen(emitted.add);
+      addTearDown(sub.cancel);
+
+      vm.dispatch(const StudioCoverPhotoSelected('https://cdn.remax.it/foto1.jpg'));
+      vm.dispatch(
+        const StudioSaveDraftRequested(
+          caption: 'Villa indipendente ad Aci Castello',
+          channels: {DraftChannel.instagram},
+          placement: SocialPublishType.feed,
+        ),
+      );
+      await pump();
+
+      verify(
+        () => draftRepository.create(
+          image: any(named: 'image'),
+          caption: 'Villa indipendente ad Aci Castello',
+          format: DraftFormat.vertical,
+          channels: {DraftChannel.instagram},
+          placement: SocialPublishType.feed,
+          title: any(named: 'title'),
+          contract: any(named: 'contract'),
+          city: any(named: 'city'),
+          area: any(named: 'area'),
+          sqm: any(named: 'sqm'),
+          rooms: any(named: 'rooms'),
+          baths: any(named: 'baths'),
+          price: any(named: 'price'),
+          pricePeriod: any(named: 'pricePeriod'),
+          energyClass: any(named: 'energyClass'),
+          referenceCode: any(named: 'referenceCode'),
+          coverImageUrl: any(named: 'coverImageUrl'),
+          importedSourceUrl: any(named: 'importedSourceUrl'),
+          templateId: any(named: 'templateId'),
+          cropX: any(named: 'cropX'),
+          cropY: any(named: 'cropY'),
+          showPrice: any(named: 'showPrice'),
+          showFacts: any(named: 'showFacts'),
+          postKind: any(named: 'postKind'),
+          openHouseDate: any(named: 'openHouseDate'),
+          openHouseStart: any(named: 'openHouseStart'),
+          openHouseEnd: any(named: 'openHouseEnd'),
+          soldInDays: any(named: 'soldInDays'),
+          brandName: any(named: 'brandName'),
+          brandRole: any(named: 'brandRole'),
+          brandContact: any(named: 'brandContact'),
+          portraitUrl: any(named: 'portraitUrl'),
+          portraitScale: any(named: 'portraitScale'),
+          portraitX: any(named: 'portraitX'),
+          portraitY: any(named: 'portraitY'),
+          logoUrl: any(named: 'logoUrl'),
+          logoOnDark: any(named: 'logoOnDark'),
+        ),
+      ).called(1);
+      final snack =
+          emitted.whereType<MessageEvent>().single.message as ShowSnackBar;
+      expect(snack.style, SnackBarStyle.success);
+      expect(vm.state.data?.isSavingDraft, isFalse);
+      expect(vm.state.data?.isEditingExistingDraft, isTrue);
+
+      vm.dispatch(
+        const StudioSaveDraftRequested(
+          caption: 'Villa indipendente aggiornata',
+          channels: {DraftChannel.instagram},
+          placement: SocialPublishType.feed,
+        ),
+      );
+      await pump();
+
+      verify(() => draftRepository.update(any())).called(1);
+    });
+
+    test('StudioSaveDraftRequested con dati di prova emette warning e non salva', () async {
+      await pump();
+
+      final emitted = <Object?>[];
+      final sub = vm.uiEvents.listen(emitted.add);
+      addTearDown(sub.cancel);
+
+      vm.dispatch(
+        const StudioSaveDraftRequested(caption: 'Villa indipendente'),
+      );
+      await pump();
+
+      verifyNever(
+        () => draftRepository.create(
+          image: any(named: 'image'),
+          caption: any(named: 'caption'),
+          format: any(named: 'format'),
+          channels: any(named: 'channels'),
+          placement: any(named: 'placement'),
+        ),
+      );
+      final event = emitted.whereType<MessageEvent>().single;
+      expect(event.message, isA<ShowSnackBar>());
+      expect((event.message as ShowSnackBar).style, SnackBarStyle.warning);
+    });
+
+    test('StudioSaveDraftRequested non salva se ci sono numeri non validi', () async {
+      await pump();
+
+      final emitted = <Object?>[];
+      final sub = vm.uiEvents.listen(emitted.add);
+      addTearDown(sub.cancel);
+
+      vm.dispatch(const StudioCoverPhotoSelected('https://cdn.remax.it/foto1.jpg'));
+      vm.dispatch(const StudioFieldChanged(price: '0'));
+      vm.dispatch(
+        const StudioSaveDraftRequested(caption: 'Villa indipendente'),
+      );
+      await pump();
+
+      verifyNever(
+        () => draftRepository.create(
+          image: any(named: 'image'),
+          caption: any(named: 'caption'),
+          format: any(named: 'format'),
+          channels: any(named: 'channels'),
+          placement: any(named: 'placement'),
+        ),
+      );
+      expect(
+        emitted.whereType<ShowNumberValidationErrorEffect>(),
+        hasLength(1),
+      );
+    });
+
+    test('InitStudio con draft carica la bozza e salva con update', () async {
+      await pump();
+
+      const existing = Draft(
+        id: 'draft-42',
+        caption: 'Vecchia caption',
+        format: DraftFormat.square,
+        title: 'Attico in centro',
+        city: 'Catania',
+        price: '310000',
+        coverImageUrl: 'https://cdn.remax.it/foto1.jpg',
+      );
+      vm.dispatch(const InitStudio(draft: existing));
+      await pump();
+
+      expect(vm.state.data?.isEditingExistingDraft, isTrue);
+      expect(vm.state.data?.title, 'Attico in centro');
+      expect(vm.state.data?.graphicFormat, GraphicFormat.square);
+
+      vm.dispatch(
+        const StudioSaveDraftRequested(
+          caption: 'Nuova caption',
+          channels: {DraftChannel.facebook},
+          placement: SocialPublishType.story,
+        ),
+      );
+      await pump();
+
+      verify(() => draftRepository.update(any())).called(1);
+    });
+
+    test(
+      'StudioImportRequested dopo una bozza esistente avvia una nuova bozza',
+      () async {
+        const existing = Draft(
+          id: 'draft-42',
+          caption: 'Vecchia caption',
+          format: DraftFormat.square,
+          title: 'Attico in centro',
+          city: 'Catania',
+          price: '310000',
+          coverImageUrl: 'https://cdn.remax.it/foto1.jpg',
+        );
+        vm.dispatch(const InitStudio(draft: existing));
+        await pump();
+        expect(vm.state.data?.isEditingExistingDraft, isTrue);
+
+        vm.dispatch(
+          const StudioListingUrlChanged('https://platinum.remax.it/nuovo'),
+        );
+        vm.dispatch(const StudioImportRequested());
+        await pump();
+
+        expect(vm.state.data?.isEditingExistingDraft, isFalse);
+
+        vm.dispatch(
+          const StudioSaveDraftRequested(
+            caption: 'Nuovo annuncio importato',
+            channels: {DraftChannel.instagram},
+            placement: SocialPublishType.feed,
+          ),
+        );
+        await pump();
+
+        verify(
+          () => draftRepository.create(
+            image: any(named: 'image'),
+            caption: 'Nuovo annuncio importato',
+            format: any(named: 'format'),
+            channels: {DraftChannel.instagram},
+            placement: SocialPublishType.feed,
+            title: any(named: 'title'),
+            contract: any(named: 'contract'),
+            city: any(named: 'city'),
+            area: any(named: 'area'),
+            sqm: any(named: 'sqm'),
+            rooms: any(named: 'rooms'),
+            baths: any(named: 'baths'),
+            price: any(named: 'price'),
+            pricePeriod: any(named: 'pricePeriod'),
+            energyClass: any(named: 'energyClass'),
+            referenceCode: any(named: 'referenceCode'),
+            coverImageUrl: any(named: 'coverImageUrl'),
+            importedSourceUrl: any(named: 'importedSourceUrl'),
+            templateId: any(named: 'templateId'),
+            cropX: any(named: 'cropX'),
+            cropY: any(named: 'cropY'),
+            showPrice: any(named: 'showPrice'),
+            showFacts: any(named: 'showFacts'),
+            postKind: any(named: 'postKind'),
+            openHouseDate: any(named: 'openHouseDate'),
+            openHouseStart: any(named: 'openHouseStart'),
+            openHouseEnd: any(named: 'openHouseEnd'),
+            soldInDays: any(named: 'soldInDays'),
+            brandName: any(named: 'brandName'),
+            brandRole: any(named: 'brandRole'),
+            brandContact: any(named: 'brandContact'),
+            portraitUrl: any(named: 'portraitUrl'),
+            portraitScale: any(named: 'portraitScale'),
+            portraitX: any(named: 'portraitX'),
+            portraitY: any(named: 'portraitY'),
+            logoUrl: any(named: 'logoUrl'),
+            logoOnDark: any(named: 'logoOnDark'),
+          ),
+        ).called(1);
+        verifyNever(() => draftRepository.update(any()));
+      },
+    );
+
+    test(
+      'onArguments con StudioDraftArgs(null) ripristina i dati dimostrativi',
+      () async {
+        const existing = Draft(
+          id: 'draft-42',
+          caption: 'Vecchia caption',
+          format: DraftFormat.square,
+          title: 'Attico in centro',
+          city: 'Catania',
+          price: '310000',
+          coverImageUrl: 'https://cdn.remax.it/foto1.jpg',
+        );
+        vm.onArguments(const StudioDraftArgs(existing));
+        await pump();
+        expect(vm.state.data?.isEditingExistingDraft, isTrue);
+        expect(vm.state.data?.isDemoData, isFalse);
+
+        vm.onArguments(const StudioDraftArgs(null));
+        await pump();
+
+        expect(vm.state.data?.isEditingExistingDraft, isFalse);
+        expect(vm.state.data?.isDemoData, isTrue);
+      },
+    );
+
+    test(
+      'watchAll senza il draft aperto azzera draft.id e il salvataggio successivo chiama create',
+      () async {
+        final controller = StreamController<Result<List<Draft>>>.broadcast();
+        addTearDown(controller.close);
+        when(() => draftRepository.watchAll())
+            .thenAnswer((_) => controller.stream);
+
+        const existing = Draft(
+          id: 'draft-42',
+          caption: 'Vecchia caption',
+          format: DraftFormat.square,
+          title: 'Attico in centro',
+          city: 'Catania',
+          price: '310000',
+          coverImageUrl: 'https://cdn.remax.it/foto1.jpg',
+        );
+        vm.dispatch(const InitStudio(draft: existing));
+        await pump();
+        expect(vm.state.data?.isEditingExistingDraft, isTrue);
+
+        controller.add(const Success([]));
+        await pump();
+
+        expect(vm.state.data?.isEditingExistingDraft, isFalse);
+        expect(vm.state.data?.title, 'Attico in centro');
+
+        vm.dispatch(
+          const StudioSaveDraftRequested(
+            caption: 'Salvata come nuova',
+            channels: {DraftChannel.instagram},
+            placement: SocialPublishType.feed,
+          ),
+        );
+        await pump();
+
+        verify(
+          () => draftRepository.create(
+            image: any(named: 'image'),
+            caption: 'Salvata come nuova',
+            format: any(named: 'format'),
+            channels: {DraftChannel.instagram},
+            placement: SocialPublishType.feed,
+            title: any(named: 'title'),
+            contract: any(named: 'contract'),
+            city: any(named: 'city'),
+            area: any(named: 'area'),
+            sqm: any(named: 'sqm'),
+            rooms: any(named: 'rooms'),
+            baths: any(named: 'baths'),
+            price: any(named: 'price'),
+            pricePeriod: any(named: 'pricePeriod'),
+            energyClass: any(named: 'energyClass'),
+            referenceCode: any(named: 'referenceCode'),
+            coverImageUrl: any(named: 'coverImageUrl'),
+            importedSourceUrl: any(named: 'importedSourceUrl'),
+            templateId: any(named: 'templateId'),
+            cropX: any(named: 'cropX'),
+            cropY: any(named: 'cropY'),
+            showPrice: any(named: 'showPrice'),
+            showFacts: any(named: 'showFacts'),
+            postKind: any(named: 'postKind'),
+            openHouseDate: any(named: 'openHouseDate'),
+            openHouseStart: any(named: 'openHouseStart'),
+            openHouseEnd: any(named: 'openHouseEnd'),
+            soldInDays: any(named: 'soldInDays'),
+            brandName: any(named: 'brandName'),
+            brandRole: any(named: 'brandRole'),
+            brandContact: any(named: 'brandContact'),
+            portraitUrl: any(named: 'portraitUrl'),
+            portraitScale: any(named: 'portraitScale'),
+            portraitX: any(named: 'portraitX'),
+            portraitY: any(named: 'portraitY'),
+            logoUrl: any(named: 'logoUrl'),
+            logoOnDark: any(named: 'logoOnDark'),
+          ),
+        ).called(1);
+        verifyNever(() => draftRepository.update(any()));
+      },
+    );
+
+    test(
+      'StudioSaveDraftRequested su update con NotFoundError fa fallback a create',
+      () async {
+        when(() => draftRepository.update(any()))
+            .thenAnswer((_) async => Result.failure(const NotFoundError()));
+
+        const existing = Draft(
+          id: 'draft-42',
+          caption: 'Vecchia caption',
+          format: DraftFormat.square,
+          title: 'Attico in centro',
+          city: 'Catania',
+          price: '310000',
+          coverImageUrl: 'https://cdn.remax.it/foto1.jpg',
+        );
+        vm.dispatch(const InitStudio(draft: existing));
+        await pump();
+
+        final emitted = <Object?>[];
+        final sub = vm.uiEvents.listen(emitted.add);
+        addTearDown(sub.cancel);
+
+        vm.dispatch(
+          const StudioSaveDraftRequested(
+            caption: 'Nuova bozza recuperata',
+            channels: {DraftChannel.instagram},
+            placement: SocialPublishType.feed,
+          ),
+        );
+        await pump();
+
+        verify(() => draftRepository.update(any())).called(1);
+        verify(
+          () => draftRepository.create(
+            image: any(named: 'image'),
+            caption: 'Nuova bozza recuperata',
+            format: any(named: 'format'),
+            channels: {DraftChannel.instagram},
+            placement: SocialPublishType.feed,
+            title: any(named: 'title'),
+            contract: any(named: 'contract'),
+            city: any(named: 'city'),
+            area: any(named: 'area'),
+            sqm: any(named: 'sqm'),
+            rooms: any(named: 'rooms'),
+            baths: any(named: 'baths'),
+            price: any(named: 'price'),
+            pricePeriod: any(named: 'pricePeriod'),
+            energyClass: any(named: 'energyClass'),
+            referenceCode: any(named: 'referenceCode'),
+            coverImageUrl: any(named: 'coverImageUrl'),
+            importedSourceUrl: any(named: 'importedSourceUrl'),
+            templateId: any(named: 'templateId'),
+            cropX: any(named: 'cropX'),
+            cropY: any(named: 'cropY'),
+            showPrice: any(named: 'showPrice'),
+            showFacts: any(named: 'showFacts'),
+            postKind: any(named: 'postKind'),
+            openHouseDate: any(named: 'openHouseDate'),
+            openHouseStart: any(named: 'openHouseStart'),
+            openHouseEnd: any(named: 'openHouseEnd'),
+            soldInDays: any(named: 'soldInDays'),
+            brandName: any(named: 'brandName'),
+            brandRole: any(named: 'brandRole'),
+            brandContact: any(named: 'brandContact'),
+            portraitUrl: any(named: 'portraitUrl'),
+            portraitScale: any(named: 'portraitScale'),
+            portraitX: any(named: 'portraitX'),
+            portraitY: any(named: 'portraitY'),
+            logoUrl: any(named: 'logoUrl'),
+            logoOnDark: any(named: 'logoOnDark'),
+          ),
+        ).called(1);
+        expect(vm.state.data?.draft.id, 'draft-1');
+        final snack =
+            emitted.whereType<MessageEvent>().single.message as ShowSnackBar;
+        expect(snack.style, SnackBarStyle.success);
+      },
+    );
+
+    test(
+      'StudioRefreshRequested senza id non chiama refresh',
+      () async {
+        await pump();
+        final completer = Completer<void>();
+
+        vm.dispatch(StudioRefreshRequested(completer: completer));
+        await pump();
+
+        expect(completer.isCompleted, isTrue);
+        verifyNever(() => draftRepository.refresh());
+      },
+    );
+
+    test(
+      'StudioRefreshRequested con id aggiorna la bozza se cambiata sul server',
+      () async {
+        const existing = Draft(
+          id: 'draft-42',
+          caption: 'Vecchia caption',
+          format: DraftFormat.square,
+          title: 'Attico in centro',
+          city: 'Catania',
+          price: '310000',
+          coverImageUrl: 'https://cdn.remax.it/foto1.jpg',
+        );
+        const updatedFromServer = Draft(
+          id: 'draft-42',
+          caption: 'Caption aggiornata',
+          format: DraftFormat.story,
+          title: 'Attico panoramico',
+          city: 'Catania',
+          price: '330000',
+          coverImageUrl: 'https://cdn.remax.it/foto1.jpg',
+        );
+        when(() => draftRepository.refresh())
+            .thenAnswer((_) async => const Success(null));
+        when(() => draftRepository.watchAll()).thenAnswer(
+          (_) => Stream.value(const Success([updatedFromServer])),
+        );
+
+        vm.dispatch(const InitStudio(draft: existing));
+        await pump();
+
+        final completer = Completer<void>();
+        vm.dispatch(StudioRefreshRequested(completer: completer));
+        await pump();
+
+        expect(completer.isCompleted, isTrue);
+        verify(() => draftRepository.refresh()).called(1);
+        expect(vm.state.data?.title, 'Attico panoramico');
+        expect(vm.state.data?.price, '330000');
+        expect(vm.state.data?.graphicFormat, GraphicFormat.story);
+      },
+    );
   }
 }
 
