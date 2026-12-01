@@ -14,6 +14,9 @@ abstract class DraftRemoteClient implements SyncRemoteDataSource<DraftDto> {
 
   /// Scarica dallo Storage la grafica salvata in [path].
   Future<Uint8List> downloadImage(String path);
+
+  /// Rimuove dallo Storage la grafica salvata in [path].
+  Future<void> deleteImage(String path);
 }
 
 @LazySingleton(as: DraftRemoteClient)
@@ -72,6 +75,12 @@ class DraftRemoteClientImpl implements DraftRemoteClient {
   Future<Uint8List> downloadImage(String path) {
     _checkAccount();
     return _client.storage.from(_mediaBucket).download(path);
+  }
+
+  @override
+  Future<void> deleteImage(String path) async {
+    _checkAccount();
+    await _client.storage.from(_mediaBucket).remove([path]);
   }
 
   /// Il database aperto deve essere dell'utente collegato a Supabase: se

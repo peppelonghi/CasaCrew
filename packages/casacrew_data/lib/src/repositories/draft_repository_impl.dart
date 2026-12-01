@@ -183,7 +183,11 @@ class DraftRepositoryImpl implements DraftRepository {
 
   @override
   Future<Result<void>> delete(String id) async {
-    if (await _sync.find(id) == null) return Result.success(null);
+    final existing = await _sync.find(id);
+    if (existing == null) return Result.success(null);
+    if (existing.imagePath != null) {
+      await _tryDeleteImage(existing.imagePath!);
+    }
     final now = _now();
     return _run(() => _sync.update(id, (known) => known!.copyWith(deletedAt: now, editedAt: now)));
   }
@@ -246,6 +250,14 @@ class DraftRepositoryImpl implements DraftRepository {
     } on Exception catch (e) {
       debugPrint('DraftRepository._tryDownload($path) error: $e');
       return null;
+    }
+  }
+
+  Future<void> _tryDeleteImage(String path) async {
+    try {
+      await _remote.deleteImage(path);
+    } on Exception catch (e) {
+      debugPrint('DraftRepository._tryDeleteImage($path) error: $e');
     }
   }
 

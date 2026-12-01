@@ -18,6 +18,9 @@ supabase/
     20261127000009.sql           abbonamento personale (paywall su creare e modificare)
     ..._social_drafts_sync.sql   deleted_at sulle bozze social (sync local-first)
     ..._social_drafts_image_path.sql  grafica della bozza nello Storage (image_path)
+    ..._social_drafts_studio_columns.sql  colonne Studio su social_drafts
+    ..._purge_deleted_social_drafts.sql  pulizia bozze con deleted_at > 1 giorno
+    ..._enable_pg_cron_purge_drafts.sql  abilita pg_cron e schedula pulizia bozze
   functions/
     chat/                        chatbot
     import-listing/              import annuncio RE/MAX
@@ -78,5 +81,5 @@ select public.create_organization('Nome Agenzia', '<uuid utente owner>');
 ## Da fare
 
 - Edge Function `index-document` (documenti per il chatbot).
-- Cron per `release_stale_ai_reservations` e, se servirà, per eliminare le bozze con `deleted_at` vecchio.
+- Cron per `release_stale_ai_reservations`.
 - Script di import dei dati dal backup v19, se serve davvero.

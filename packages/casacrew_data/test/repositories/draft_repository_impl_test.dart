@@ -35,6 +35,7 @@ class DraftRepositoryImplTest extends BaseTest {
   void goOffline() {
     when(() => remote.uploadImage(any(), any())).thenThrow(Exception('niente rete'));
     when(() => remote.downloadImage(any())).thenThrow(Exception('niente rete'));
+    when(() => remote.deleteImage(any())).thenThrow(Exception('niente rete'));
     when(() => remote.fetchAll()).thenThrow(Exception('niente rete'));
     when(() => remote.save(any(), expectedUpdatedAt: any(named: 'expectedUpdatedAt')))
         .thenThrow(Exception('niente rete'));
@@ -45,6 +46,7 @@ class DraftRepositoryImplTest extends BaseTest {
     when(() => remote.uploadImage(any(), any()))
         .thenAnswer((invocation) async => 'org/personal/me/social_drafts/${invocation.positionalArguments.first}.jpg');
     when(() => remote.downloadImage(any())).thenAnswer((_) async => image);
+    when(() => remote.deleteImage(any())).thenAnswer((_) async {});
     when(() => remote.fetchAll()).thenAnswer((_) async => serverRows);
     when(() => remote.save(any(), expectedUpdatedAt: any(named: 'expectedUpdatedAt'))).thenAnswer((invocation) async {
       final sent = invocation.positionalArguments.first as DraftDto;
