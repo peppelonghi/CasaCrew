@@ -1,9 +1,11 @@
 import 'package:injectable/injectable.dart';
 import 'package:casacrew_core/casacrew_core.dart';
 import 'package:casacrew_domain/casacrew_domain.dart';
+import '../presentation/draft_detail/viewmodel/draft_detail_viewmodel.dart';
 import '../presentation/home_shell/viewmodel/home_shell_viewmodel.dart';
 import '../presentation/home_view/viewmodel/home_viewmodel.dart';
 import '../presentation/tab_draft/viewmodel/draft_viewmodel.dart';
+import '../presentation/tab_post/viewmodel/post_viewmodel.dart';
 import '../presentation/tab_studio/viewmodel/studio_viewmodel.dart';
 import '../presentation/tab_team/viewmodel/team_viewmodel.dart';
 import '../routing/home_coordinator.dart';
@@ -23,7 +25,8 @@ abstract class HomeInjectionModule {
   @injectable
   HomeViewModel homeViewModel(
     ConnectivityService connectivityService,
-  ) => HomeViewModel(connectivityService);
+    DraftRepository draftRepository,
+  ) => HomeViewModel(connectivityService, draftRepository);
 
   @injectable
   TeamViewModel teamViewModel(
@@ -36,11 +39,26 @@ abstract class HomeInjectionModule {
     ListingImportRepository importRepository,
     GraphicTemplateRepository templateRepository,
     DraftRepository draftRepository,
+    SignatureRepository signatureRepository,
   ) => StudioViewModel(
     connectivityService,
     importRepository,
     templateRepository,
     draftRepository,
+    signatureRepository,
+  );
+
+  @injectable
+  PostViewModel postViewModel(
+    ConnectivityService connectivityService,
+    GraphicTemplateRepository templateRepository,
+    DraftRepository draftRepository,
+    SignatureRepository signatureRepository,
+  ) => PostViewModel(
+    connectivityService,
+    templateRepository,
+    draftRepository,
+    signatureRepository,
   );
 
   @injectable
@@ -48,6 +66,12 @@ abstract class HomeInjectionModule {
     ConnectivityService connectivityService,
     DraftRepository draftRepository,
   ) => DraftViewModel(connectivityService, draftRepository);
+
+  @injectable
+  DraftDetailViewModel draftDetailViewModel(
+    ConnectivityService connectivityService,
+    DraftRepository draftRepository,
+  ) => DraftDetailViewModel(connectivityService, draftRepository);
 
   // MASON: screen-viewmodels (home)
 }

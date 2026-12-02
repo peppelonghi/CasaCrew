@@ -173,6 +173,34 @@ class $DraftTableTable extends DraftTable
     type: DriftSqlType.blob,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('property'),
+  );
+  static const VerificationMeta _topicMeta = const VerificationMeta('topic');
+  @override
+  late final GeneratedColumn<String> topic = GeneratedColumn<String>(
+    'topic',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bodyMeta = const VerificationMeta('body');
+  @override
+  late final GeneratedColumn<String> body = GeneratedColumn<String>(
+    'body',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
   @override
   late final GeneratedColumn<String> title = GeneratedColumn<String>(
@@ -448,6 +476,17 @@ class $DraftTableTable extends DraftTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _signatureTextMeta = const VerificationMeta(
+    'signatureText',
+  );
+  @override
+  late final GeneratedColumn<String> signatureText = GeneratedColumn<String>(
+    'signature_text',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _portraitUrlMeta = const VerificationMeta(
     'portraitUrl',
   );
@@ -545,6 +584,9 @@ class $DraftTableTable extends DraftTable
     placement,
     imagePath,
     image,
+    kind,
+    topic,
+    body,
     title,
     contract,
     city,
@@ -571,6 +613,7 @@ class $DraftTableTable extends DraftTable
     brandName,
     brandRole,
     brandContact,
+    signatureText,
     portraitUrl,
     portraitScale,
     portraitX,
@@ -685,6 +728,24 @@ class $DraftTableTable extends DraftTable
       context.handle(
         _imageMeta,
         image.isAcceptableOrUnknown(data['image']!, _imageMeta),
+      );
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    }
+    if (data.containsKey('topic')) {
+      context.handle(
+        _topicMeta,
+        topic.isAcceptableOrUnknown(data['topic']!, _topicMeta),
+      );
+    }
+    if (data.containsKey('body')) {
+      context.handle(
+        _bodyMeta,
+        body.isAcceptableOrUnknown(data['body']!, _bodyMeta),
       );
     }
     if (data.containsKey('title')) {
@@ -873,6 +934,15 @@ class $DraftTableTable extends DraftTable
         ),
       );
     }
+    if (data.containsKey('signature_text')) {
+      context.handle(
+        _signatureTextMeta,
+        signatureText.isAcceptableOrUnknown(
+          data['signature_text']!,
+          _signatureTextMeta,
+        ),
+      );
+    }
     if (data.containsKey('portrait_url')) {
       context.handle(
         _portraitUrlMeta,
@@ -993,6 +1063,18 @@ class $DraftTableTable extends DraftTable
         DriftSqlType.blob,
         data['${effectivePrefix}image'],
       ),
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      topic: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}topic'],
+      ),
+      body: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body'],
+      ),
       title: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}title'],
@@ -1097,6 +1179,10 @@ class $DraftTableTable extends DraftTable
         DriftSqlType.string,
         data['${effectivePrefix}brand_contact'],
       ),
+      signatureText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}signature_text'],
+      ),
       portraitUrl: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}portrait_url'],
@@ -1161,6 +1247,15 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
   /// La grafica sul dispositivo: resta anche dopo il caricamento, così
   /// l'elenco la mostra senza rete. Non viaggia col sync.
   final Uint8List? image;
+
+  /// Come su Supabase: `property` o `topic`.
+  final String kind;
+
+  /// `curiosita`, `consigli_vendita`, `consigli_acquisto` (solo `topic`).
+  final String? topic;
+
+  /// Testo breve sulla grafica (solo `topic`).
+  final String? body;
   final String? title;
   final String? contract;
   final String? city;
@@ -1187,6 +1282,7 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
   final String? brandName;
   final String? brandRole;
   final String? brandContact;
+  final String? signatureText;
   final String? portraitUrl;
   final double? portraitScale;
   final double? portraitX;
@@ -1212,6 +1308,9 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
     this.placement,
     this.imagePath,
     this.image,
+    required this.kind,
+    this.topic,
+    this.body,
     this.title,
     this.contract,
     this.city,
@@ -1238,6 +1337,7 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
     this.brandName,
     this.brandRole,
     this.brandContact,
+    this.signatureText,
     this.portraitUrl,
     this.portraitScale,
     this.portraitX,
@@ -1283,6 +1383,13 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
     }
     if (!nullToAbsent || image != null) {
       map['image'] = Variable<Uint8List>(image);
+    }
+    map['kind'] = Variable<String>(kind);
+    if (!nullToAbsent || topic != null) {
+      map['topic'] = Variable<String>(topic);
+    }
+    if (!nullToAbsent || body != null) {
+      map['body'] = Variable<String>(body);
     }
     if (!nullToAbsent || title != null) {
       map['title'] = Variable<String>(title);
@@ -1362,6 +1469,9 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
     if (!nullToAbsent || brandContact != null) {
       map['brand_contact'] = Variable<String>(brandContact);
     }
+    if (!nullToAbsent || signatureText != null) {
+      map['signature_text'] = Variable<String>(signatureText);
+    }
     if (!nullToAbsent || portraitUrl != null) {
       map['portrait_url'] = Variable<String>(portraitUrl);
     }
@@ -1423,6 +1533,11 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
       image: image == null && nullToAbsent
           ? const Value.absent()
           : Value(image),
+      kind: Value(kind),
+      topic: topic == null && nullToAbsent
+          ? const Value.absent()
+          : Value(topic),
+      body: body == null && nullToAbsent ? const Value.absent() : Value(body),
       title: title == null && nullToAbsent
           ? const Value.absent()
           : Value(title),
@@ -1495,6 +1610,9 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
       brandContact: brandContact == null && nullToAbsent
           ? const Value.absent()
           : Value(brandContact),
+      signatureText: signatureText == null && nullToAbsent
+          ? const Value.absent()
+          : Value(signatureText),
       portraitUrl: portraitUrl == null && nullToAbsent
           ? const Value.absent()
           : Value(portraitUrl),
@@ -1540,6 +1658,9 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
       placement: serializer.fromJson<String?>(json['placement']),
       imagePath: serializer.fromJson<String?>(json['imagePath']),
       image: serializer.fromJson<Uint8List?>(json['image']),
+      kind: serializer.fromJson<String>(json['kind']),
+      topic: serializer.fromJson<String?>(json['topic']),
+      body: serializer.fromJson<String?>(json['body']),
       title: serializer.fromJson<String?>(json['title']),
       contract: serializer.fromJson<String?>(json['contract']),
       city: serializer.fromJson<String?>(json['city']),
@@ -1568,6 +1689,7 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
       brandName: serializer.fromJson<String?>(json['brandName']),
       brandRole: serializer.fromJson<String?>(json['brandRole']),
       brandContact: serializer.fromJson<String?>(json['brandContact']),
+      signatureText: serializer.fromJson<String?>(json['signatureText']),
       portraitUrl: serializer.fromJson<String?>(json['portraitUrl']),
       portraitScale: serializer.fromJson<double?>(json['portraitScale']),
       portraitX: serializer.fromJson<double?>(json['portraitX']),
@@ -1596,6 +1718,9 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
       'placement': serializer.toJson<String?>(placement),
       'imagePath': serializer.toJson<String?>(imagePath),
       'image': serializer.toJson<Uint8List?>(image),
+      'kind': serializer.toJson<String>(kind),
+      'topic': serializer.toJson<String?>(topic),
+      'body': serializer.toJson<String?>(body),
       'title': serializer.toJson<String?>(title),
       'contract': serializer.toJson<String?>(contract),
       'city': serializer.toJson<String?>(city),
@@ -1622,6 +1747,7 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
       'brandName': serializer.toJson<String?>(brandName),
       'brandRole': serializer.toJson<String?>(brandRole),
       'brandContact': serializer.toJson<String?>(brandContact),
+      'signatureText': serializer.toJson<String?>(signatureText),
       'portraitUrl': serializer.toJson<String?>(portraitUrl),
       'portraitScale': serializer.toJson<double?>(portraitScale),
       'portraitX': serializer.toJson<double?>(portraitX),
@@ -1648,6 +1774,9 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
     Value<String?> placement = const Value.absent(),
     Value<String?> imagePath = const Value.absent(),
     Value<Uint8List?> image = const Value.absent(),
+    String? kind,
+    Value<String?> topic = const Value.absent(),
+    Value<String?> body = const Value.absent(),
     Value<String?> title = const Value.absent(),
     Value<String?> contract = const Value.absent(),
     Value<String?> city = const Value.absent(),
@@ -1674,6 +1803,7 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
     Value<String?> brandName = const Value.absent(),
     Value<String?> brandRole = const Value.absent(),
     Value<String?> brandContact = const Value.absent(),
+    Value<String?> signatureText = const Value.absent(),
     Value<String?> portraitUrl = const Value.absent(),
     Value<double?> portraitScale = const Value.absent(),
     Value<double?> portraitX = const Value.absent(),
@@ -1699,6 +1829,9 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
     placement: placement.present ? placement.value : this.placement,
     imagePath: imagePath.present ? imagePath.value : this.imagePath,
     image: image.present ? image.value : this.image,
+    kind: kind ?? this.kind,
+    topic: topic.present ? topic.value : this.topic,
+    body: body.present ? body.value : this.body,
     title: title.present ? title.value : this.title,
     contract: contract.present ? contract.value : this.contract,
     city: city.present ? city.value : this.city,
@@ -1735,6 +1868,9 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
     brandName: brandName.present ? brandName.value : this.brandName,
     brandRole: brandRole.present ? brandRole.value : this.brandRole,
     brandContact: brandContact.present ? brandContact.value : this.brandContact,
+    signatureText: signatureText.present
+        ? signatureText.value
+        : this.signatureText,
     portraitUrl: portraitUrl.present ? portraitUrl.value : this.portraitUrl,
     portraitScale: portraitScale.present
         ? portraitScale.value
@@ -1766,6 +1902,9 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
       placement: data.placement.present ? data.placement.value : this.placement,
       imagePath: data.imagePath.present ? data.imagePath.value : this.imagePath,
       image: data.image.present ? data.image.value : this.image,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      topic: data.topic.present ? data.topic.value : this.topic,
+      body: data.body.present ? data.body.value : this.body,
       title: data.title.present ? data.title.value : this.title,
       contract: data.contract.present ? data.contract.value : this.contract,
       city: data.city.present ? data.city.value : this.city,
@@ -1814,6 +1953,9 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
       brandContact: data.brandContact.present
           ? data.brandContact.value
           : this.brandContact,
+      signatureText: data.signatureText.present
+          ? data.signatureText.value
+          : this.signatureText,
       portraitUrl: data.portraitUrl.present
           ? data.portraitUrl.value
           : this.portraitUrl,
@@ -1848,6 +1990,9 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
           ..write('placement: $placement, ')
           ..write('imagePath: $imagePath, ')
           ..write('image: $image, ')
+          ..write('kind: $kind, ')
+          ..write('topic: $topic, ')
+          ..write('body: $body, ')
           ..write('title: $title, ')
           ..write('contract: $contract, ')
           ..write('city: $city, ')
@@ -1874,6 +2019,7 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
           ..write('brandName: $brandName, ')
           ..write('brandRole: $brandRole, ')
           ..write('brandContact: $brandContact, ')
+          ..write('signatureText: $signatureText, ')
           ..write('portraitUrl: $portraitUrl, ')
           ..write('portraitScale: $portraitScale, ')
           ..write('portraitX: $portraitX, ')
@@ -1902,6 +2048,9 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
     placement,
     imagePath,
     $driftBlobEquality.hash(image),
+    kind,
+    topic,
+    body,
     title,
     contract,
     city,
@@ -1928,6 +2077,7 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
     brandName,
     brandRole,
     brandContact,
+    signatureText,
     portraitUrl,
     portraitScale,
     portraitX,
@@ -1955,6 +2105,9 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
           other.placement == this.placement &&
           other.imagePath == this.imagePath &&
           $driftBlobEquality.equals(other.image, this.image) &&
+          other.kind == this.kind &&
+          other.topic == this.topic &&
+          other.body == this.body &&
           other.title == this.title &&
           other.contract == this.contract &&
           other.city == this.city &&
@@ -1981,6 +2134,7 @@ class DraftRow extends DataClass implements Insertable<DraftRow> {
           other.brandName == this.brandName &&
           other.brandRole == this.brandRole &&
           other.brandContact == this.brandContact &&
+          other.signatureText == this.signatureText &&
           other.portraitUrl == this.portraitUrl &&
           other.portraitScale == this.portraitScale &&
           other.portraitX == this.portraitX &&
@@ -2006,6 +2160,9 @@ class DraftTableCompanion extends UpdateCompanion<DraftRow> {
   final Value<String?> placement;
   final Value<String?> imagePath;
   final Value<Uint8List?> image;
+  final Value<String> kind;
+  final Value<String?> topic;
+  final Value<String?> body;
   final Value<String?> title;
   final Value<String?> contract;
   final Value<String?> city;
@@ -2032,6 +2189,7 @@ class DraftTableCompanion extends UpdateCompanion<DraftRow> {
   final Value<String?> brandName;
   final Value<String?> brandRole;
   final Value<String?> brandContact;
+  final Value<String?> signatureText;
   final Value<String?> portraitUrl;
   final Value<double?> portraitScale;
   final Value<double?> portraitX;
@@ -2056,6 +2214,9 @@ class DraftTableCompanion extends UpdateCompanion<DraftRow> {
     this.placement = const Value.absent(),
     this.imagePath = const Value.absent(),
     this.image = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.topic = const Value.absent(),
+    this.body = const Value.absent(),
     this.title = const Value.absent(),
     this.contract = const Value.absent(),
     this.city = const Value.absent(),
@@ -2082,6 +2243,7 @@ class DraftTableCompanion extends UpdateCompanion<DraftRow> {
     this.brandName = const Value.absent(),
     this.brandRole = const Value.absent(),
     this.brandContact = const Value.absent(),
+    this.signatureText = const Value.absent(),
     this.portraitUrl = const Value.absent(),
     this.portraitScale = const Value.absent(),
     this.portraitX = const Value.absent(),
@@ -2107,6 +2269,9 @@ class DraftTableCompanion extends UpdateCompanion<DraftRow> {
     this.placement = const Value.absent(),
     this.imagePath = const Value.absent(),
     this.image = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.topic = const Value.absent(),
+    this.body = const Value.absent(),
     this.title = const Value.absent(),
     this.contract = const Value.absent(),
     this.city = const Value.absent(),
@@ -2133,6 +2298,7 @@ class DraftTableCompanion extends UpdateCompanion<DraftRow> {
     this.brandName = const Value.absent(),
     this.brandRole = const Value.absent(),
     this.brandContact = const Value.absent(),
+    this.signatureText = const Value.absent(),
     this.portraitUrl = const Value.absent(),
     this.portraitScale = const Value.absent(),
     this.portraitX = const Value.absent(),
@@ -2160,6 +2326,9 @@ class DraftTableCompanion extends UpdateCompanion<DraftRow> {
     Expression<String>? placement,
     Expression<String>? imagePath,
     Expression<Uint8List>? image,
+    Expression<String>? kind,
+    Expression<String>? topic,
+    Expression<String>? body,
     Expression<String>? title,
     Expression<String>? contract,
     Expression<String>? city,
@@ -2186,6 +2355,7 @@ class DraftTableCompanion extends UpdateCompanion<DraftRow> {
     Expression<String>? brandName,
     Expression<String>? brandRole,
     Expression<String>? brandContact,
+    Expression<String>? signatureText,
     Expression<String>? portraitUrl,
     Expression<double>? portraitScale,
     Expression<double>? portraitX,
@@ -2211,6 +2381,9 @@ class DraftTableCompanion extends UpdateCompanion<DraftRow> {
       if (placement != null) 'placement': placement,
       if (imagePath != null) 'image_path': imagePath,
       if (image != null) 'image': image,
+      if (kind != null) 'kind': kind,
+      if (topic != null) 'topic': topic,
+      if (body != null) 'body': body,
       if (title != null) 'title': title,
       if (contract != null) 'contract': contract,
       if (city != null) 'city': city,
@@ -2237,6 +2410,7 @@ class DraftTableCompanion extends UpdateCompanion<DraftRow> {
       if (brandName != null) 'brand_name': brandName,
       if (brandRole != null) 'brand_role': brandRole,
       if (brandContact != null) 'brand_contact': brandContact,
+      if (signatureText != null) 'signature_text': signatureText,
       if (portraitUrl != null) 'portrait_url': portraitUrl,
       if (portraitScale != null) 'portrait_scale': portraitScale,
       if (portraitX != null) 'portrait_x': portraitX,
@@ -2264,6 +2438,9 @@ class DraftTableCompanion extends UpdateCompanion<DraftRow> {
     Value<String?>? placement,
     Value<String?>? imagePath,
     Value<Uint8List?>? image,
+    Value<String>? kind,
+    Value<String?>? topic,
+    Value<String?>? body,
     Value<String?>? title,
     Value<String?>? contract,
     Value<String?>? city,
@@ -2290,6 +2467,7 @@ class DraftTableCompanion extends UpdateCompanion<DraftRow> {
     Value<String?>? brandName,
     Value<String?>? brandRole,
     Value<String?>? brandContact,
+    Value<String?>? signatureText,
     Value<String?>? portraitUrl,
     Value<double?>? portraitScale,
     Value<double?>? portraitX,
@@ -2315,6 +2493,9 @@ class DraftTableCompanion extends UpdateCompanion<DraftRow> {
       placement: placement ?? this.placement,
       imagePath: imagePath ?? this.imagePath,
       image: image ?? this.image,
+      kind: kind ?? this.kind,
+      topic: topic ?? this.topic,
+      body: body ?? this.body,
       title: title ?? this.title,
       contract: contract ?? this.contract,
       city: city ?? this.city,
@@ -2341,6 +2522,7 @@ class DraftTableCompanion extends UpdateCompanion<DraftRow> {
       brandName: brandName ?? this.brandName,
       brandRole: brandRole ?? this.brandRole,
       brandContact: brandContact ?? this.brandContact,
+      signatureText: signatureText ?? this.signatureText,
       portraitUrl: portraitUrl ?? this.portraitUrl,
       portraitScale: portraitScale ?? this.portraitScale,
       portraitX: portraitX ?? this.portraitX,
@@ -2399,6 +2581,15 @@ class DraftTableCompanion extends UpdateCompanion<DraftRow> {
     }
     if (image.present) {
       map['image'] = Variable<Uint8List>(image.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (topic.present) {
+      map['topic'] = Variable<String>(topic.value);
+    }
+    if (body.present) {
+      map['body'] = Variable<String>(body.value);
     }
     if (title.present) {
       map['title'] = Variable<String>(title.value);
@@ -2478,6 +2669,9 @@ class DraftTableCompanion extends UpdateCompanion<DraftRow> {
     if (brandContact.present) {
       map['brand_contact'] = Variable<String>(brandContact.value);
     }
+    if (signatureText.present) {
+      map['signature_text'] = Variable<String>(signatureText.value);
+    }
     if (portraitUrl.present) {
       map['portrait_url'] = Variable<String>(portraitUrl.value);
     }
@@ -2523,6 +2717,9 @@ class DraftTableCompanion extends UpdateCompanion<DraftRow> {
           ..write('placement: $placement, ')
           ..write('imagePath: $imagePath, ')
           ..write('image: $image, ')
+          ..write('kind: $kind, ')
+          ..write('topic: $topic, ')
+          ..write('body: $body, ')
           ..write('title: $title, ')
           ..write('contract: $contract, ')
           ..write('city: $city, ')
@@ -2549,6 +2746,7 @@ class DraftTableCompanion extends UpdateCompanion<DraftRow> {
           ..write('brandName: $brandName, ')
           ..write('brandRole: $brandRole, ')
           ..write('brandContact: $brandContact, ')
+          ..write('signatureText: $signatureText, ')
           ..write('portraitUrl: $portraitUrl, ')
           ..write('portraitScale: $portraitScale, ')
           ..write('portraitX: $portraitX, ')
@@ -2562,16 +2760,1158 @@ class DraftTableCompanion extends UpdateCompanion<DraftRow> {
   }
 }
 
+class $SignatureTableTable extends SignatureTable
+    with TableInfo<$SignatureTableTable, SignatureRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SignatureTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedByMeta = const VerificationMeta(
+    'updatedBy',
+  );
+  @override
+  late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
+    'updated_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<String> deletedAt = GeneratedColumn<String>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pendingMeta = const VerificationMeta(
+    'pending',
+  );
+  @override
+  late final GeneratedColumn<bool> pending = GeneratedColumn<bool>(
+    'pending',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pending" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _syncBaseMeta = const VerificationMeta(
+    'syncBase',
+  );
+  @override
+  late final GeneratedColumn<String> syncBase = GeneratedColumn<String>(
+    'sync_base',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncIssueMeta = const VerificationMeta(
+    'syncIssue',
+  );
+  @override
+  late final GeneratedColumn<String> syncIssue = GeneratedColumn<String>(
+    'sync_issue',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncIssueReasonMeta = const VerificationMeta(
+    'syncIssueReason',
+  );
+  @override
+  late final GeneratedColumn<String> syncIssueReason = GeneratedColumn<String>(
+    'sync_issue_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncTheirsMeta = const VerificationMeta(
+    'syncTheirs',
+  );
+  @override
+  late final GeneratedColumn<String> syncTheirs = GeneratedColumn<String>(
+    'sync_theirs',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _roleMeta = const VerificationMeta('role');
+  @override
+  late final GeneratedColumn<String> role = GeneratedColumn<String>(
+    'role',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _contactMeta = const VerificationMeta(
+    'contact',
+  );
+  @override
+  late final GeneratedColumn<String> contact = GeneratedColumn<String>(
+    'contact',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _signatureTextMeta = const VerificationMeta(
+    'signatureText',
+  );
+  @override
+  late final GeneratedColumn<String> signatureText = GeneratedColumn<String>(
+    'signature_text',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _portraitRefMeta = const VerificationMeta(
+    'portraitRef',
+  );
+  @override
+  late final GeneratedColumn<String> portraitRef = GeneratedColumn<String>(
+    'portrait_ref',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _portraitScaleMeta = const VerificationMeta(
+    'portraitScale',
+  );
+  @override
+  late final GeneratedColumn<double> portraitScale = GeneratedColumn<double>(
+    'portrait_scale',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _portraitXMeta = const VerificationMeta(
+    'portraitX',
+  );
+  @override
+  late final GeneratedColumn<double> portraitX = GeneratedColumn<double>(
+    'portrait_x',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _portraitYMeta = const VerificationMeta(
+    'portraitY',
+  );
+  @override
+  late final GeneratedColumn<double> portraitY = GeneratedColumn<double>(
+    'portrait_y',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _logoRefMeta = const VerificationMeta(
+    'logoRef',
+  );
+  @override
+  late final GeneratedColumn<String> logoRef = GeneratedColumn<String>(
+    'logo_ref',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _logoOnDarkMeta = const VerificationMeta(
+    'logoOnDark',
+  );
+  @override
+  late final GeneratedColumn<bool> logoOnDark = GeneratedColumn<bool>(
+    'logo_on_dark',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("logo_on_dark" IN (0, 1))',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    updatedAt,
+    updatedBy,
+    deletedAt,
+    pending,
+    syncBase,
+    syncIssue,
+    syncIssueReason,
+    syncTheirs,
+    id,
+    kind,
+    name,
+    role,
+    contact,
+    signatureText,
+    portraitRef,
+    portraitScale,
+    portraitX,
+    portraitY,
+    logoRef,
+    logoOnDark,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'signature_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SignatureRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('updated_by')) {
+      context.handle(
+        _updatedByMeta,
+        updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('pending')) {
+      context.handle(
+        _pendingMeta,
+        pending.isAcceptableOrUnknown(data['pending']!, _pendingMeta),
+      );
+    }
+    if (data.containsKey('sync_base')) {
+      context.handle(
+        _syncBaseMeta,
+        syncBase.isAcceptableOrUnknown(data['sync_base']!, _syncBaseMeta),
+      );
+    }
+    if (data.containsKey('sync_issue')) {
+      context.handle(
+        _syncIssueMeta,
+        syncIssue.isAcceptableOrUnknown(data['sync_issue']!, _syncIssueMeta),
+      );
+    }
+    if (data.containsKey('sync_issue_reason')) {
+      context.handle(
+        _syncIssueReasonMeta,
+        syncIssueReason.isAcceptableOrUnknown(
+          data['sync_issue_reason']!,
+          _syncIssueReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_theirs')) {
+      context.handle(
+        _syncTheirsMeta,
+        syncTheirs.isAcceptableOrUnknown(data['sync_theirs']!, _syncTheirsMeta),
+      );
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    }
+    if (data.containsKey('role')) {
+      context.handle(
+        _roleMeta,
+        role.isAcceptableOrUnknown(data['role']!, _roleMeta),
+      );
+    }
+    if (data.containsKey('contact')) {
+      context.handle(
+        _contactMeta,
+        contact.isAcceptableOrUnknown(data['contact']!, _contactMeta),
+      );
+    }
+    if (data.containsKey('signature_text')) {
+      context.handle(
+        _signatureTextMeta,
+        signatureText.isAcceptableOrUnknown(
+          data['signature_text']!,
+          _signatureTextMeta,
+        ),
+      );
+    }
+    if (data.containsKey('portrait_ref')) {
+      context.handle(
+        _portraitRefMeta,
+        portraitRef.isAcceptableOrUnknown(
+          data['portrait_ref']!,
+          _portraitRefMeta,
+        ),
+      );
+    }
+    if (data.containsKey('portrait_scale')) {
+      context.handle(
+        _portraitScaleMeta,
+        portraitScale.isAcceptableOrUnknown(
+          data['portrait_scale']!,
+          _portraitScaleMeta,
+        ),
+      );
+    }
+    if (data.containsKey('portrait_x')) {
+      context.handle(
+        _portraitXMeta,
+        portraitX.isAcceptableOrUnknown(data['portrait_x']!, _portraitXMeta),
+      );
+    }
+    if (data.containsKey('portrait_y')) {
+      context.handle(
+        _portraitYMeta,
+        portraitY.isAcceptableOrUnknown(data['portrait_y']!, _portraitYMeta),
+      );
+    }
+    if (data.containsKey('logo_ref')) {
+      context.handle(
+        _logoRefMeta,
+        logoRef.isAcceptableOrUnknown(data['logo_ref']!, _logoRefMeta),
+      );
+    }
+    if (data.containsKey('logo_on_dark')) {
+      context.handle(
+        _logoOnDarkMeta,
+        logoOnDark.isAcceptableOrUnknown(
+          data['logo_on_dark']!,
+          _logoOnDarkMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SignatureRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SignatureRow(
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_at'],
+      ),
+      updatedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_by'],
+      ),
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      pending: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pending'],
+      )!,
+      syncBase: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_base'],
+      ),
+      syncIssue: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_issue'],
+      ),
+      syncIssueReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_issue_reason'],
+      ),
+      syncTheirs: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_theirs'],
+      ),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      ),
+      role: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}role'],
+      ),
+      contact: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}contact'],
+      ),
+      signatureText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}signature_text'],
+      ),
+      portraitRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}portrait_ref'],
+      ),
+      portraitScale: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}portrait_scale'],
+      ),
+      portraitX: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}portrait_x'],
+      ),
+      portraitY: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}portrait_y'],
+      ),
+      logoRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}logo_ref'],
+      ),
+      logoOnDark: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}logo_on_dark'],
+      ),
+    );
+  }
+
+  @override
+  $SignatureTableTable createAlias(String alias) {
+    return $SignatureTableTable(attachedDatabase, alias);
+  }
+}
+
+class SignatureRow extends DataClass implements Insertable<SignatureRow> {
+  final String? updatedAt;
+  final String? updatedBy;
+  final String? deletedAt;
+  final bool pending;
+  final String? syncBase;
+  final String? syncIssue;
+  final String? syncIssueReason;
+  final String? syncTheirs;
+  final String id;
+
+  /// `property` (Studio Grafiche) o `topic` (Contenuti social).
+  final String kind;
+  final String? name;
+  final String? role;
+  final String? contact;
+  final String? signatureText;
+
+  /// Come sul server: `demo:…`, il percorso nello Storage, oppure (finché non
+  /// è caricato) il riferimento sul dispositivo.
+  final String? portraitRef;
+  final double? portraitScale;
+  final double? portraitX;
+  final double? portraitY;
+  final String? logoRef;
+  final bool? logoOnDark;
+  const SignatureRow({
+    this.updatedAt,
+    this.updatedBy,
+    this.deletedAt,
+    required this.pending,
+    this.syncBase,
+    this.syncIssue,
+    this.syncIssueReason,
+    this.syncTheirs,
+    required this.id,
+    required this.kind,
+    this.name,
+    this.role,
+    this.contact,
+    this.signatureText,
+    this.portraitRef,
+    this.portraitScale,
+    this.portraitX,
+    this.portraitY,
+    this.logoRef,
+    this.logoOnDark,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<String>(updatedAt);
+    }
+    if (!nullToAbsent || updatedBy != null) {
+      map['updated_by'] = Variable<String>(updatedBy);
+    }
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<String>(deletedAt);
+    }
+    map['pending'] = Variable<bool>(pending);
+    if (!nullToAbsent || syncBase != null) {
+      map['sync_base'] = Variable<String>(syncBase);
+    }
+    if (!nullToAbsent || syncIssue != null) {
+      map['sync_issue'] = Variable<String>(syncIssue);
+    }
+    if (!nullToAbsent || syncIssueReason != null) {
+      map['sync_issue_reason'] = Variable<String>(syncIssueReason);
+    }
+    if (!nullToAbsent || syncTheirs != null) {
+      map['sync_theirs'] = Variable<String>(syncTheirs);
+    }
+    map['id'] = Variable<String>(id);
+    map['kind'] = Variable<String>(kind);
+    if (!nullToAbsent || name != null) {
+      map['name'] = Variable<String>(name);
+    }
+    if (!nullToAbsent || role != null) {
+      map['role'] = Variable<String>(role);
+    }
+    if (!nullToAbsent || contact != null) {
+      map['contact'] = Variable<String>(contact);
+    }
+    if (!nullToAbsent || signatureText != null) {
+      map['signature_text'] = Variable<String>(signatureText);
+    }
+    if (!nullToAbsent || portraitRef != null) {
+      map['portrait_ref'] = Variable<String>(portraitRef);
+    }
+    if (!nullToAbsent || portraitScale != null) {
+      map['portrait_scale'] = Variable<double>(portraitScale);
+    }
+    if (!nullToAbsent || portraitX != null) {
+      map['portrait_x'] = Variable<double>(portraitX);
+    }
+    if (!nullToAbsent || portraitY != null) {
+      map['portrait_y'] = Variable<double>(portraitY);
+    }
+    if (!nullToAbsent || logoRef != null) {
+      map['logo_ref'] = Variable<String>(logoRef);
+    }
+    if (!nullToAbsent || logoOnDark != null) {
+      map['logo_on_dark'] = Variable<bool>(logoOnDark);
+    }
+    return map;
+  }
+
+  SignatureTableCompanion toCompanion(bool nullToAbsent) {
+    return SignatureTableCompanion(
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      updatedBy: updatedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedBy),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      pending: Value(pending),
+      syncBase: syncBase == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncBase),
+      syncIssue: syncIssue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncIssue),
+      syncIssueReason: syncIssueReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncIssueReason),
+      syncTheirs: syncTheirs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncTheirs),
+      id: Value(id),
+      kind: Value(kind),
+      name: name == null && nullToAbsent ? const Value.absent() : Value(name),
+      role: role == null && nullToAbsent ? const Value.absent() : Value(role),
+      contact: contact == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contact),
+      signatureText: signatureText == null && nullToAbsent
+          ? const Value.absent()
+          : Value(signatureText),
+      portraitRef: portraitRef == null && nullToAbsent
+          ? const Value.absent()
+          : Value(portraitRef),
+      portraitScale: portraitScale == null && nullToAbsent
+          ? const Value.absent()
+          : Value(portraitScale),
+      portraitX: portraitX == null && nullToAbsent
+          ? const Value.absent()
+          : Value(portraitX),
+      portraitY: portraitY == null && nullToAbsent
+          ? const Value.absent()
+          : Value(portraitY),
+      logoRef: logoRef == null && nullToAbsent
+          ? const Value.absent()
+          : Value(logoRef),
+      logoOnDark: logoOnDark == null && nullToAbsent
+          ? const Value.absent()
+          : Value(logoOnDark),
+    );
+  }
+
+  factory SignatureRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SignatureRow(
+      updatedAt: serializer.fromJson<String?>(json['updatedAt']),
+      updatedBy: serializer.fromJson<String?>(json['updatedBy']),
+      deletedAt: serializer.fromJson<String?>(json['deletedAt']),
+      pending: serializer.fromJson<bool>(json['pending']),
+      syncBase: serializer.fromJson<String?>(json['syncBase']),
+      syncIssue: serializer.fromJson<String?>(json['syncIssue']),
+      syncIssueReason: serializer.fromJson<String?>(json['syncIssueReason']),
+      syncTheirs: serializer.fromJson<String?>(json['syncTheirs']),
+      id: serializer.fromJson<String>(json['id']),
+      kind: serializer.fromJson<String>(json['kind']),
+      name: serializer.fromJson<String?>(json['name']),
+      role: serializer.fromJson<String?>(json['role']),
+      contact: serializer.fromJson<String?>(json['contact']),
+      signatureText: serializer.fromJson<String?>(json['signatureText']),
+      portraitRef: serializer.fromJson<String?>(json['portraitRef']),
+      portraitScale: serializer.fromJson<double?>(json['portraitScale']),
+      portraitX: serializer.fromJson<double?>(json['portraitX']),
+      portraitY: serializer.fromJson<double?>(json['portraitY']),
+      logoRef: serializer.fromJson<String?>(json['logoRef']),
+      logoOnDark: serializer.fromJson<bool?>(json['logoOnDark']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'updatedAt': serializer.toJson<String?>(updatedAt),
+      'updatedBy': serializer.toJson<String?>(updatedBy),
+      'deletedAt': serializer.toJson<String?>(deletedAt),
+      'pending': serializer.toJson<bool>(pending),
+      'syncBase': serializer.toJson<String?>(syncBase),
+      'syncIssue': serializer.toJson<String?>(syncIssue),
+      'syncIssueReason': serializer.toJson<String?>(syncIssueReason),
+      'syncTheirs': serializer.toJson<String?>(syncTheirs),
+      'id': serializer.toJson<String>(id),
+      'kind': serializer.toJson<String>(kind),
+      'name': serializer.toJson<String?>(name),
+      'role': serializer.toJson<String?>(role),
+      'contact': serializer.toJson<String?>(contact),
+      'signatureText': serializer.toJson<String?>(signatureText),
+      'portraitRef': serializer.toJson<String?>(portraitRef),
+      'portraitScale': serializer.toJson<double?>(portraitScale),
+      'portraitX': serializer.toJson<double?>(portraitX),
+      'portraitY': serializer.toJson<double?>(portraitY),
+      'logoRef': serializer.toJson<String?>(logoRef),
+      'logoOnDark': serializer.toJson<bool?>(logoOnDark),
+    };
+  }
+
+  SignatureRow copyWith({
+    Value<String?> updatedAt = const Value.absent(),
+    Value<String?> updatedBy = const Value.absent(),
+    Value<String?> deletedAt = const Value.absent(),
+    bool? pending,
+    Value<String?> syncBase = const Value.absent(),
+    Value<String?> syncIssue = const Value.absent(),
+    Value<String?> syncIssueReason = const Value.absent(),
+    Value<String?> syncTheirs = const Value.absent(),
+    String? id,
+    String? kind,
+    Value<String?> name = const Value.absent(),
+    Value<String?> role = const Value.absent(),
+    Value<String?> contact = const Value.absent(),
+    Value<String?> signatureText = const Value.absent(),
+    Value<String?> portraitRef = const Value.absent(),
+    Value<double?> portraitScale = const Value.absent(),
+    Value<double?> portraitX = const Value.absent(),
+    Value<double?> portraitY = const Value.absent(),
+    Value<String?> logoRef = const Value.absent(),
+    Value<bool?> logoOnDark = const Value.absent(),
+  }) => SignatureRow(
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    updatedBy: updatedBy.present ? updatedBy.value : this.updatedBy,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    pending: pending ?? this.pending,
+    syncBase: syncBase.present ? syncBase.value : this.syncBase,
+    syncIssue: syncIssue.present ? syncIssue.value : this.syncIssue,
+    syncIssueReason: syncIssueReason.present
+        ? syncIssueReason.value
+        : this.syncIssueReason,
+    syncTheirs: syncTheirs.present ? syncTheirs.value : this.syncTheirs,
+    id: id ?? this.id,
+    kind: kind ?? this.kind,
+    name: name.present ? name.value : this.name,
+    role: role.present ? role.value : this.role,
+    contact: contact.present ? contact.value : this.contact,
+    signatureText: signatureText.present
+        ? signatureText.value
+        : this.signatureText,
+    portraitRef: portraitRef.present ? portraitRef.value : this.portraitRef,
+    portraitScale: portraitScale.present
+        ? portraitScale.value
+        : this.portraitScale,
+    portraitX: portraitX.present ? portraitX.value : this.portraitX,
+    portraitY: portraitY.present ? portraitY.value : this.portraitY,
+    logoRef: logoRef.present ? logoRef.value : this.logoRef,
+    logoOnDark: logoOnDark.present ? logoOnDark.value : this.logoOnDark,
+  );
+  SignatureRow copyWithCompanion(SignatureTableCompanion data) {
+    return SignatureRow(
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      updatedBy: data.updatedBy.present ? data.updatedBy.value : this.updatedBy,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      pending: data.pending.present ? data.pending.value : this.pending,
+      syncBase: data.syncBase.present ? data.syncBase.value : this.syncBase,
+      syncIssue: data.syncIssue.present ? data.syncIssue.value : this.syncIssue,
+      syncIssueReason: data.syncIssueReason.present
+          ? data.syncIssueReason.value
+          : this.syncIssueReason,
+      syncTheirs: data.syncTheirs.present
+          ? data.syncTheirs.value
+          : this.syncTheirs,
+      id: data.id.present ? data.id.value : this.id,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      name: data.name.present ? data.name.value : this.name,
+      role: data.role.present ? data.role.value : this.role,
+      contact: data.contact.present ? data.contact.value : this.contact,
+      signatureText: data.signatureText.present
+          ? data.signatureText.value
+          : this.signatureText,
+      portraitRef: data.portraitRef.present
+          ? data.portraitRef.value
+          : this.portraitRef,
+      portraitScale: data.portraitScale.present
+          ? data.portraitScale.value
+          : this.portraitScale,
+      portraitX: data.portraitX.present ? data.portraitX.value : this.portraitX,
+      portraitY: data.portraitY.present ? data.portraitY.value : this.portraitY,
+      logoRef: data.logoRef.present ? data.logoRef.value : this.logoRef,
+      logoOnDark: data.logoOnDark.present
+          ? data.logoOnDark.value
+          : this.logoOnDark,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SignatureRow(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('updatedBy: $updatedBy, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('pending: $pending, ')
+          ..write('syncBase: $syncBase, ')
+          ..write('syncIssue: $syncIssue, ')
+          ..write('syncIssueReason: $syncIssueReason, ')
+          ..write('syncTheirs: $syncTheirs, ')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('name: $name, ')
+          ..write('role: $role, ')
+          ..write('contact: $contact, ')
+          ..write('signatureText: $signatureText, ')
+          ..write('portraitRef: $portraitRef, ')
+          ..write('portraitScale: $portraitScale, ')
+          ..write('portraitX: $portraitX, ')
+          ..write('portraitY: $portraitY, ')
+          ..write('logoRef: $logoRef, ')
+          ..write('logoOnDark: $logoOnDark')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    updatedAt,
+    updatedBy,
+    deletedAt,
+    pending,
+    syncBase,
+    syncIssue,
+    syncIssueReason,
+    syncTheirs,
+    id,
+    kind,
+    name,
+    role,
+    contact,
+    signatureText,
+    portraitRef,
+    portraitScale,
+    portraitX,
+    portraitY,
+    logoRef,
+    logoOnDark,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SignatureRow &&
+          other.updatedAt == this.updatedAt &&
+          other.updatedBy == this.updatedBy &&
+          other.deletedAt == this.deletedAt &&
+          other.pending == this.pending &&
+          other.syncBase == this.syncBase &&
+          other.syncIssue == this.syncIssue &&
+          other.syncIssueReason == this.syncIssueReason &&
+          other.syncTheirs == this.syncTheirs &&
+          other.id == this.id &&
+          other.kind == this.kind &&
+          other.name == this.name &&
+          other.role == this.role &&
+          other.contact == this.contact &&
+          other.signatureText == this.signatureText &&
+          other.portraitRef == this.portraitRef &&
+          other.portraitScale == this.portraitScale &&
+          other.portraitX == this.portraitX &&
+          other.portraitY == this.portraitY &&
+          other.logoRef == this.logoRef &&
+          other.logoOnDark == this.logoOnDark);
+}
+
+class SignatureTableCompanion extends UpdateCompanion<SignatureRow> {
+  final Value<String?> updatedAt;
+  final Value<String?> updatedBy;
+  final Value<String?> deletedAt;
+  final Value<bool> pending;
+  final Value<String?> syncBase;
+  final Value<String?> syncIssue;
+  final Value<String?> syncIssueReason;
+  final Value<String?> syncTheirs;
+  final Value<String> id;
+  final Value<String> kind;
+  final Value<String?> name;
+  final Value<String?> role;
+  final Value<String?> contact;
+  final Value<String?> signatureText;
+  final Value<String?> portraitRef;
+  final Value<double?> portraitScale;
+  final Value<double?> portraitX;
+  final Value<double?> portraitY;
+  final Value<String?> logoRef;
+  final Value<bool?> logoOnDark;
+  final Value<int> rowid;
+  const SignatureTableCompanion({
+    this.updatedAt = const Value.absent(),
+    this.updatedBy = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.pending = const Value.absent(),
+    this.syncBase = const Value.absent(),
+    this.syncIssue = const Value.absent(),
+    this.syncIssueReason = const Value.absent(),
+    this.syncTheirs = const Value.absent(),
+    this.id = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.name = const Value.absent(),
+    this.role = const Value.absent(),
+    this.contact = const Value.absent(),
+    this.signatureText = const Value.absent(),
+    this.portraitRef = const Value.absent(),
+    this.portraitScale = const Value.absent(),
+    this.portraitX = const Value.absent(),
+    this.portraitY = const Value.absent(),
+    this.logoRef = const Value.absent(),
+    this.logoOnDark = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SignatureTableCompanion.insert({
+    this.updatedAt = const Value.absent(),
+    this.updatedBy = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.pending = const Value.absent(),
+    this.syncBase = const Value.absent(),
+    this.syncIssue = const Value.absent(),
+    this.syncIssueReason = const Value.absent(),
+    this.syncTheirs = const Value.absent(),
+    required String id,
+    required String kind,
+    this.name = const Value.absent(),
+    this.role = const Value.absent(),
+    this.contact = const Value.absent(),
+    this.signatureText = const Value.absent(),
+    this.portraitRef = const Value.absent(),
+    this.portraitScale = const Value.absent(),
+    this.portraitX = const Value.absent(),
+    this.portraitY = const Value.absent(),
+    this.logoRef = const Value.absent(),
+    this.logoOnDark = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       kind = Value(kind);
+  static Insertable<SignatureRow> custom({
+    Expression<String>? updatedAt,
+    Expression<String>? updatedBy,
+    Expression<String>? deletedAt,
+    Expression<bool>? pending,
+    Expression<String>? syncBase,
+    Expression<String>? syncIssue,
+    Expression<String>? syncIssueReason,
+    Expression<String>? syncTheirs,
+    Expression<String>? id,
+    Expression<String>? kind,
+    Expression<String>? name,
+    Expression<String>? role,
+    Expression<String>? contact,
+    Expression<String>? signatureText,
+    Expression<String>? portraitRef,
+    Expression<double>? portraitScale,
+    Expression<double>? portraitX,
+    Expression<double>? portraitY,
+    Expression<String>? logoRef,
+    Expression<bool>? logoOnDark,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (updatedBy != null) 'updated_by': updatedBy,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (pending != null) 'pending': pending,
+      if (syncBase != null) 'sync_base': syncBase,
+      if (syncIssue != null) 'sync_issue': syncIssue,
+      if (syncIssueReason != null) 'sync_issue_reason': syncIssueReason,
+      if (syncTheirs != null) 'sync_theirs': syncTheirs,
+      if (id != null) 'id': id,
+      if (kind != null) 'kind': kind,
+      if (name != null) 'name': name,
+      if (role != null) 'role': role,
+      if (contact != null) 'contact': contact,
+      if (signatureText != null) 'signature_text': signatureText,
+      if (portraitRef != null) 'portrait_ref': portraitRef,
+      if (portraitScale != null) 'portrait_scale': portraitScale,
+      if (portraitX != null) 'portrait_x': portraitX,
+      if (portraitY != null) 'portrait_y': portraitY,
+      if (logoRef != null) 'logo_ref': logoRef,
+      if (logoOnDark != null) 'logo_on_dark': logoOnDark,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SignatureTableCompanion copyWith({
+    Value<String?>? updatedAt,
+    Value<String?>? updatedBy,
+    Value<String?>? deletedAt,
+    Value<bool>? pending,
+    Value<String?>? syncBase,
+    Value<String?>? syncIssue,
+    Value<String?>? syncIssueReason,
+    Value<String?>? syncTheirs,
+    Value<String>? id,
+    Value<String>? kind,
+    Value<String?>? name,
+    Value<String?>? role,
+    Value<String?>? contact,
+    Value<String?>? signatureText,
+    Value<String?>? portraitRef,
+    Value<double?>? portraitScale,
+    Value<double?>? portraitX,
+    Value<double?>? portraitY,
+    Value<String?>? logoRef,
+    Value<bool?>? logoOnDark,
+    Value<int>? rowid,
+  }) {
+    return SignatureTableCompanion(
+      updatedAt: updatedAt ?? this.updatedAt,
+      updatedBy: updatedBy ?? this.updatedBy,
+      deletedAt: deletedAt ?? this.deletedAt,
+      pending: pending ?? this.pending,
+      syncBase: syncBase ?? this.syncBase,
+      syncIssue: syncIssue ?? this.syncIssue,
+      syncIssueReason: syncIssueReason ?? this.syncIssueReason,
+      syncTheirs: syncTheirs ?? this.syncTheirs,
+      id: id ?? this.id,
+      kind: kind ?? this.kind,
+      name: name ?? this.name,
+      role: role ?? this.role,
+      contact: contact ?? this.contact,
+      signatureText: signatureText ?? this.signatureText,
+      portraitRef: portraitRef ?? this.portraitRef,
+      portraitScale: portraitScale ?? this.portraitScale,
+      portraitX: portraitX ?? this.portraitX,
+      portraitY: portraitY ?? this.portraitY,
+      logoRef: logoRef ?? this.logoRef,
+      logoOnDark: logoOnDark ?? this.logoOnDark,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<String>(updatedAt.value);
+    }
+    if (updatedBy.present) {
+      map['updated_by'] = Variable<String>(updatedBy.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<String>(deletedAt.value);
+    }
+    if (pending.present) {
+      map['pending'] = Variable<bool>(pending.value);
+    }
+    if (syncBase.present) {
+      map['sync_base'] = Variable<String>(syncBase.value);
+    }
+    if (syncIssue.present) {
+      map['sync_issue'] = Variable<String>(syncIssue.value);
+    }
+    if (syncIssueReason.present) {
+      map['sync_issue_reason'] = Variable<String>(syncIssueReason.value);
+    }
+    if (syncTheirs.present) {
+      map['sync_theirs'] = Variable<String>(syncTheirs.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (role.present) {
+      map['role'] = Variable<String>(role.value);
+    }
+    if (contact.present) {
+      map['contact'] = Variable<String>(contact.value);
+    }
+    if (signatureText.present) {
+      map['signature_text'] = Variable<String>(signatureText.value);
+    }
+    if (portraitRef.present) {
+      map['portrait_ref'] = Variable<String>(portraitRef.value);
+    }
+    if (portraitScale.present) {
+      map['portrait_scale'] = Variable<double>(portraitScale.value);
+    }
+    if (portraitX.present) {
+      map['portrait_x'] = Variable<double>(portraitX.value);
+    }
+    if (portraitY.present) {
+      map['portrait_y'] = Variable<double>(portraitY.value);
+    }
+    if (logoRef.present) {
+      map['logo_ref'] = Variable<String>(logoRef.value);
+    }
+    if (logoOnDark.present) {
+      map['logo_on_dark'] = Variable<bool>(logoOnDark.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SignatureTableCompanion(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('updatedBy: $updatedBy, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('pending: $pending, ')
+          ..write('syncBase: $syncBase, ')
+          ..write('syncIssue: $syncIssue, ')
+          ..write('syncIssueReason: $syncIssueReason, ')
+          ..write('syncTheirs: $syncTheirs, ')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('name: $name, ')
+          ..write('role: $role, ')
+          ..write('contact: $contact, ')
+          ..write('signatureText: $signatureText, ')
+          ..write('portraitRef: $portraitRef, ')
+          ..write('portraitScale: $portraitScale, ')
+          ..write('portraitX: $portraitX, ')
+          ..write('portraitY: $portraitY, ')
+          ..write('logoRef: $logoRef, ')
+          ..write('logoOnDark: $logoOnDark, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $DraftTableTable draftTable = $DraftTableTable(this);
+  late final $SignatureTableTable signatureTable = $SignatureTableTable(this);
   late final DraftDao draftDao = DraftDao(this as AppDatabase);
+  late final SignatureDao signatureDao = SignatureDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [draftTable];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    draftTable,
+    signatureTable,
+  ];
 }
 
 typedef $$DraftTableTableCreateCompanionBuilder =
@@ -2591,6 +3931,9 @@ typedef $$DraftTableTableCreateCompanionBuilder =
       Value<String?> placement,
       Value<String?> imagePath,
       Value<Uint8List?> image,
+      Value<String> kind,
+      Value<String?> topic,
+      Value<String?> body,
       Value<String?> title,
       Value<String?> contract,
       Value<String?> city,
@@ -2617,6 +3960,7 @@ typedef $$DraftTableTableCreateCompanionBuilder =
       Value<String?> brandName,
       Value<String?> brandRole,
       Value<String?> brandContact,
+      Value<String?> signatureText,
       Value<String?> portraitUrl,
       Value<double?> portraitScale,
       Value<double?> portraitX,
@@ -2643,6 +3987,9 @@ typedef $$DraftTableTableUpdateCompanionBuilder =
       Value<String?> placement,
       Value<String?> imagePath,
       Value<Uint8List?> image,
+      Value<String> kind,
+      Value<String?> topic,
+      Value<String?> body,
       Value<String?> title,
       Value<String?> contract,
       Value<String?> city,
@@ -2669,6 +4016,7 @@ typedef $$DraftTableTableUpdateCompanionBuilder =
       Value<String?> brandName,
       Value<String?> brandRole,
       Value<String?> brandContact,
+      Value<String?> signatureText,
       Value<String?> portraitUrl,
       Value<double?> portraitScale,
       Value<double?> portraitX,
@@ -2760,6 +4108,21 @@ class $$DraftTableTableFilterComposer
 
   ColumnFilters<Uint8List> get image => $composableBuilder(
     column: $table.image,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get topic => $composableBuilder(
+    column: $table.topic,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get body => $composableBuilder(
+    column: $table.body,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2893,6 +4256,11 @@ class $$DraftTableTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get signatureText => $composableBuilder(
+    column: $table.signatureText,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get portraitUrl => $composableBuilder(
     column: $table.portraitUrl,
     builder: (column) => ColumnFilters(column),
@@ -3010,6 +4378,21 @@ class $$DraftTableTableOrderingComposer
 
   ColumnOrderings<Uint8List> get image => $composableBuilder(
     column: $table.image,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get topic => $composableBuilder(
+    column: $table.topic,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get body => $composableBuilder(
+    column: $table.body,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -3143,6 +4526,11 @@ class $$DraftTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get signatureText => $composableBuilder(
+    column: $table.signatureText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get portraitUrl => $composableBuilder(
     column: $table.portraitUrl,
     builder: (column) => ColumnOrderings(column),
@@ -3236,6 +4624,15 @@ class $$DraftTableTableAnnotationComposer
 
   GeneratedColumn<Uint8List> get image =>
       $composableBuilder(column: $table.image, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get topic =>
+      $composableBuilder(column: $table.topic, builder: (column) => column);
+
+  GeneratedColumn<String> get body =>
+      $composableBuilder(column: $table.body, builder: (column) => column);
 
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
@@ -3337,6 +4734,11 @@ class $$DraftTableTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get signatureText => $composableBuilder(
+    column: $table.signatureText,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get portraitUrl => $composableBuilder(
     column: $table.portraitUrl,
     builder: (column) => column,
@@ -3408,6 +4810,9 @@ class $$DraftTableTableTableManager
                 Value<String?> placement = const Value.absent(),
                 Value<String?> imagePath = const Value.absent(),
                 Value<Uint8List?> image = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String?> topic = const Value.absent(),
+                Value<String?> body = const Value.absent(),
                 Value<String?> title = const Value.absent(),
                 Value<String?> contract = const Value.absent(),
                 Value<String?> city = const Value.absent(),
@@ -3434,6 +4839,7 @@ class $$DraftTableTableTableManager
                 Value<String?> brandName = const Value.absent(),
                 Value<String?> brandRole = const Value.absent(),
                 Value<String?> brandContact = const Value.absent(),
+                Value<String?> signatureText = const Value.absent(),
                 Value<String?> portraitUrl = const Value.absent(),
                 Value<double?> portraitScale = const Value.absent(),
                 Value<double?> portraitX = const Value.absent(),
@@ -3458,6 +4864,9 @@ class $$DraftTableTableTableManager
                 placement: placement,
                 imagePath: imagePath,
                 image: image,
+                kind: kind,
+                topic: topic,
+                body: body,
                 title: title,
                 contract: contract,
                 city: city,
@@ -3484,6 +4893,7 @@ class $$DraftTableTableTableManager
                 brandName: brandName,
                 brandRole: brandRole,
                 brandContact: brandContact,
+                signatureText: signatureText,
                 portraitUrl: portraitUrl,
                 portraitScale: portraitScale,
                 portraitX: portraitX,
@@ -3510,6 +4920,9 @@ class $$DraftTableTableTableManager
                 Value<String?> placement = const Value.absent(),
                 Value<String?> imagePath = const Value.absent(),
                 Value<Uint8List?> image = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String?> topic = const Value.absent(),
+                Value<String?> body = const Value.absent(),
                 Value<String?> title = const Value.absent(),
                 Value<String?> contract = const Value.absent(),
                 Value<String?> city = const Value.absent(),
@@ -3536,6 +4949,7 @@ class $$DraftTableTableTableManager
                 Value<String?> brandName = const Value.absent(),
                 Value<String?> brandRole = const Value.absent(),
                 Value<String?> brandContact = const Value.absent(),
+                Value<String?> signatureText = const Value.absent(),
                 Value<String?> portraitUrl = const Value.absent(),
                 Value<double?> portraitScale = const Value.absent(),
                 Value<double?> portraitX = const Value.absent(),
@@ -3560,6 +4974,9 @@ class $$DraftTableTableTableManager
                 placement: placement,
                 imagePath: imagePath,
                 image: image,
+                kind: kind,
+                topic: topic,
+                body: body,
                 title: title,
                 contract: contract,
                 city: city,
@@ -3586,6 +5003,7 @@ class $$DraftTableTableTableManager
                 brandName: brandName,
                 brandRole: brandRole,
                 brandContact: brandContact,
+                signatureText: signatureText,
                 portraitUrl: portraitUrl,
                 portraitScale: portraitScale,
                 portraitX: portraitX,
@@ -3617,10 +5035,511 @@ typedef $$DraftTableTableProcessedTableManager =
       DraftRow,
       PrefetchHooks Function()
     >;
+typedef $$SignatureTableTableCreateCompanionBuilder =
+    SignatureTableCompanion Function({
+      Value<String?> updatedAt,
+      Value<String?> updatedBy,
+      Value<String?> deletedAt,
+      Value<bool> pending,
+      Value<String?> syncBase,
+      Value<String?> syncIssue,
+      Value<String?> syncIssueReason,
+      Value<String?> syncTheirs,
+      required String id,
+      required String kind,
+      Value<String?> name,
+      Value<String?> role,
+      Value<String?> contact,
+      Value<String?> signatureText,
+      Value<String?> portraitRef,
+      Value<double?> portraitScale,
+      Value<double?> portraitX,
+      Value<double?> portraitY,
+      Value<String?> logoRef,
+      Value<bool?> logoOnDark,
+      Value<int> rowid,
+    });
+typedef $$SignatureTableTableUpdateCompanionBuilder =
+    SignatureTableCompanion Function({
+      Value<String?> updatedAt,
+      Value<String?> updatedBy,
+      Value<String?> deletedAt,
+      Value<bool> pending,
+      Value<String?> syncBase,
+      Value<String?> syncIssue,
+      Value<String?> syncIssueReason,
+      Value<String?> syncTheirs,
+      Value<String> id,
+      Value<String> kind,
+      Value<String?> name,
+      Value<String?> role,
+      Value<String?> contact,
+      Value<String?> signatureText,
+      Value<String?> portraitRef,
+      Value<double?> portraitScale,
+      Value<double?> portraitX,
+      Value<double?> portraitY,
+      Value<String?> logoRef,
+      Value<bool?> logoOnDark,
+      Value<int> rowid,
+    });
+
+class $$SignatureTableTableFilterComposer
+    extends Composer<_$AppDatabase, $SignatureTableTable> {
+  $$SignatureTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get updatedBy => $composableBuilder(
+    column: $table.updatedBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pending => $composableBuilder(
+    column: $table.pending,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncBase => $composableBuilder(
+    column: $table.syncBase,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncIssue => $composableBuilder(
+    column: $table.syncIssue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncIssueReason => $composableBuilder(
+    column: $table.syncIssueReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncTheirs => $composableBuilder(
+    column: $table.syncTheirs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contact => $composableBuilder(
+    column: $table.contact,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get signatureText => $composableBuilder(
+    column: $table.signatureText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get portraitRef => $composableBuilder(
+    column: $table.portraitRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get portraitScale => $composableBuilder(
+    column: $table.portraitScale,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get portraitX => $composableBuilder(
+    column: $table.portraitX,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get portraitY => $composableBuilder(
+    column: $table.portraitY,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get logoRef => $composableBuilder(
+    column: $table.logoRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get logoOnDark => $composableBuilder(
+    column: $table.logoOnDark,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SignatureTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $SignatureTableTable> {
+  $$SignatureTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updatedBy => $composableBuilder(
+    column: $table.updatedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get pending => $composableBuilder(
+    column: $table.pending,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncBase => $composableBuilder(
+    column: $table.syncBase,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncIssue => $composableBuilder(
+    column: $table.syncIssue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncIssueReason => $composableBuilder(
+    column: $table.syncIssueReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncTheirs => $composableBuilder(
+    column: $table.syncTheirs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contact => $composableBuilder(
+    column: $table.contact,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get signatureText => $composableBuilder(
+    column: $table.signatureText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get portraitRef => $composableBuilder(
+    column: $table.portraitRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get portraitScale => $composableBuilder(
+    column: $table.portraitScale,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get portraitX => $composableBuilder(
+    column: $table.portraitX,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get portraitY => $composableBuilder(
+    column: $table.portraitY,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get logoRef => $composableBuilder(
+    column: $table.logoRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get logoOnDark => $composableBuilder(
+    column: $table.logoOnDark,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SignatureTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SignatureTableTable> {
+  $$SignatureTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get updatedBy =>
+      $composableBuilder(column: $table.updatedBy, builder: (column) => column);
+
+  GeneratedColumn<String> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get pending =>
+      $composableBuilder(column: $table.pending, builder: (column) => column);
+
+  GeneratedColumn<String> get syncBase =>
+      $composableBuilder(column: $table.syncBase, builder: (column) => column);
+
+  GeneratedColumn<String> get syncIssue =>
+      $composableBuilder(column: $table.syncIssue, builder: (column) => column);
+
+  GeneratedColumn<String> get syncIssueReason => $composableBuilder(
+    column: $table.syncIssueReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncTheirs => $composableBuilder(
+    column: $table.syncTheirs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => column);
+
+  GeneratedColumn<String> get contact =>
+      $composableBuilder(column: $table.contact, builder: (column) => column);
+
+  GeneratedColumn<String> get signatureText => $composableBuilder(
+    column: $table.signatureText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get portraitRef => $composableBuilder(
+    column: $table.portraitRef,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get portraitScale => $composableBuilder(
+    column: $table.portraitScale,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get portraitX =>
+      $composableBuilder(column: $table.portraitX, builder: (column) => column);
+
+  GeneratedColumn<double> get portraitY =>
+      $composableBuilder(column: $table.portraitY, builder: (column) => column);
+
+  GeneratedColumn<String> get logoRef =>
+      $composableBuilder(column: $table.logoRef, builder: (column) => column);
+
+  GeneratedColumn<bool> get logoOnDark => $composableBuilder(
+    column: $table.logoOnDark,
+    builder: (column) => column,
+  );
+}
+
+class $$SignatureTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SignatureTableTable,
+          SignatureRow,
+          $$SignatureTableTableFilterComposer,
+          $$SignatureTableTableOrderingComposer,
+          $$SignatureTableTableAnnotationComposer,
+          $$SignatureTableTableCreateCompanionBuilder,
+          $$SignatureTableTableUpdateCompanionBuilder,
+          (
+            SignatureRow,
+            BaseReferences<_$AppDatabase, $SignatureTableTable, SignatureRow>,
+          ),
+          SignatureRow,
+          PrefetchHooks Function()
+        > {
+  $$SignatureTableTableTableManager(
+    _$AppDatabase db,
+    $SignatureTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SignatureTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SignatureTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SignatureTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String?> updatedAt = const Value.absent(),
+                Value<String?> updatedBy = const Value.absent(),
+                Value<String?> deletedAt = const Value.absent(),
+                Value<bool> pending = const Value.absent(),
+                Value<String?> syncBase = const Value.absent(),
+                Value<String?> syncIssue = const Value.absent(),
+                Value<String?> syncIssueReason = const Value.absent(),
+                Value<String?> syncTheirs = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String?> name = const Value.absent(),
+                Value<String?> role = const Value.absent(),
+                Value<String?> contact = const Value.absent(),
+                Value<String?> signatureText = const Value.absent(),
+                Value<String?> portraitRef = const Value.absent(),
+                Value<double?> portraitScale = const Value.absent(),
+                Value<double?> portraitX = const Value.absent(),
+                Value<double?> portraitY = const Value.absent(),
+                Value<String?> logoRef = const Value.absent(),
+                Value<bool?> logoOnDark = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SignatureTableCompanion(
+                updatedAt: updatedAt,
+                updatedBy: updatedBy,
+                deletedAt: deletedAt,
+                pending: pending,
+                syncBase: syncBase,
+                syncIssue: syncIssue,
+                syncIssueReason: syncIssueReason,
+                syncTheirs: syncTheirs,
+                id: id,
+                kind: kind,
+                name: name,
+                role: role,
+                contact: contact,
+                signatureText: signatureText,
+                portraitRef: portraitRef,
+                portraitScale: portraitScale,
+                portraitX: portraitX,
+                portraitY: portraitY,
+                logoRef: logoRef,
+                logoOnDark: logoOnDark,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String?> updatedAt = const Value.absent(),
+                Value<String?> updatedBy = const Value.absent(),
+                Value<String?> deletedAt = const Value.absent(),
+                Value<bool> pending = const Value.absent(),
+                Value<String?> syncBase = const Value.absent(),
+                Value<String?> syncIssue = const Value.absent(),
+                Value<String?> syncIssueReason = const Value.absent(),
+                Value<String?> syncTheirs = const Value.absent(),
+                required String id,
+                required String kind,
+                Value<String?> name = const Value.absent(),
+                Value<String?> role = const Value.absent(),
+                Value<String?> contact = const Value.absent(),
+                Value<String?> signatureText = const Value.absent(),
+                Value<String?> portraitRef = const Value.absent(),
+                Value<double?> portraitScale = const Value.absent(),
+                Value<double?> portraitX = const Value.absent(),
+                Value<double?> portraitY = const Value.absent(),
+                Value<String?> logoRef = const Value.absent(),
+                Value<bool?> logoOnDark = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SignatureTableCompanion.insert(
+                updatedAt: updatedAt,
+                updatedBy: updatedBy,
+                deletedAt: deletedAt,
+                pending: pending,
+                syncBase: syncBase,
+                syncIssue: syncIssue,
+                syncIssueReason: syncIssueReason,
+                syncTheirs: syncTheirs,
+                id: id,
+                kind: kind,
+                name: name,
+                role: role,
+                contact: contact,
+                signatureText: signatureText,
+                portraitRef: portraitRef,
+                portraitScale: portraitScale,
+                portraitX: portraitX,
+                portraitY: portraitY,
+                logoRef: logoRef,
+                logoOnDark: logoOnDark,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SignatureTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SignatureTableTable,
+      SignatureRow,
+      $$SignatureTableTableFilterComposer,
+      $$SignatureTableTableOrderingComposer,
+      $$SignatureTableTableAnnotationComposer,
+      $$SignatureTableTableCreateCompanionBuilder,
+      $$SignatureTableTableUpdateCompanionBuilder,
+      (
+        SignatureRow,
+        BaseReferences<_$AppDatabase, $SignatureTableTable, SignatureRow>,
+      ),
+      SignatureRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
   $$DraftTableTableTableManager get draftTable =>
       $$DraftTableTableTableManager(_db, _db.draftTable);
+  $$SignatureTableTableTableManager get signatureTable =>
+      $$SignatureTableTableTableManager(_db, _db.signatureTable);
 }

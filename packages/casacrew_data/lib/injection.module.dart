@@ -16,6 +16,10 @@ import 'package:casacrew_data/src/datasource/draft/draft_remote_client.dart'
     as _i825;
 import 'package:casacrew_data/src/datasource/graphic_template/graphic_template_remote_client.dart'
     as _i316;
+import 'package:casacrew_data/src/datasource/signature/signature_local_datasource.dart'
+    as _i189;
+import 'package:casacrew_data/src/datasource/signature/signature_remote_client.dart'
+    as _i195;
 import 'package:casacrew_data/src/repositories/draft_repository_impl.dart'
     as _i863;
 import 'package:casacrew_data/src/repositories/graphic_template_repository_impl.dart'
@@ -24,6 +28,8 @@ import 'package:casacrew_data/src/repositories/listing_import_repository_impl.da
     as _i193;
 import 'package:casacrew_data/src/repositories/session_repository_impl.dart'
     as _i197;
+import 'package:casacrew_data/src/repositories/signature_repository_impl.dart'
+    as _i318;
 import 'package:casacrew_data/src/sync/sync_scheduler.dart' as _i36;
 import 'package:casacrew_domain/casacrew_domain.dart' as _i139;
 import 'package:casacrew_local/casacrew_local.dart' as _i80;
@@ -46,15 +52,24 @@ class CasacrewDataPackageModule extends _i526.MicroPackageModule {
             ));
     gh.lazySingleton<_i139.AuthStrategyFactory>(
         () => _i199.AuthStrategyFactoryImpl(gh<_i145.AuthRemoteDataSource>()));
+    gh.lazySingleton<_i189.SignatureLocalDataSource>(
+        () => _i189.SignatureLocalDataSourceImpl(gh<_i80.UserDatabase>()));
     gh.lazySingleton<_i139.GraphicTemplateRepository>(() =>
         _i839.GraphicTemplateRepositoryImpl(
             remoteClient: gh<_i316.GraphicTemplateRemoteClient>()));
+    gh.lazySingleton<_i195.SignatureRemoteClient>(
+        () => _i195.SignatureRemoteClientImpl(gh<_i145.SupabaseClient>()));
     gh.lazySingleton<_i825.DraftRemoteClient>(() => _i825.DraftRemoteClientImpl(
           gh<_i145.SupabaseClient>(),
           gh<_i80.UserDatabase>(),
         ));
     gh.lazySingleton<_i139.SessionRepository>(
         () => _i197.SessionRepositoryImpl(gh<_i145.AuthRemoteDataSource>()));
+    gh.lazySingleton<_i139.SignatureRepository>(
+        () => _i318.SignatureRepositoryImpl(
+              localDataSource: gh<_i189.SignatureLocalDataSource>(),
+              remoteClient: gh<_i195.SignatureRemoteClient>(),
+            ));
     gh.lazySingleton<_i139.DraftRepository>(() => _i863.DraftRepositoryImpl(
           localDataSource: gh<_i446.DraftLocalDataSource>(),
           remoteClient: gh<_i825.DraftRemoteClient>(),
@@ -65,6 +80,7 @@ class CasacrewDataPackageModule extends _i526.MicroPackageModule {
         gh<_i80.UserDatabase>(),
         gh<_i668.ConnectivityService>(),
         gh<_i139.DraftRepository>(),
+        gh<_i139.SignatureRepository>(),
       ),
       dispose: (i) => i.dispose(),
     );

@@ -10,6 +10,7 @@ export 'src/repositories/listing_import_repository_impl.dart';
 export 'src/repositories/session_repository_impl.dart';
 export 'src/repositories/graphic_template_repository_impl.dart';
 export 'src/repositories/draft_repository_impl.dart';
+export 'src/repositories/signature_repository_impl.dart';
 export 'src/sync/local_first_sync.dart';
 export 'src/sync/sync_field.dart';
 export 'src/sync/sync_issues.dart';

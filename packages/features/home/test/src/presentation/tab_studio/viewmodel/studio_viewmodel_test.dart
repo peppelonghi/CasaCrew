@@ -8,7 +8,7 @@ import 'package:casacrew_graphics/casacrew_graphics.dart';
 import 'package:casacrew_navigation/casacrew_navigation.dart';
 import 'package:casacrew_home/src/presentation/tab_studio/event/studio_event.dart';
 import 'package:casacrew_home/src/presentation/tab_studio/uimodel/studio_state.dart';
-import 'package:casacrew_home/src/presentation/tab_studio/export/studio_graphic_exporter.dart';
+import 'package:casacrew_home/src/presentation/studio_shared/studio_graphic_exporter.dart';
 import 'package:casacrew_home/src/presentation/tab_studio/viewmodel/studio_viewmodel.dart';
 import 'package:casacrew_home/src/routing/home_routing_module.dart';
 import 'package:casacrew_test_utils/casacrew_test_utils.dart';
@@ -20,6 +20,8 @@ class MockGraphicTemplateRepository extends Mock
     implements GraphicTemplateRepository {}
 
 class MockDraftRepository extends Mock implements DraftRepository {}
+
+class MockSignatureRepository extends Mock implements SignatureRepository {}
 
 class MockStudioGraphicExporter extends Mock implements StudioGraphicExporter {}
 
@@ -52,6 +54,7 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
   late MockListingImportRepository importRepository;
   late MockGraphicTemplateRepository templateRepository;
   late MockDraftRepository draftRepository;
+  late MockSignatureRepository signatureRepository;
   late MockStudioGraphicExporter exporter;
 
   @override
@@ -63,7 +66,7 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
           paper: Color(0xFF051B50),
           ink: Color(0xFFFFFFFF),
           accent: Color(0xFFE5231F),
-          fontFamily: 'Inter',
+          font: GraphicFont.sans,
           titleSize: 68,
         ),
         data: const ListingData(),
@@ -74,20 +77,27 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
     );
     registerFallbackValue(GraphicExportFormat.png);
     registerFallbackValue(DraftFormat.vertical);
+    registerFallbackValue(DraftKind.property);
+    registerFallbackValue(const PropertySubject());
+    registerFallbackValue(const DraftLayout());
+    registerFallbackValue(const DraftSignature());
     registerFallbackValue(Uint8List(0));
     registerFallbackValue(
       const Draft(
         id: 'fallback',
         caption: '',
         format: DraftFormat.vertical,
+        subject: PropertySubject(),
       ),
     );
     connectivity = MockConnectivityService();
     importRepository = MockListingImportRepository();
     templateRepository = MockGraphicTemplateRepository();
     draftRepository = MockDraftRepository();
+    signatureRepository = MockSignatureRepository();
     exporter = MockStudioGraphicExporter();
     when(() => exporter.exportAndSave(any(), any())).thenAnswer((_) async => true);
+    when(() => exporter.checkText(any())).thenAnswer((_) async => null);
     when(() => exporter.render(any(), any()))
         .thenAnswer((_) async => Uint8List.fromList([1, 2, 3]));
     when(
@@ -97,38 +107,9 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
         format: any(named: 'format'),
         channels: any(named: 'channels'),
         placement: any(named: 'placement'),
-        title: any(named: 'title'),
-        contract: any(named: 'contract'),
-        city: any(named: 'city'),
-        area: any(named: 'area'),
-        sqm: any(named: 'sqm'),
-        rooms: any(named: 'rooms'),
-        baths: any(named: 'baths'),
-        price: any(named: 'price'),
-        pricePeriod: any(named: 'pricePeriod'),
-        energyClass: any(named: 'energyClass'),
-        referenceCode: any(named: 'referenceCode'),
-        coverImageUrl: any(named: 'coverImageUrl'),
-        importedSourceUrl: any(named: 'importedSourceUrl'),
-        templateId: any(named: 'templateId'),
-        cropX: any(named: 'cropX'),
-        cropY: any(named: 'cropY'),
-        showPrice: any(named: 'showPrice'),
-        showFacts: any(named: 'showFacts'),
-        postKind: any(named: 'postKind'),
-        openHouseDate: any(named: 'openHouseDate'),
-        openHouseStart: any(named: 'openHouseStart'),
-        openHouseEnd: any(named: 'openHouseEnd'),
-        soldInDays: any(named: 'soldInDays'),
-        brandName: any(named: 'brandName'),
-        brandRole: any(named: 'brandRole'),
-        brandContact: any(named: 'brandContact'),
-        portraitUrl: any(named: 'portraitUrl'),
-        portraitScale: any(named: 'portraitScale'),
-        portraitX: any(named: 'portraitX'),
-        portraitY: any(named: 'portraitY'),
-        logoUrl: any(named: 'logoUrl'),
-        logoOnDark: any(named: 'logoOnDark'),
+        subject: any(named: 'subject'),
+        layout: any(named: 'layout'),
+        signature: any(named: 'signature'),
       ),
     ).thenAnswer(
       (_) async => const Success(
@@ -136,6 +117,7 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
           id: 'draft-1',
           caption: 'Villa indipendente',
           format: DraftFormat.vertical,
+          subject: PropertySubject(),
         ),
       ),
     );
@@ -143,6 +125,10 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
         .thenAnswer((_) async => const Success(null));
     when(() => draftRepository.watchAll())
         .thenAnswer((_) => const Stream.empty());
+    when(() => signatureRepository.watch(any()))
+        .thenAnswer((_) => const Stream.empty());
+    when(() => signatureRepository.save(any(), any()))
+        .thenAnswer((_) async => const Success(null));
     when(() => templateRepository.getTemplates())
         .thenAnswer((_) async => const Success([_firma, _classico]));
     when(() => connectivity.hasConnection()).thenAnswer((_) async => true);
@@ -172,6 +158,7 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
     importRepository,
     templateRepository,
     draftRepository,
+    signatureRepository,
     exporter,
   );
 
@@ -182,6 +169,97 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
 
       expect(vm.state.isLoading, isFalse);
       expect(vm.state.error, isNull);
+    });
+
+    test('InitStudio carica la firma salvata da SignatureRepository', () async {
+      const saved = DraftSignature(
+        name: 'Giulia Verdi',
+        role: 'Team Leader',
+        contact: 'giulia@casacrew.it',
+      );
+      when(() => signatureRepository.watch(DraftKind.property))
+          .thenAnswer((_) => Stream.value(const Success(saved)));
+
+      await pump();
+
+      expect(vm.state.data?.draft.signature, saved);
+    });
+
+    test('StudioSignatureChanged non salva subito ma StudioSaveDraftRequested salva la firma',
+        () async {
+      await pump();
+
+      vm.dispatch(const StudioSignatureChanged(brandName: 'Nuovo Nome'));
+      await pump();
+
+      verifyNever(() => signatureRepository.save(any(), any()));
+
+      vm.dispatch(const StudioSaveDraftRequested(caption: 'Test'));
+      await pump();
+
+      verify(
+        () => signatureRepository.save(
+          DraftKind.property,
+          any(that: predicate<DraftSignature>((s) => s.name == 'Nuovo Nome')),
+        ),
+      ).called(1);
+    });
+
+    test('StudioDemoDataRequested mantiene la firma salvata se esiste', () async {
+      const saved = DraftSignature(
+        name: 'Giulia Verdi',
+        role: 'Team Leader',
+        contact: 'giulia@casacrew.it',
+      );
+      when(() => signatureRepository.watch(DraftKind.property))
+          .thenAnswer((_) => Stream.value(const Success(saved)));
+
+      await pump();
+      vm.dispatch(const StudioDemoDataRequested());
+      await pump();
+
+      expect(vm.state.data?.draft.signature, saved);
+    });
+
+    test('StudioSignatureSynced non sovrascrive le modifiche locali non ancora salvate',
+        () async {
+      const saved = DraftSignature(
+        name: 'Giulia Verdi',
+        role: 'Team Leader',
+        contact: 'giulia@casacrew.it',
+      );
+      final controller = StreamController<Result<DraftSignature?>>.broadcast();
+      when(() => signatureRepository.watch(DraftKind.property))
+          .thenAnswer((_) => controller.stream);
+
+      await pump();
+      controller.add(const Success(saved));
+      await pump();
+      expect(vm.state.data?.draft.signature, saved);
+
+      // L'utente modifica il ritratto in memoria senza aver ancora salvato
+      vm.dispatch(const StudioSignatureChanged(portraitUrl: '/tmp/new_portrait.png'));
+      await pump();
+
+      // Un nuovo evento dallo stream (es. syncNow su onResume del file picker)
+      // non deve ripristinare la firma precedente.
+      controller.add(const Success(saved));
+      await pump();
+
+      expect(vm.state.data?.draft.signature.portraitUrl, '/tmp/new_portrait.png');
+      await controller.close();
+    });
+
+    test('StudioDemoDataRequested ripristina demoSignature se non esiste firma salvata',
+        () async {
+      await pump();
+      vm.dispatch(const StudioSignatureChanged(brandName: 'Temporaneo'));
+      await pump();
+
+      vm.dispatch(const StudioDemoDataRequested());
+      await pump();
+
+      expect(vm.state.data?.draft.signature, demoSignature);
     });
 
     test('StudioSectionChanged e StudioSyncChanged aggiornano lo stato', () async {
@@ -401,6 +479,33 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
       vm.dispatch(const StudioDemoSignatureRequested());
       await pump();
       expect(vm.state.data?.brandName, 'Marco Rossi');
+      // Come la vecchia app: la firma di esempio ha ritratto e logo demo.
+      expect(vm.state.data?.portraitUrl, demoConsultantPortrait);
+      expect(vm.state.data?.logoUrl, demoPlatinumLogoDark);
+      expect(vm.state.data?.logoOnDark, isFalse);
+    });
+
+    test('la firma di partenza di Grafiche ha ritratto e logo demo', () async {
+      await pump();
+
+      expect(vm.state.data?.brandName, 'Marco Rossi');
+      expect(vm.state.data?.brandRole, 'Agente immobiliare');
+      expect(vm.state.data?.portraitUrl, demoConsultantPortrait);
+      expect(vm.state.data?.logoUrl, demoPlatinumLogoDark);
+      expect(vm.state.data?.logoOnDark, isFalse);
+    });
+
+    test('l\'altra versione del logo Platinum cambia logo e sfondo', () async {
+      await pump();
+
+      vm.dispatch(const StudioOtherPlatinumLogoRequested());
+      await pump();
+      expect(vm.state.data?.logoUrl, demoPlatinumLogoLight);
+      expect(vm.state.data?.logoOnDark, isTrue);
+
+      vm.dispatch(const StudioOtherPlatinumLogoRequested());
+      await pump();
+      expect(vm.state.data?.logoUrl, demoPlatinumLogoDark);
       expect(vm.state.data?.logoOnDark, isFalse);
     });
 
@@ -438,8 +543,9 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
 
       verify(() => exporter.exportAndSave(any(), GraphicExportFormat.jpg)).called(1);
       expect(vm.state.data?.isExporting, isFalse);
-      final feedback = emitted.whereType<ShowExportFeedbackEffect>().single;
-      expect(feedback.success, isTrue);
+      final snack =
+          emitted.whereType<MessageEvent>().single.message as ShowSnackBar;
+      expect(snack.style, SnackBarStyle.success);
     });
 
     test('StudioExportRequested blocca export se la validazione del post fallisce', () async {
@@ -455,8 +561,8 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
 
       verifyNever(() => exporter.exportAndSave(any(), any()));
       expect(
-        emitted.whereType<ShowPostValidationErrorEffect>().last.error,
-        PostValidationError.newListingRequiresSale,
+        (emitted.whereType<MessageEvent>().last.message as ShowSnackBar).style,
+        SnackBarStyle.warning,
       );
 
       vm.dispatch(const StudioFieldChanged(contract: ListingContract.sale));
@@ -466,8 +572,8 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
 
       verifyNever(() => exporter.exportAndSave(any(), any()));
       expect(
-        emitted.whereType<ShowPostValidationErrorEffect>().last.error,
-        PostValidationError.soldRequiresDays,
+        (emitted.whereType<MessageEvent>().last.message as ShowSnackBar).style,
+        SnackBarStyle.warning,
       );
 
       vm.dispatch(const StudioPostOptionsChanged(postKind: PostKind.openHouse));
@@ -476,8 +582,8 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
 
       verifyNever(() => exporter.exportAndSave(any(), any()));
       expect(
-        emitted.whereType<ShowPostValidationErrorEffect>().last.error,
-        PostValidationError.openHouseMissingDate,
+        (emitted.whereType<MessageEvent>().last.message as ShowSnackBar).style,
+        SnackBarStyle.warning,
       );
     });
 
@@ -501,7 +607,10 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
       await pump();
 
       verifyNever(() => exporter.exportAndSave(any(), any()));
-      expect(emitted.whereType<ShowNumberValidationErrorEffect>(), hasLength(1));
+      expect(
+        (emitted.whereType<MessageEvent>().single.message as ShowSnackBar).style,
+        SnackBarStyle.warning,
+      );
 
       vm.dispatch(const StudioFieldChanged(sqm: '120,5', rooms: '4', price: '250000'));
       await pump();
@@ -522,7 +631,9 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
           referenceCode: 'R' * 80,
         ),
       );
-      vm.dispatch(StudioPostOptionsChanged(soldInDays: '9' * 10));
+      vm.dispatch(
+        StudioPostOptionsChanged(postKind: PostKind.sold, soldInDays: '9' * 10),
+      );
       vm.dispatch(
         StudioSignatureChanged(
           brandName: 'N' * 80,
@@ -570,38 +681,9 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
           format: DraftFormat.vertical,
           channels: {DraftChannel.instagram},
           placement: SocialPublishType.feed,
-          title: any(named: 'title'),
-          contract: any(named: 'contract'),
-          city: any(named: 'city'),
-          area: any(named: 'area'),
-          sqm: any(named: 'sqm'),
-          rooms: any(named: 'rooms'),
-          baths: any(named: 'baths'),
-          price: any(named: 'price'),
-          pricePeriod: any(named: 'pricePeriod'),
-          energyClass: any(named: 'energyClass'),
-          referenceCode: any(named: 'referenceCode'),
-          coverImageUrl: any(named: 'coverImageUrl'),
-          importedSourceUrl: any(named: 'importedSourceUrl'),
-          templateId: any(named: 'templateId'),
-          cropX: any(named: 'cropX'),
-          cropY: any(named: 'cropY'),
-          showPrice: any(named: 'showPrice'),
-          showFacts: any(named: 'showFacts'),
-          postKind: any(named: 'postKind'),
-          openHouseDate: any(named: 'openHouseDate'),
-          openHouseStart: any(named: 'openHouseStart'),
-          openHouseEnd: any(named: 'openHouseEnd'),
-          soldInDays: any(named: 'soldInDays'),
-          brandName: any(named: 'brandName'),
-          brandRole: any(named: 'brandRole'),
-          brandContact: any(named: 'brandContact'),
-          portraitUrl: any(named: 'portraitUrl'),
-          portraitScale: any(named: 'portraitScale'),
-          portraitX: any(named: 'portraitX'),
-          portraitY: any(named: 'portraitY'),
-          logoUrl: any(named: 'logoUrl'),
-          logoOnDark: any(named: 'logoOnDark'),
+          subject: any(named: 'subject'),
+          layout: any(named: 'layout'),
+          signature: any(named: 'signature'),
         ),
       ).called(1);
       final snack =
@@ -641,6 +723,9 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
           format: any(named: 'format'),
           channels: any(named: 'channels'),
           placement: any(named: 'placement'),
+          subject: any(named: 'subject'),
+          layout: any(named: 'layout'),
+          signature: any(named: 'signature'),
         ),
       );
       final event = emitted.whereType<MessageEvent>().single;
@@ -669,11 +754,14 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
           format: any(named: 'format'),
           channels: any(named: 'channels'),
           placement: any(named: 'placement'),
+          subject: any(named: 'subject'),
+          layout: any(named: 'layout'),
+          signature: any(named: 'signature'),
         ),
       );
       expect(
-        emitted.whereType<ShowNumberValidationErrorEffect>(),
-        hasLength(1),
+        (emitted.whereType<MessageEvent>().single.message as ShowSnackBar).style,
+        SnackBarStyle.warning,
       );
     });
 
@@ -684,10 +772,12 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
         id: 'draft-42',
         caption: 'Vecchia caption',
         format: DraftFormat.square,
-        title: 'Attico in centro',
-        city: 'Catania',
-        price: '310000',
-        coverImageUrl: 'https://cdn.remax.it/foto1.jpg',
+        subject: PropertySubject(
+          title: 'Attico in centro',
+          city: 'Catania',
+          price: '310000',
+          coverImageUrl: 'https://cdn.remax.it/foto1.jpg',
+        ),
       );
       vm.dispatch(const InitStudio(draft: existing));
       await pump();
@@ -715,10 +805,12 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
           id: 'draft-42',
           caption: 'Vecchia caption',
           format: DraftFormat.square,
-          title: 'Attico in centro',
-          city: 'Catania',
-          price: '310000',
-          coverImageUrl: 'https://cdn.remax.it/foto1.jpg',
+          subject: PropertySubject(
+            title: 'Attico in centro',
+            city: 'Catania',
+            price: '310000',
+            coverImageUrl: 'https://cdn.remax.it/foto1.jpg',
+          ),
         );
         vm.dispatch(const InitStudio(draft: existing));
         await pump();
@@ -748,38 +840,9 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
             format: any(named: 'format'),
             channels: {DraftChannel.instagram},
             placement: SocialPublishType.feed,
-            title: any(named: 'title'),
-            contract: any(named: 'contract'),
-            city: any(named: 'city'),
-            area: any(named: 'area'),
-            sqm: any(named: 'sqm'),
-            rooms: any(named: 'rooms'),
-            baths: any(named: 'baths'),
-            price: any(named: 'price'),
-            pricePeriod: any(named: 'pricePeriod'),
-            energyClass: any(named: 'energyClass'),
-            referenceCode: any(named: 'referenceCode'),
-            coverImageUrl: any(named: 'coverImageUrl'),
-            importedSourceUrl: any(named: 'importedSourceUrl'),
-            templateId: any(named: 'templateId'),
-            cropX: any(named: 'cropX'),
-            cropY: any(named: 'cropY'),
-            showPrice: any(named: 'showPrice'),
-            showFacts: any(named: 'showFacts'),
-            postKind: any(named: 'postKind'),
-            openHouseDate: any(named: 'openHouseDate'),
-            openHouseStart: any(named: 'openHouseStart'),
-            openHouseEnd: any(named: 'openHouseEnd'),
-            soldInDays: any(named: 'soldInDays'),
-            brandName: any(named: 'brandName'),
-            brandRole: any(named: 'brandRole'),
-            brandContact: any(named: 'brandContact'),
-            portraitUrl: any(named: 'portraitUrl'),
-            portraitScale: any(named: 'portraitScale'),
-            portraitX: any(named: 'portraitX'),
-            portraitY: any(named: 'portraitY'),
-            logoUrl: any(named: 'logoUrl'),
-            logoOnDark: any(named: 'logoOnDark'),
+            subject: any(named: 'subject'),
+            layout: any(named: 'layout'),
+            signature: any(named: 'signature'),
           ),
         ).called(1);
         verifyNever(() => draftRepository.update(any()));
@@ -787,16 +850,18 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
     );
 
     test(
-      'onArguments con StudioDraftArgs(null) ripristina i dati dimostrativi',
+      'StudioDraftArgs(null) su una bozza aperta chiede conferma, poi ripristina i dati dimostrativi',
       () async {
         const existing = Draft(
           id: 'draft-42',
           caption: 'Vecchia caption',
           format: DraftFormat.square,
-          title: 'Attico in centro',
-          city: 'Catania',
-          price: '310000',
-          coverImageUrl: 'https://cdn.remax.it/foto1.jpg',
+          subject: PropertySubject(
+            title: 'Attico in centro',
+            city: 'Catania',
+            price: '310000',
+            coverImageUrl: 'https://cdn.remax.it/foto1.jpg',
+          ),
         );
         vm.onArguments(const StudioDraftArgs(existing));
         await pump();
@@ -804,6 +869,11 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
         expect(vm.state.data?.isDemoData, isFalse);
 
         vm.onArguments(const StudioDraftArgs(null));
+        await pump();
+        // Prima di perdere la bozza aperta chiede conferma.
+        expect(vm.state.data?.isEditingExistingDraft, isTrue);
+
+        vm.dispatch(const StudioOpenConfirmed(null));
         await pump();
 
         expect(vm.state.data?.isEditingExistingDraft, isFalse);
@@ -823,10 +893,12 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
           id: 'draft-42',
           caption: 'Vecchia caption',
           format: DraftFormat.square,
-          title: 'Attico in centro',
-          city: 'Catania',
-          price: '310000',
-          coverImageUrl: 'https://cdn.remax.it/foto1.jpg',
+          subject: PropertySubject(
+            title: 'Attico in centro',
+            city: 'Catania',
+            price: '310000',
+            coverImageUrl: 'https://cdn.remax.it/foto1.jpg',
+          ),
         );
         vm.dispatch(const InitStudio(draft: existing));
         await pump();
@@ -854,38 +926,9 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
             format: any(named: 'format'),
             channels: {DraftChannel.instagram},
             placement: SocialPublishType.feed,
-            title: any(named: 'title'),
-            contract: any(named: 'contract'),
-            city: any(named: 'city'),
-            area: any(named: 'area'),
-            sqm: any(named: 'sqm'),
-            rooms: any(named: 'rooms'),
-            baths: any(named: 'baths'),
-            price: any(named: 'price'),
-            pricePeriod: any(named: 'pricePeriod'),
-            energyClass: any(named: 'energyClass'),
-            referenceCode: any(named: 'referenceCode'),
-            coverImageUrl: any(named: 'coverImageUrl'),
-            importedSourceUrl: any(named: 'importedSourceUrl'),
-            templateId: any(named: 'templateId'),
-            cropX: any(named: 'cropX'),
-            cropY: any(named: 'cropY'),
-            showPrice: any(named: 'showPrice'),
-            showFacts: any(named: 'showFacts'),
-            postKind: any(named: 'postKind'),
-            openHouseDate: any(named: 'openHouseDate'),
-            openHouseStart: any(named: 'openHouseStart'),
-            openHouseEnd: any(named: 'openHouseEnd'),
-            soldInDays: any(named: 'soldInDays'),
-            brandName: any(named: 'brandName'),
-            brandRole: any(named: 'brandRole'),
-            brandContact: any(named: 'brandContact'),
-            portraitUrl: any(named: 'portraitUrl'),
-            portraitScale: any(named: 'portraitScale'),
-            portraitX: any(named: 'portraitX'),
-            portraitY: any(named: 'portraitY'),
-            logoUrl: any(named: 'logoUrl'),
-            logoOnDark: any(named: 'logoOnDark'),
+            subject: any(named: 'subject'),
+            layout: any(named: 'layout'),
+            signature: any(named: 'signature'),
           ),
         ).called(1);
         verifyNever(() => draftRepository.update(any()));
@@ -902,10 +945,12 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
           id: 'draft-42',
           caption: 'Vecchia caption',
           format: DraftFormat.square,
-          title: 'Attico in centro',
-          city: 'Catania',
-          price: '310000',
-          coverImageUrl: 'https://cdn.remax.it/foto1.jpg',
+          subject: PropertySubject(
+            title: 'Attico in centro',
+            city: 'Catania',
+            price: '310000',
+            coverImageUrl: 'https://cdn.remax.it/foto1.jpg',
+          ),
         );
         vm.dispatch(const InitStudio(draft: existing));
         await pump();
@@ -931,38 +976,9 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
             format: any(named: 'format'),
             channels: {DraftChannel.instagram},
             placement: SocialPublishType.feed,
-            title: any(named: 'title'),
-            contract: any(named: 'contract'),
-            city: any(named: 'city'),
-            area: any(named: 'area'),
-            sqm: any(named: 'sqm'),
-            rooms: any(named: 'rooms'),
-            baths: any(named: 'baths'),
-            price: any(named: 'price'),
-            pricePeriod: any(named: 'pricePeriod'),
-            energyClass: any(named: 'energyClass'),
-            referenceCode: any(named: 'referenceCode'),
-            coverImageUrl: any(named: 'coverImageUrl'),
-            importedSourceUrl: any(named: 'importedSourceUrl'),
-            templateId: any(named: 'templateId'),
-            cropX: any(named: 'cropX'),
-            cropY: any(named: 'cropY'),
-            showPrice: any(named: 'showPrice'),
-            showFacts: any(named: 'showFacts'),
-            postKind: any(named: 'postKind'),
-            openHouseDate: any(named: 'openHouseDate'),
-            openHouseStart: any(named: 'openHouseStart'),
-            openHouseEnd: any(named: 'openHouseEnd'),
-            soldInDays: any(named: 'soldInDays'),
-            brandName: any(named: 'brandName'),
-            brandRole: any(named: 'brandRole'),
-            brandContact: any(named: 'brandContact'),
-            portraitUrl: any(named: 'portraitUrl'),
-            portraitScale: any(named: 'portraitScale'),
-            portraitX: any(named: 'portraitX'),
-            portraitY: any(named: 'portraitY'),
-            logoUrl: any(named: 'logoUrl'),
-            logoOnDark: any(named: 'logoOnDark'),
+            subject: any(named: 'subject'),
+            layout: any(named: 'layout'),
+            signature: any(named: 'signature'),
           ),
         ).called(1);
         expect(vm.state.data?.draft.id, 'draft-1');
@@ -993,19 +1009,23 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
           id: 'draft-42',
           caption: 'Vecchia caption',
           format: DraftFormat.square,
-          title: 'Attico in centro',
-          city: 'Catania',
-          price: '310000',
-          coverImageUrl: 'https://cdn.remax.it/foto1.jpg',
+          subject: PropertySubject(
+            title: 'Attico in centro',
+            city: 'Catania',
+            price: '310000',
+            coverImageUrl: 'https://cdn.remax.it/foto1.jpg',
+          ),
         );
         const updatedFromServer = Draft(
           id: 'draft-42',
           caption: 'Caption aggiornata',
           format: DraftFormat.story,
-          title: 'Attico panoramico',
-          city: 'Catania',
-          price: '330000',
-          coverImageUrl: 'https://cdn.remax.it/foto1.jpg',
+          subject: PropertySubject(
+            title: 'Attico panoramico',
+            city: 'Catania',
+            price: '330000',
+            coverImageUrl: 'https://cdn.remax.it/foto1.jpg',
+          ),
         );
         when(() => draftRepository.refresh())
             .thenAnswer((_) async => const Success(null));
@@ -1027,6 +1047,171 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
         expect(vm.state.data?.graphicFormat, GraphicFormat.story);
       },
     );
+
+    test('StudioExportRequested con testo troppo lungo non esporta', () async {
+      when(() => exporter.checkText(any()))
+          .thenAnswer((_) async => GraphicOverflow.title);
+      await pump();
+
+      final emitted = <Object?>[];
+      final sub = vm.uiEvents.listen(emitted.add);
+      addTearDown(sub.cancel);
+
+      vm.dispatch(const StudioExportRequested());
+      await pump();
+
+      verifyNever(() => exporter.exportAndSave(any(), any()));
+      final snack =
+          emitted.whereType<MessageEvent>().single.message as ShowSnackBar;
+      expect(snack.style, SnackBarStyle.warning);
+    });
+
+    test('StudioExportRequested senza font del template non esporta', () async {
+      when(() => exporter.checkText(any()))
+          .thenThrow(const GraphicFontUnavailable(GraphicFont.sans));
+      await pump();
+
+      final emitted = <Object?>[];
+      final sub = vm.uiEvents.listen(emitted.add);
+      addTearDown(sub.cancel);
+
+      vm.dispatch(const StudioExportRequested());
+      await pump();
+
+      verifyNever(() => exporter.exportAndSave(any(), any()));
+      final snack =
+          emitted.whereType<MessageEvent>().single.message as ShowSnackBar;
+      expect(snack.style, SnackBarStyle.error);
+    });
+
+    group('aprire da Bozze', () {
+      const other = Draft(
+        id: 'draft-99',
+        caption: 'Altra bozza',
+        format: DraftFormat.vertical,
+        subject: PropertySubject(
+          title: 'Attico',
+          city: 'Catania',
+          coverImageUrl: 'https://cdn.remax.it/attico.jpg',
+        ),
+      );
+
+      List<Object?> listen() {
+        final emitted = <Object?>[];
+        final sub = vm.uiEvents.listen(emitted.add);
+        addTearDown(sub.cancel);
+        return emitted;
+      }
+
+      test('con i dati di prova apre subito, senza chiedere', () async {
+        await pump();
+        final emitted = listen();
+
+        vm.onArguments(const StudioDraftArgs(other));
+        await pump();
+
+        expect(emitted.whereType<ConfirmReplaceWorkEffect>(), isEmpty);
+        expect(vm.state.data?.draft.id, 'draft-99');
+      });
+
+      test('con un lavoro in corso chiede conferma e non sostituisce', () async {
+        await pump();
+        vm.dispatch(const StudioCoverPhotoSelected('/tmp/casa.jpg'));
+        vm.dispatch(const StudioFieldChanged(title: 'Il mio lavoro'));
+        await pump();
+        final emitted = listen();
+
+        vm.onArguments(const StudioDraftArgs(other));
+        await pump();
+
+        expect(emitted.whereType<ConfirmReplaceWorkEffect>().single.draft, other);
+        expect(vm.state.data?.title, 'Il mio lavoro');
+      });
+
+      test('confermando si apre la bozza', () async {
+        await pump();
+        vm.dispatch(const StudioCoverPhotoSelected('/tmp/casa.jpg'));
+        await pump();
+
+        vm.dispatch(const StudioOpenConfirmed(other));
+        await pump();
+
+        expect(vm.state.data?.draft.id, 'draft-99');
+        expect(vm.state.data?.title, 'Attico');
+      });
+
+      test('nuova grafica con un lavoro in corso chiede conferma', () async {
+        await pump();
+        vm.dispatch(const StudioCoverPhotoSelected('/tmp/casa.jpg'));
+        await pump();
+        final emitted = listen();
+
+        vm.onArguments(const StudioDraftArgs());
+        await pump();
+
+        expect(emitted.whereType<ConfirmReplaceWorkEffect>().single.draft, isNull);
+        expect(vm.state.data?.coverImageUrl, '/tmp/casa.jpg');
+      });
+
+      test('riaprire la stessa bozza non chiede conferma', () async {
+        await pump();
+        vm.dispatch(const StudioOpenConfirmed(other));
+        await pump();
+        final emitted = listen();
+
+        vm.onArguments(const StudioDraftArgs(other));
+        await pump();
+
+        expect(emitted.whereType<ConfirmReplaceWorkEffect>(), isEmpty);
+      });
+    });
+
+    test('StudioExportRequested usa il formato scelto nel pannello Scarica', () async {
+      await pump();
+
+      vm.dispatch(
+        const StudioExportRequested(format: GraphicExportFormat.jpg),
+      );
+      await pump();
+
+      verify(() => exporter.exportAndSave(any(), GraphicExportFormat.jpg))
+          .called(1);
+      // Lo stato non cambia: la scelta vale solo per questo download.
+      expect(vm.state.data?.exportFormat, GraphicExportFormat.png);
+    });
+
+    test('Prova con Carla: dati della vecchia app e firma di esempio', () async {
+      await pump();
+      vm.dispatch(const StudioSignatureChanged(brandName: 'Giulia Bianchi'));
+      await pump();
+
+      vm.dispatch(const StudioDemoDataRequested());
+      await pump();
+
+      expect(vm.state.data?.title, 'Una terrazza sul mare');
+      expect(vm.state.data?.city, 'Aci Castello');
+      expect(vm.state.data?.area, 'Catania');
+      expect(vm.state.data?.price, '285000');
+      expect(vm.state.data?.sqm, '125');
+      expect(vm.state.data?.rooms, '4');
+      expect(vm.state.data?.brandName, 'Marco Rossi');
+      expect(vm.state.data?.portraitUrl, demoConsultantPortrait);
+    });
+
+    test('Le mie bozze social porta al tab Bozze', () async {
+      await pump();
+      final emitted = <Object?>[];
+      final sub = vm.uiEvents.listen(emitted.add);
+      addTearDown(sub.cancel);
+
+      vm.dispatch(const StudioOpenDraftsRequested());
+      await pump();
+
+      expect(
+        emitted.whereType<NavigationEffect>().single.node,
+        HomeRoutingModule.draftNode,
+      );
+    });
   }
 }
 

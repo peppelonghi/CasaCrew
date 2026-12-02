@@ -38,10 +38,7 @@ class CrewHomeHeader extends StatelessWidget {
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              CrewText.brand(brand),
-              ?trailing,
-            ],
+            children: [CrewText.brand(brand), ?trailing],
           ),
           const SizedBox(height: 10),
           if (eyebrow != null) ...[
@@ -82,10 +79,7 @@ class CrewSectionHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CrewText.brand(
-            title.toUpperCase(),
-            color: crew.textSecondary,
-          ),
+          CrewText.brand(title.toUpperCase(), color: crew.textSecondary),
           const SizedBox(height: CasacrewSpacing.kCasacrewSpacingXS),
           Divider(
             height: CasacrewBorderWidth.kCasacrewBorderWidthThin,
@@ -132,8 +126,8 @@ class CrewAuthHeader extends StatelessWidget {
 }
 
 /// Detail and multi-step flow app bar in glass style.
-class CrewAppBar extends StatelessWidget {
-  final String title;
+class CrewAppBar extends StatelessWidget implements PreferredSizeWidget {
+  final String? title;
   final VoidCallback? onLeadingPressed;
   final IconData leadingIcon;
   final String leadingSemanticLabel;
@@ -145,7 +139,7 @@ class CrewAppBar extends StatelessWidget {
 
   const CrewAppBar({
     super.key,
-    required this.title,
+    this.title,
     this.onLeadingPressed,
     this.leadingIcon = Icons.arrow_back_rounded,
     this.leadingSemanticLabel = 'Indietro',
@@ -157,7 +151,7 @@ class CrewAppBar extends StatelessWidget {
 
   const CrewAppBar.flow({
     super.key,
-    required this.title,
+    required String this.title,
     required String this.flowContextLabel,
     required List<String> this.flowSteps,
     required this.currentStepIndex,
@@ -168,79 +162,99 @@ class CrewAppBar extends StatelessWidget {
        statusChip = null;
 
   @override
+  Size get preferredSize {
+    final hasTitle = title != null && title!.isNotEmpty;
+    final hasFlow = flowSteps != null && flowSteps!.isNotEmpty;
+    if (!hasTitle && statusChip == null && !hasFlow) {
+      return const Size.fromHeight(72);
+    }
+    var height = 80.0;
+    if (statusChip != null) height += 38;
+    if (hasTitle) height += 42;
+    if (hasFlow) height += 36;
+    return Size.fromHeight(height);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final crew = Theme.of(context).extension<CrewColors>() ?? CrewColors.dark;
     final isFlow = flowSteps != null;
+    final hasTitle = title != null && title!.isNotEmpty;
 
-    return CrewGlass(
-      borderRadius: CasacrewRadius.brPanel,
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              CrewIconButton(
-                icon: leadingIcon,
-                semanticLabel: leadingSemanticLabel,
-                onPressed: onLeadingPressed,
-              ),
-              if (flowContextLabel != null) ...[
-                const SizedBox(width: 10),
-                Expanded(child: CrewText.bodyMedium(flowContextLabel!)),
-              ] else ...[
-                const Spacer(),
-                for (var i = 0; i < actions.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 10),
-                  actions[i],
-                ],
-              ],
-            ],
-          ),
-          const SizedBox(height: 10),
-          if (statusChip != null) ...[
-            statusChip!,
-            const SizedBox(height: 6),
-          ],
-          CrewText.headlineSmall(title),
-          if (isFlow && flowSteps!.isNotEmpty) ...[
-            const SizedBox(height: 10),
+    return SafeArea(
+      bottom: false,
+      child: CrewGlass(
+        borderRadius: CasacrewRadius.brPanel,
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
             Row(
               children: [
-                for (var i = 0; i < flowSteps!.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 6),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: i <= currentStepIndex
-                                ? crew.link
-                                : scheme.outlineVariant,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        CrewText.labelSmall(
-                          flowSteps![i],
-                          color: i == currentStepIndex
-                              ? scheme.onSurface
-                              : crew.textSecondary,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
+                CrewIconButton(
+                  icon: leadingIcon,
+                  semanticLabel: leadingSemanticLabel,
+                  onPressed: onLeadingPressed,
+                ),
+                if (flowContextLabel != null) ...[
+                  const SizedBox(width: 10),
+                  Expanded(child: CrewText.bodyMedium(flowContextLabel!)),
+                ] else ...[
+                  const Spacer(),
+                  for (var i = 0; i < actions.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 10),
+                    actions[i],
+                  ],
                 ],
               ],
             ),
+            if (statusChip != null) ...[
+              const SizedBox(height: 10),
+              statusChip!,
+            ],
+            if (hasTitle) ...[
+              SizedBox(height: statusChip != null ? 6 : 10),
+              CrewText.headlineSmall(title!),
+            ],
+            if (isFlow && flowSteps!.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  for (var i = 0; i < flowSteps!.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 6),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: i <= currentStepIndex
+                                  ? crew.link
+                                  : scheme.outlineVariant,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          CrewText.labelSmall(
+                            flowSteps![i],
+                            color: i == currentStepIndex
+                                ? scheme.onSurface
+                                : crew.textSecondary,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

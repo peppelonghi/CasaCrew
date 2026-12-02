@@ -14,6 +14,9 @@ class DraftDto implements RemoteRow {
     required this.id,
     required this.caption,
     required this.format,
+    this.kind = 'property',
+    this.topic,
+    this.body,
     this.channels = const [],
     this.placement,
     this.imagePath,
@@ -43,6 +46,7 @@ class DraftDto implements RemoteRow {
     this.brandName,
     this.brandRole,
     this.brandContact,
+    this.signatureText,
     this.portraitUrl,
     this.portraitScale,
     this.portraitX,
@@ -63,6 +67,16 @@ class DraftDto implements RemoteRow {
 
   /// `quadrato`, `verticale` o `storia`.
   final String format;
+
+  /// `property` o `topic`.
+  final String kind;
+
+  /// `curiosita`, `consigli_vendita`, `consigli_acquisto` o null.
+  final String? topic;
+
+  /// Testo breve sulla grafica (solo `topic`).
+  final String? body;
+
   final List<String> channels;
 
   /// `feed`, `story` o null.
@@ -117,6 +131,8 @@ class DraftDto implements RemoteRow {
   final String? brandRole;
   @JsonKey(name: 'brand_contact')
   final String? brandContact;
+  @JsonKey(name: 'signature_text')
+  final String? signatureText;
   @JsonKey(name: 'portrait_url')
   final String? portraitUrl;
   @JsonKey(name: 'portrait_scale')

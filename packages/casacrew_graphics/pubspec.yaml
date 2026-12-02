@@ -13,7 +13,8 @@ dependencies:
     sdk: flutter
   casacrew_common:
     path: ../casacrew_common
-  google_fonts: ^8.2.0
+  casacrew_domain:
+    path: ../casacrew_domain
   image: ^4.13.1
   screenshot: ^3.0.0
 
@@ -25,3 +26,22 @@ dev_dependencies:
 flutter:
   assets:
     - assets/demo/
+  # Gli stessi font della vecchia app, con metriche identiche agli originali:
+  # Helvetica/Arial → Liberation Sans, Georgia → Gelasio, Courier New →
+  # Liberation Mono. Licenze in assets/fonts/. Pesi 400 e 700.
+  fonts:
+    - family: CrewSans
+      fonts:
+        - asset: assets/fonts/LiberationSans-Regular.ttf
+        - asset: assets/fonts/LiberationSans-Bold.ttf
+          weight: 700
+    - family: CrewSerif
+      fonts:
+        - asset: assets/fonts/Gelasio-Regular.ttf
+        - asset: assets/fonts/Gelasio-Bold.ttf
+          weight: 700
+    - family: CrewMono
+      fonts:
+        - asset: assets/fonts/LiberationMono-Regular.ttf
+        - asset: assets/fonts/LiberationMono-Bold.ttf
+          weight: 700

@@ -17,6 +17,7 @@ workspace:
   - packages/features/debug
   - packages/features/sign_in
   - packages/features/home
+  - packages/features/profile
   # MASON: workspace-members
 
 environment:
@@ -58,6 +59,8 @@ dependencies:
     path: packages/features/sign_in
   casacrew_home:
     path: packages/features/home
+  casacrew_profile:
+    path: packages/features/profile
   # MASON: feature-deps
 
 dev_dependencies:

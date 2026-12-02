@@ -1,5 +1,24 @@
 import 'package:flutter/painting.dart';
 
+/// I font dei template, gli stessi tre della vecchia app. Sono dentro l'app
+/// (`assets/fonts/`) con metriche identiche agli originali di sistema, così
+/// la grafica e la misura dei testi sono uguali su ogni dispositivo.
+enum GraphicFont {
+  /// Helvetica / Arial → Liberation Sans.
+  sans('CrewSans'),
+
+  /// Georgia → Gelasio.
+  serif('CrewSerif'),
+
+  /// Courier New → Liberation Mono.
+  mono('CrewMono');
+
+  const GraphicFont(this.family);
+
+  /// Famiglia dichiarata nel pubspec di `casacrew_graphics`.
+  final String family;
+}
+
 /// Layouts rendered by `casacrew_graphics`.
 enum TemplateLayout { signature, band, classic }
 
@@ -14,7 +33,7 @@ class TemplateStyle {
     required this.paper,
     required this.ink,
     required this.accent,
-    required this.fontFamily,
+    required this.font,
     required this.titleSize,
   });
 
@@ -23,7 +42,6 @@ class TemplateStyle {
   final Color ink;
   final Color accent;
 
-  /// Nome di un font Google (caricato con google_fonts).
-  final String fontFamily;
+  final GraphicFont font;
   final double titleSize;
 }

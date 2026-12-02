@@ -21,6 +21,12 @@ class StudioDraftIdsSynced extends StudioIntent {
   const StudioDraftIdsSynced(this.existingIds);
 }
 
+class StudioSignatureSynced extends StudioIntent {
+  final DraftSignature? signature;
+
+  const StudioSignatureSynced(this.signature);
+}
+
 class StudioRefreshRequested extends StudioIntent {
   final Completer<void>? completer;
 
@@ -47,6 +53,11 @@ class StudioSectionChanged extends StudioIntent {
 
 class StudioDemoDataRequested extends StudioIntent {
   const StudioDemoDataRequested();
+}
+
+/// "Le mie bozze social →": va al tab Bozze.
+class StudioOpenDraftsRequested extends StudioIntent {
+  const StudioOpenDraftsRequested();
 }
 
 class StudioImportRequested extends StudioIntent {
@@ -155,6 +166,11 @@ class StudioDemoSignatureRequested extends StudioIntent {
   const StudioDemoSignatureRequested();
 }
 
+/// "Prova l'altra versione del logo Platinum".
+class StudioOtherPlatinumLogoRequested extends StudioIntent {
+  const StudioOtherPlatinumLogoRequested();
+}
+
 class StudioPortraitRemoved extends StudioIntent {
   const StudioPortraitRemoved();
 }
@@ -179,7 +195,10 @@ class StudioExportFormatChanged extends StudioIntent {
 
 class StudioExportRequested extends StudioIntent {
   final GraphicCopy? copy;
-  const StudioExportRequested({this.copy});
+
+  /// Scelto nel pannello "Come vuoi scaricare?". Null: quello dello stato.
+  final GraphicExportFormat? format;
+  const StudioExportRequested({this.copy, this.format});
 }
 
 class StudioCopyPostDataRequested extends StudioIntent {
@@ -200,6 +219,18 @@ class StudioSaveDraftRequested extends StudioIntent {
   });
 }
 
+/// Da Bozze: aprire una bozza ([draft]) o iniziare una nuova grafica (null).
+class StudioOpenRequested extends StudioIntent {
+  final Draft? draft;
+  const StudioOpenRequested(this.draft);
+}
+
+/// L'utente ha confermato di sostituire il lavoro corrente.
+class StudioOpenConfirmed extends StudioIntent {
+  final Draft? draft;
+  const StudioOpenConfirmed(this.draft);
+}
+
 sealed class StudioEffect implements UiEffect {
   const StudioEffect();
 }
@@ -208,22 +239,13 @@ class ShowSocialPostComposerEffect extends StudioEffect {
   const ShowSocialPostComposerEffect();
 }
 
-class ShowExportFeedbackEffect extends StudioEffect {
-  final bool success;
-
-  const ShowExportFeedbackEffect({required this.success});
-}
-
-class ShowPostValidationErrorEffect extends StudioEffect {
-  final PostValidationError error;
-
-  const ShowPostValidationErrorEffect(this.error);
-}
-
-class ShowNumberValidationErrorEffect extends StudioEffect {
-  const ShowNumberValidationErrorEffect();
-}
-
 class CopyPostDataToClipboardEffect extends StudioEffect {
   const CopyPostDataToClipboardEffect();
+}
+
+/// Chiede conferma prima di sostituire il lavoro corrente con [draft]
+/// (o con una nuova grafica se null).
+class ConfirmReplaceWorkEffect extends StudioEffect {
+  final Draft? draft;
+  const ConfirmReplaceWorkEffect(this.draft);
 }

@@ -10,6 +10,9 @@ DraftDto _$DraftDtoFromJson(Map<String, dynamic> json) => DraftDto(
   id: json['id'] as String,
   caption: json['caption'] as String,
   format: json['format'] as String,
+  kind: json['kind'] as String? ?? 'property',
+  topic: json['topic'] as String?,
+  body: json['body'] as String?,
   channels:
       (json['channels'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const [],
@@ -41,6 +44,7 @@ DraftDto _$DraftDtoFromJson(Map<String, dynamic> json) => DraftDto(
   brandName: json['brand_name'] as String?,
   brandRole: json['brand_role'] as String?,
   brandContact: json['brand_contact'] as String?,
+  signatureText: json['signature_text'] as String?,
   portraitUrl: json['portrait_url'] as String?,
   portraitScale: (json['portrait_scale'] as num?)?.toDouble(),
   portraitX: (json['portrait_x'] as num?)?.toDouble(),
@@ -55,6 +59,9 @@ DraftDto _$DraftDtoFromJson(Map<String, dynamic> json) => DraftDto(
 Map<String, dynamic> _$DraftDtoToJson(DraftDto instance) => <String, dynamic>{
   'caption': instance.caption,
   'format': instance.format,
+  'kind': instance.kind,
+  'topic': instance.topic,
+  'body': instance.body,
   'channels': instance.channels,
   'placement': instance.placement,
   'image_path': instance.imagePath,
@@ -84,6 +91,7 @@ Map<String, dynamic> _$DraftDtoToJson(DraftDto instance) => <String, dynamic>{
   'brand_name': instance.brandName,
   'brand_role': instance.brandRole,
   'brand_contact': instance.brandContact,
+  'signature_text': instance.signatureText,
   'portrait_url': instance.portraitUrl,
   'portrait_scale': instance.portraitScale,
   'portrait_x': instance.portraitX,

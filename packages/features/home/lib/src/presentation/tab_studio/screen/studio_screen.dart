@@ -5,6 +5,8 @@ import 'package:casacrew_home/l10n/home_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../studio_shared/replace_work_dialog.dart';
+import '../../studio_shared/studio_social_post_sheet.dart';
 import '../event/studio_event.dart';
 import '../uimodel/studio_enum_l10n.dart';
 import '../uimodel/studio_state.dart';
@@ -14,7 +16,6 @@ import 'sections/studio_import_section.dart';
 import 'sections/studio_preview_section.dart';
 import 'sections/studio_property_section.dart';
 import 'sections/studio_signature_section.dart';
-import 'sections/studio_social_post_sheet.dart';
 import 'sections/studio_template_section.dart';
 
 class StudioScreen
@@ -45,10 +46,10 @@ class StudioScreen
       case ShowSocialPostComposerEffect():
         final l10n = HomeLocalizations.of(context)!;
         final data = viewModel.state.data ?? const StudioData();
-        final copy = studioGraphicSpec(data, l10n: l10n)?.copy;
+        final spec = studioGraphicSpec(data, l10n: l10n);
         showStudioSocialPostComposer(
           context,
-          data: data,
+          spec: spec,
           initialCaption: data.socialCaption(l10n),
           onSaveDraft: ({
             required caption,
@@ -59,42 +60,7 @@ class StudioScreen
               caption: caption,
               channels: channels,
               placement: placement,
-              copy: copy,
-            ),
-          ),
-        );
-      case ShowExportFeedbackEffect(:final success):
-        final l10n = HomeLocalizations.of(context)!;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              success ? l10n.studioExportSuccess : l10n.studioExportError,
-            ),
-          ),
-        );
-      case ShowPostValidationErrorEffect(:final error):
-        final l10n = HomeLocalizations.of(context)!;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(error.label(l10n)),
-            action: SnackBarAction(
-              label: l10n.studioGoToTemplateAction,
-              onPressed: () => viewModel.dispatch(
-                const StudioSectionChanged(StudioSection.template),
-              ),
-            ),
-          ),
-        );
-      case ShowNumberValidationErrorEffect():
-        final l10n = HomeLocalizations.of(context)!;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.studioErrNumbersSummary),
-            action: SnackBarAction(
-              label: l10n.studioGoToPropertyAction,
-              onPressed: () => viewModel.dispatch(
-                const StudioSectionChanged(StudioSection.property),
-              ),
+              copy: spec?.copy,
             ),
           ),
         );
@@ -102,8 +68,11 @@ class StudioScreen
         final l10n = HomeLocalizations.of(context)!;
         final data = viewModel.state.data ?? const StudioData();
         Clipboard.setData(ClipboardData(text: data.socialCaption(l10n)));
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.studioPostDataCopied)),
+      case ConfirmReplaceWorkEffect(:final draft):
+        showReplaceWorkDialog(
+          context,
+          opening: draft != null,
+          onConfirm: () => viewModel.dispatch(StudioOpenConfirmed(draft)),
         );
     }
   }
@@ -148,15 +117,30 @@ class _StudioContent extends StatelessWidget {
     ),
   );
 
+  Widget _buildSubjectPart() => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        StudioImportCard(
+          data: data,
+          isLoading: isLoading,
+          onIntent: onIntent,
+        ),
+        // "Usa questo immobile anche negli altri servizi": nascosto finché
+        // non c'è il tab Team che lo usa.
+        const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
+        StudioPropertySection(
+          data: data,
+          isLoading: isLoading,
+          onIntent: onIntent,
+        ),
+      ],
+    );
+
   Widget _buildSegmented(HomeLocalizations l10n) =>
       CrewSegmentedControl<StudioSection>(
         selected: data.selectedSection,
         onChanged: (section) => onIntent(StudioSectionChanged(section)),
         options: [
-          CrewOptionItem(
-            value: StudioSection.property,
-            label: l10n.studioSegProperty,
-          ),
           CrewOptionItem(
             value: StudioSection.template,
             label: l10n.studioSegTemplate,
@@ -169,11 +153,6 @@ class _StudioContent extends StatelessWidget {
       );
 
   Widget _buildSectionBody() => switch (data.selectedSection) {
-    StudioSection.property => StudioPropertySection(
-      data: data,
-      isLoading: isLoading,
-      onIntent: onIntent,
-    ),
     StudioSection.template => StudioTemplateSection(
       data: data,
       onIntent: onIntent,
@@ -211,18 +190,7 @@ class _StudioContent extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        StudioImportCard(
-                          data: data,
-                          isLoading: isLoading,
-                          onIntent: onIntent,
-                        ),
-                        const SizedBox(
-                          height: CasacrewSpacing.kCasacrewSpacingM,
-                        ),
-                        StudioSyncCard(
-                          syncWithTeam: data.syncWithTeam,
-                          onChanged: (v) => onIntent(StudioSyncChanged(v)),
-                        ),
+                        _buildSubjectPart(),
                         const SizedBox(
                           height: CasacrewSpacing.kCasacrewSpacingM,
                         ),
@@ -248,16 +216,7 @@ class _StudioContent extends StatelessWidget {
             children: [
               _buildHeader(l10n),
               const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
-              StudioImportCard(
-                data: data,
-                isLoading: isLoading,
-                onIntent: onIntent,
-              ),
-              const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
-              StudioSyncCard(
-                syncWithTeam: data.syncWithTeam,
-                onChanged: (v) => onIntent(StudioSyncChanged(v)),
-              ),
+              _buildSubjectPart(),
               const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
               _buildSegmented(l10n),
               const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),

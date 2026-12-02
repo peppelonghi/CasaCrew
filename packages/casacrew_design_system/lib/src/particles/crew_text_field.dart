@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../atomic/crew_text.dart';
@@ -24,6 +26,7 @@ class CrewTextField extends StatefulWidget {
   final TextInputAction? textInputAction;
   final Iterable<String>? autofillHints;
   final ValueChanged<String>? onChanged;
+  final Duration debounceDuration;
   final VoidCallback? onTap;
   final int maxLines;
   final int? maxLength;
@@ -46,6 +49,7 @@ class CrewTextField extends StatefulWidget {
     this.textInputAction,
     this.autofillHints,
     this.onChanged,
+    this.debounceDuration = const Duration(milliseconds: 300),
     this.onTap,
     this.maxLines = 1,
     this.maxLength,
@@ -58,6 +62,7 @@ class CrewTextField extends StatefulWidget {
 
 class _CrewTextFieldState extends State<CrewTextField> {
   late bool _obscured = widget.isPassword || widget.obscureText;
+  Timer? _debounce;
 
   @override
   void didUpdateWidget(covariant CrewTextField oldWidget) {
@@ -65,6 +70,26 @@ class _CrewTextFieldState extends State<CrewTextField> {
     if (oldWidget.obscureText != widget.obscureText && !widget.isPassword) {
       _obscured = widget.obscureText;
     }
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _handleChanged(String value) {
+    final onChanged = widget.onChanged;
+    if (onChanged == null) return;
+    if (widget.debounceDuration <= Duration.zero) {
+      onChanged(value);
+      return;
+    }
+    _debounce?.cancel();
+    _debounce = Timer(widget.debounceDuration, () {
+      if (!mounted) return;
+      widget.onChanged?.call(value);
+    });
   }
 
   @override
@@ -109,7 +134,7 @@ class _CrewTextFieldState extends State<CrewTextField> {
           keyboardType: widget.keyboardType,
           textInputAction: widget.textInputAction,
           autofillHints: widget.autofillHints,
-          onChanged: widget.onChanged,
+          onChanged: widget.onChanged == null ? null : _handleChanged,
           onTap: widget.onTap,
           maxLines: widget.isPassword ? 1 : widget.maxLines,
           maxLength: widget.maxLength,

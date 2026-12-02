@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../domain/models/agent_brand.dart';
@@ -7,9 +8,9 @@ import '../../domain/models/graphic_copy.dart';
 import '../../domain/models/graphic_settings.dart';
 import '../../domain/models/graphic_template.dart';
 import '../../domain/models/listing_data.dart';
-import '../../domain/models/post_settings.dart';
 import '../theme/graphic_theme.dart';
 import 'graphic_parts.dart';
+import 'graphic_text_fit.dart';
 
 /// Layout "Platinum classico" disegnato con widget.
 ///
@@ -43,7 +44,7 @@ class PlatinumClassicGraphic extends StatelessWidget {
   final AgentBrand brand;
   final GraphicSettings settings;
   final ImageProvider photo;
-  final PostSettings? post;
+  final PropertyPost? post;
 
   /// Immagine decorativa che sporge sopra la fascia (la vecchia mongolfiera).
   final ImageProvider? badge;
@@ -68,9 +69,12 @@ class PlatinumClassicGraphic extends StatelessWidget {
 
     final p = post;
     final heading = copy.heading;
-    final showPrice = settings.showPrice && p?.kind != PostKind.sold;
+    // Un argomento non ha prezzo né dati dell'immobile.
+    final showPrice = settings.showPrice && p is! SoldPost;
     final price = showPrice ? copy.formattedPrice : '';
-    final facts = settings.showFacts ? copy.facts : const <String>[];
+    final facts = settings.showFacts
+        ? copy.facts
+        : const <String>[];
     // Nel quadrato la fascia è più bassa: si alza l'inizio dei dati.
     final tall = footer >= 400;
 
@@ -87,8 +91,13 @@ class PlatinumClassicGraphic extends StatelessWidget {
             child: brand.logo != null
                 ? Image(image: brand.logo!, fit: BoxFit.contain)
                 : FitLine(
-                    brand.name.isEmpty ? 'IL TUO LOGO' : brand.name.toUpperCase(),
-                    style(30, bold: true).copyWith(color: brand.logoOnDark ? white : blue),
+                    brand.name.isEmpty
+                        ? 'IL TUO LOGO'
+                        : brand.name.toUpperCase(),
+                    style(
+                      30,
+                      bold: true,
+                    ).copyWith(color: brand.logoOnDark ? white : blue),
                   ),
           ),
           Expanded(
@@ -97,7 +106,10 @@ class PlatinumClassicGraphic extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  FitLine(heading, style(p?.kind == PostKind.openHouse ? 68 : 48, bold: true)),
+                  FitLine(
+                    heading,
+                    style(p is OpenHousePost ? 68 : 48, bold: true),
+                  ),
                   if (copy.openHouseDetail.isNotEmpty) ...[
                     const SizedBox(height: 14),
                     FitLine(copy.openHouseDetail, style(30)),
@@ -152,7 +164,17 @@ class PlatinumClassicGraphic extends StatelessWidget {
       ),
     );
 
-    final titleSize = (template.titleSize * .72).roundToDouble();
+    final boxes = graphicTextBoxes(
+      template,
+      canvasWidth: size.width,
+      hasPortrait: hasPortrait,
+    );
+    final titleText = graphicTitleText(data.title);
+    final fit = fitGraphicText(
+      template,
+      boxes,
+      title: titleText,
+    );
     final titleColumn = SizedBox(
       width: hasPortrait ? 335 : 760,
       child: Padding(
@@ -161,13 +183,14 @@ class PlatinumClassicGraphic extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              (data.title.isEmpty ? 'Il tuo immobile' : data.title).toUpperCase(),
-              style: style(titleSize, bold: true).copyWith(height: 51 / titleSize),
-              maxLines: 2,
+              titleText,
+              style: boxes.title.style(template, fit.titleSize),
+              maxLines: boxes.title.maxLines,
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 6),
-            if (data.area.isNotEmpty) FitLine(data.area, style(27, bold: true)),
+            if (data.area.isNotEmpty)
+              FitLine(data.area, style(27, bold: true)),
             if (data.city.isNotEmpty) ...[
               const SizedBox(height: 6),
               FitLine(data.city, style(27, bold: true)),
@@ -177,7 +200,8 @@ class PlatinumClassicGraphic extends StatelessWidget {
               FitLine('RIF: ${data.reference}', style(23)),
               const SizedBox(height: 14),
             ],
-            if (brand.name.isNotEmpty) FitLine(brand.name, style(31, bold: true)),
+            if (brand.name.isNotEmpty)
+              FitLine(brand.name, style(31, bold: true)),
             if (brand.role.isNotEmpty) ...[
               const SizedBox(height: 6),
               FitLine(brand.role, style(21)),
@@ -220,14 +244,20 @@ class PlatinumClassicGraphic extends StatelessWidget {
             child: Stack(
               clipBehavior: Clip.hardEdge,
               children: [
-                Positioned.fill(child: Column(children: [header, photoArea, band])),
+                Positioned.fill(
+                  child: Column(children: [header, photoArea, band]),
+                ),
                 if (badge != null)
                   Positioned(
                     left: 12,
                     top: size.height - footer - 142,
                     width: 202,
                     height: 222,
-                    child: Image(image: badge!, fit: BoxFit.contain, alignment: Alignment.bottomCenter),
+                    child: Image(
+                      image: badge!,
+                      fit: BoxFit.contain,
+                      alignment: Alignment.bottomCenter,
+                    ),
                   ),
                 if (hasPortrait)
                   PortraitBox(

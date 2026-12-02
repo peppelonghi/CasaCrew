@@ -5,11 +5,19 @@ import 'package:equatable/equatable.dart';
 
 import 'social_publish_type.dart';
 
+part 'draft_subject.dart';
+part 'draft_layout.dart';
+part 'draft_signature.dart';
+part 'draft_issue.dart';
+
 /// Dove si vorrà pubblicare la bozza.
 enum DraftChannel { instagram, facebook }
 
 /// Formato della grafica della bozza.
 enum DraftFormat { square, vertical, story }
+
+/// Da cosa parte la bozza nello Studio. Si ricava da [Draft.subject].
+enum DraftKind { property, topic }
 
 /// A che punto è la bozza rispetto al server.
 enum DraftSyncState {
@@ -26,47 +34,19 @@ enum DraftSyncState {
   rejected,
 }
 
-/// Bozza social: grafica, dati immobile, template, opzioni post e firma agente.
+/// Bozza social: il soggetto (immobile o argomento) più la parte comune
+/// (grafica, impaginazione, firma, didascalia e canali).
 class Draft extends Equatable {
   const Draft({
     required this.id,
     required this.caption,
     required this.format,
+    required this.subject,
+    this.layout = const DraftLayout(),
+    this.signature = const DraftSignature(),
     this.channels = const {},
     this.placement,
     this.image,
-    this.title,
-    this.contract,
-    this.city,
-    this.area,
-    this.sqm,
-    this.rooms,
-    this.baths,
-    this.price,
-    this.pricePeriod,
-    this.energyClass,
-    this.referenceCode,
-    this.coverImageUrl,
-    this.importedSourceUrl,
-    this.templateId,
-    this.cropX,
-    this.cropY,
-    this.showPrice,
-    this.showFacts,
-    this.postKind,
-    this.openHouseDate,
-    this.openHouseStart,
-    this.openHouseEnd,
-    this.soldInDays,
-    this.brandName,
-    this.brandRole,
-    this.brandContact,
-    this.portraitUrl,
-    this.portraitScale,
-    this.portraitX,
-    this.portraitY,
-    this.logoUrl,
-    this.logoOnDark,
     this.editedAt,
     this.syncState = DraftSyncState.pending,
     this.syncIssueReason,
@@ -77,52 +57,22 @@ class Draft extends Equatable {
   /// Didascalia, 1–2200 caratteri.
   final String caption;
   final DraftFormat format;
+
+  /// Immobile o argomento: decide la prima parte dello Studio.
+  final DraftSubject subject;
+
+  /// Template e inquadratura.
+  final DraftLayout layout;
+
+  /// Firma dell'agente.
+  final DraftSignature signature;
+
   final Set<DraftChannel> channels;
   final SocialPublishType? placement;
 
   /// La grafica salvata sul dispositivo. `null` per una bozza arrivata da un
   /// altro dispositivo: l'immagine è sul server.
   final Uint8List? image;
-
-  // ── Immobile ──────────────────────────────────────────────────────────────
-  final String? title;
-  final ListingContract? contract;
-  final String? city;
-  final String? area;
-  final String? sqm;
-  final String? rooms;
-  final String? baths;
-  final String? price;
-  final PricePeriod? pricePeriod;
-  final String? energyClass;
-  final String? referenceCode;
-  final String? coverImageUrl;
-  final String? importedSourceUrl;
-
-  // ── Grafica & template ────────────────────────────────────────────────────
-  final String? templateId;
-  final double? cropX;
-  final double? cropY;
-  final bool? showPrice;
-  final bool? showFacts;
-
-  // ── Opzioni post ──────────────────────────────────────────────────────────
-  final String? postKind;
-  final DateTime? openHouseDate;
-  final String? openHouseStart;
-  final String? openHouseEnd;
-  final String? soldInDays;
-
-  // ── Firma / Brand ─────────────────────────────────────────────────────────
-  final String? brandName;
-  final String? brandRole;
-  final String? brandContact;
-  final String? portraitUrl;
-  final double? portraitScale;
-  final double? portraitX;
-  final double? portraitY;
-  final String? logoUrl;
-  final bool? logoOnDark;
 
   /// Ultima modifica (ordine dell'elenco).
   final DateTime? editedAt;
@@ -131,84 +81,64 @@ class Draft extends Equatable {
   /// Per [DraftSyncState.rejected]: la regola del server violata.
   final String? syncIssueReason;
 
+  DraftKind get kind => switch (subject) {
+        PropertySubject() => DraftKind.property,
+        TopicSubject() => DraftKind.topic,
+      };
+
+  /// Titolo sulla grafica, per entrambi i soggetti.
+  String get title => switch (subject) {
+        PropertySubject(:final title) => title,
+        TopicSubject(:final title) => title,
+      };
+
+  /// La foto del soggetto (ogni ramo ha la sua).
+  String? get coverImageUrl => switch (subject) {
+        PropertySubject(:final coverImageUrl) => coverImageUrl,
+        TopicSubject(:final coverImageUrl) => coverImageUrl,
+      };
+
+  /// Cosa manca o non va per scaricare o salvare. Vuota se la bozza è a posto.
+  List<DraftIssue> get issues => subject.validate();
+
+  bool get isValid => issues.isEmpty;
+
+  /// La stessa bozza con un soggetto dell'altro tipo. Il nuovo soggetto parte
+  /// con titolo e foto del precedente; restano impaginazione, firma,
+  /// didascalia e canali. Gli altri dati del soggetto precedente si perdono.
+  /// Con lo stesso tipo non cambia nulla.
+  Draft switchTo(DraftKind kind) {
+    if (kind == this.kind) return this;
+    return copyWith(
+      subject: switch (kind) {
+        DraftKind.property =>
+          PropertySubject(title: title, coverImageUrl: coverImageUrl),
+        DraftKind.topic =>
+          TopicSubject(title: title, coverImageUrl: coverImageUrl),
+      },
+    );
+  }
+
   Draft copyWith({
     String? caption,
     DraftFormat? format,
+    DraftSubject? subject,
+    DraftLayout? layout,
+    DraftSignature? signature,
     Set<DraftChannel>? channels,
     SocialPublishType? placement,
     Uint8List? image,
-    String? title,
-    ListingContract? contract,
-    String? city,
-    String? area,
-    String? sqm,
-    String? rooms,
-    String? baths,
-    String? price,
-    PricePeriod? pricePeriod,
-    String? energyClass,
-    String? referenceCode,
-    String? coverImageUrl,
-    String? importedSourceUrl,
-    String? templateId,
-    double? cropX,
-    double? cropY,
-    bool? showPrice,
-    bool? showFacts,
-    String? postKind,
-    DateTime? openHouseDate,
-    String? openHouseStart,
-    String? openHouseEnd,
-    String? soldInDays,
-    String? brandName,
-    String? brandRole,
-    String? brandContact,
-    String? portraitUrl,
-    double? portraitScale,
-    double? portraitX,
-    double? portraitY,
-    String? logoUrl,
-    bool? logoOnDark,
   }) =>
       Draft(
         id: id,
         caption: caption ?? this.caption,
         format: format ?? this.format,
+        subject: subject ?? this.subject,
+        layout: layout ?? this.layout,
+        signature: signature ?? this.signature,
         channels: channels ?? this.channels,
         placement: placement ?? this.placement,
         image: image ?? this.image,
-        title: title ?? this.title,
-        contract: contract ?? this.contract,
-        city: city ?? this.city,
-        area: area ?? this.area,
-        sqm: sqm ?? this.sqm,
-        rooms: rooms ?? this.rooms,
-        baths: baths ?? this.baths,
-        price: price ?? this.price,
-        pricePeriod: pricePeriod ?? this.pricePeriod,
-        energyClass: energyClass ?? this.energyClass,
-        referenceCode: referenceCode ?? this.referenceCode,
-        coverImageUrl: coverImageUrl ?? this.coverImageUrl,
-        importedSourceUrl: importedSourceUrl ?? this.importedSourceUrl,
-        templateId: templateId ?? this.templateId,
-        cropX: cropX ?? this.cropX,
-        cropY: cropY ?? this.cropY,
-        showPrice: showPrice ?? this.showPrice,
-        showFacts: showFacts ?? this.showFacts,
-        postKind: postKind ?? this.postKind,
-        openHouseDate: openHouseDate ?? this.openHouseDate,
-        openHouseStart: openHouseStart ?? this.openHouseStart,
-        openHouseEnd: openHouseEnd ?? this.openHouseEnd,
-        soldInDays: soldInDays ?? this.soldInDays,
-        brandName: brandName ?? this.brandName,
-        brandRole: brandRole ?? this.brandRole,
-        brandContact: brandContact ?? this.brandContact,
-        portraitUrl: portraitUrl ?? this.portraitUrl,
-        portraitScale: portraitScale ?? this.portraitScale,
-        portraitX: portraitX ?? this.portraitX,
-        portraitY: portraitY ?? this.portraitY,
-        logoUrl: logoUrl ?? this.logoUrl,
-        logoOnDark: logoOnDark ?? this.logoOnDark,
         editedAt: editedAt,
         syncState: syncState,
         syncIssueReason: syncIssueReason,
@@ -219,41 +149,12 @@ class Draft extends Equatable {
         id,
         caption,
         format,
+        subject,
+        layout,
+        signature,
         channels,
         placement,
         image,
-        title,
-        contract,
-        city,
-        area,
-        sqm,
-        rooms,
-        baths,
-        price,
-        pricePeriod,
-        energyClass,
-        referenceCode,
-        coverImageUrl,
-        importedSourceUrl,
-        templateId,
-        cropX,
-        cropY,
-        showPrice,
-        showFacts,
-        postKind,
-        openHouseDate,
-        openHouseStart,
-        openHouseEnd,
-        soldInDays,
-        brandName,
-        brandRole,
-        brandContact,
-        portraitUrl,
-        portraitScale,
-        portraitX,
-        portraitY,
-        logoUrl,
-        logoOnDark,
         editedAt,
         syncState,
         syncIssueReason,

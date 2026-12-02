@@ -1,8 +1,6 @@
 import 'package:casacrew_design_system/casacrew_design_system.dart';
-import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_home/l10n/home_localizations.dart';
 import 'package:flutter/material.dart';
-import '../../tab_studio/uimodel/studio_enum_l10n.dart';
 import '../event/draft_event.dart';
 import '../uimodel/draft_state.dart';
 import '../uimodel/draft_ui_models.dart';
@@ -86,8 +84,9 @@ class _DraftContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = HomeLocalizations.of(context)!;
+    final filteredDrafts = data.filteredDrafts;
     final uiDrafts = [
-      for (final draft in data.drafts) _toUiModel(draft, l10n),
+      for (final draft in filteredDrafts) draft.toUiModel(l10n),
     ];
 
     final header = CrewHomeHeader(
@@ -101,21 +100,43 @@ class _DraftContent extends StatelessWidget {
       status: data.status,
       drafts: uiDrafts,
       isGrid: isWide,
+      filterBar: CrewFilterChips<DraftKindFilter>(
+        options: [
+          CrewOptionItem(
+            value: DraftKindFilter.all,
+            label: l10n.bozzeFilterAll,
+          ),
+          CrewOptionItem(
+            value: DraftKindFilter.property,
+            label: l10n.bozzeFilterProperty,
+          ),
+          CrewOptionItem(
+            value: DraftKindFilter.topic,
+            label: l10n.bozzeFilterTopic,
+          ),
+        ],
+        selected: {data.filter},
+        onToggle: (filter) => onIntent(DraftFilterChanged(filter)),
+      ),
+      filteredEmpty: switch (data.filter) {
+        DraftKindFilter.all => null,
+        DraftKindFilter.property => CrewEmptyState(
+          icon: Icons.home_work_outlined,
+          title: l10n.bozzeEmptyPropertyTitle,
+          message: l10n.bozzeEmptyPropertyMessage,
+        ),
+        DraftKindFilter.topic => CrewEmptyState(
+          icon: Icons.article_outlined,
+          title: l10n.bozzeEmptyTopicTitle,
+          message: l10n.bozzeEmptyTopicMessage,
+        ),
+      },
       onCreateGraphic: () => onIntent(const DraftCreateGraphicRequested()),
       onRetry: () => onIntent(const DraftRefreshRequested()),
-      actionsBuilder: (index) => [
-        CrewIconButton(
-          icon: Icons.edit_outlined,
-          semanticLabel: l10n.tabStudio,
-          onPressed: () => onIntent(DraftEditRequested(data.drafts[index])),
-        ),
-        CrewIconButton(
-          icon: Icons.delete_outline,
-          semanticLabel: l10n.draftDeleteConfirm,
-          iconColor: crew.danger.fg,
-          onPressed: () =>
-              onIntent(DraftDeleteConfirmationRequested(data.drafts[index].id)),
-        ),
+      onDraftTap: (index) =>
+          onIntent(DraftEditRequested(filteredDrafts[index])),
+      actionsBuilder: (_) => [
+        Icon(Icons.chevron_right, color: crew.textSecondary),
       ],
     );
 
@@ -157,44 +178,5 @@ class _DraftContent extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  DraftUiModel _toUiModel(Draft draft, HomeLocalizations l10n) {
-    final channelsLabel = draft.channels.isEmpty
-        ? null
-        : [
-            if (draft.channels.contains(DraftChannel.instagram))
-              l10n.studioSocialInstagram,
-            if (draft.channels.contains(DraftChannel.facebook))
-              l10n.studioSocialFacebook,
-          ].join(' · ');
-    final placementLabel = draft.placement?.label(l10n);
-    final metaParts = [
-      ?channelsLabel,
-      ?placementLabel,
-      l10n.tabBozze,
-    ];
-    final editedAt = draft.editedAt;
-    final date = editedAt == null
-        ? ''
-        : '${editedAt.day.toString().padLeft(2, '0')}/'
-            '${editedAt.month.toString().padLeft(2, '0')}/'
-            '${editedAt.year}';
-    return DraftUiModel(
-      caption: draft.caption,
-      meta: metaParts.join(' · '),
-      date: date,
-      thumbnail: _draftThumbnail(draft),
-    );
-  }
-
-  ImageProvider? _draftThumbnail(Draft draft) {
-    if (draft.image != null) return MemoryImage(draft.image!);
-    final cover = draft.coverImageUrl;
-    if (cover != null &&
-        (cover.startsWith('http://') || cover.startsWith('https://'))) {
-      return NetworkImage(cover);
-    }
-    return null;
   }
 }

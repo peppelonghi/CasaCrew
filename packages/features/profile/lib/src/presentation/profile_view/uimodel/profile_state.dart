@@ -1,0 +1,3 @@
+class ProfileData {
+  const ProfileData();
+}

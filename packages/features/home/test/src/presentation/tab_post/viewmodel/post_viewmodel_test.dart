@@ -1,0 +1,534 @@
+import 'dart:async';
+import 'dart:typed_data';
+import 'dart:ui' show Color;
+
+import 'package:casacrew_core/casacrew_core.dart';
+import 'package:casacrew_domain/casacrew_domain.dart';
+import 'package:casacrew_graphics/casacrew_graphics.dart';
+import 'package:casacrew_home/src/presentation/tab_post/event/post_event.dart';
+import 'package:casacrew_home/src/presentation/tab_post/uimodel/post_state.dart';
+import 'package:casacrew_home/src/presentation/tab_post/viewmodel/post_viewmodel.dart';
+import 'package:casacrew_home/src/presentation/studio_shared/signature_edit.dart';
+import 'package:casacrew_home/src/presentation/studio_shared/studio_graphic_exporter.dart';
+import 'package:casacrew_home/src/routing/home_routing_module.dart';
+import 'package:casacrew_navigation/casacrew_navigation.dart';
+import 'package:casacrew_test_utils/casacrew_test_utils.dart';
+
+class MockGraphicTemplateRepository extends Mock
+    implements GraphicTemplateRepository {}
+
+class MockDraftRepository extends Mock implements DraftRepository {}
+
+class MockSignatureRepository extends Mock implements SignatureRepository {}
+
+class MockStudioGraphicExporter extends Mock implements StudioGraphicExporter {}
+
+const _classico = GraphicTemplate(
+  id: 'classico',
+  name: 'Classico',
+  description: '',
+  layout: GraphicTemplateLayout.classico,
+  paper: '#051b50',
+  ink: '#ffffff',
+  accent: '#e5231f',
+  fontPreset: GraphicFontPreset.sans,
+  titleSize: 68,
+);
+
+// Tab Contenuti social.
+class PostViewModelTest extends ViewModelTest<PostViewModel> {
+  late MockConnectivityService connectivity;
+  late MockDraftRepository draftRepository;
+  late MockGraphicTemplateRepository templateRepository;
+  late MockSignatureRepository signatureRepository;
+  late MockStudioGraphicExporter exporter;
+
+  Future<Result<Draft>> createCall() => draftRepository.create(
+        image: any(named: 'image'),
+        caption: any(named: 'caption'),
+        format: any(named: 'format'),
+        channels: any(named: 'channels'),
+        placement: any(named: 'placement'),
+        subject: any(named: 'subject'),
+        layout: any(named: 'layout'),
+        signature: any(named: 'signature'),
+      );
+
+  @override
+  void setUpEach() {
+    registerFallbackValue(
+      GraphicSpec(
+        template: const TemplateStyle(
+          layout: TemplateLayout.classic,
+          paper: Color(0xFF051B50),
+          ink: Color(0xFFFFFFFF),
+          accent: Color(0xFFE5231F),
+          font: GraphicFont.sans,
+          titleSize: 68,
+        ),
+        data: const ListingData(),
+        brand: const AgentBrand(),
+        settings: const GraphicSettings(),
+        photo: graphicImage(demoPropertyPhoto),
+      ),
+    );
+    registerFallbackValue(GraphicExportFormat.png);
+    registerFallbackValue(DraftFormat.vertical);
+    registerFallbackValue(DraftKind.topic);
+    registerFallbackValue(const TopicSubject());
+    registerFallbackValue(const DraftLayout());
+    registerFallbackValue(const DraftSignature());
+    registerFallbackValue(Uint8List(0));
+    connectivity = MockConnectivityService();
+    draftRepository = MockDraftRepository();
+    templateRepository = MockGraphicTemplateRepository();
+    signatureRepository = MockSignatureRepository();
+    exporter = MockStudioGraphicExporter();
+    when(() => connectivity.hasConnection()).thenAnswer((_) async => true);
+    when(() => exporter.checkText(any())).thenAnswer((_) async => null);
+    when(() => exporter.exportAndSave(any(), any()))
+        .thenAnswer((_) async => true);
+    when(() => exporter.render(any(), any()))
+        .thenAnswer((_) async => Uint8List.fromList([1, 2, 3]));
+    when(createCall).thenAnswer(
+      (_) async => const Success(
+        Draft(
+          id: 'post-1',
+          caption: 'Consigli',
+          format: DraftFormat.vertical,
+          subject: TopicSubject(title: 'Consigli'),
+        ),
+      ),
+    );
+    when(() => draftRepository.watchAll())
+        .thenAnswer((_) => const Stream.empty());
+    when(() => signatureRepository.watch(any()))
+        .thenAnswer((_) => const Stream.empty());
+    when(() => signatureRepository.save(any(), any()))
+        .thenAnswer((_) async => const Success(null));
+    when(() => templateRepository.getTemplates())
+        .thenAnswer((_) async => const Success([_classico]));
+  }
+
+  @override
+  PostViewModel createViewModel() => PostViewModel(
+        connectivity,
+        templateRepository,
+        draftRepository,
+        signatureRepository,
+        exporter,
+      );
+
+  @override
+  void tests() {
+    test('parte dai dati di prova dell\'argomento', () async {
+      await pump();
+
+      expect(vm.state.data?.draft.kind, DraftKind.topic);
+      expect(vm.state.data?.draft.subject, demoTopicSubject);
+      expect(vm.state.data?.isDemoData, isTrue);
+    });
+
+    test('InitPost carica la firma salvata da SignatureRepository', () async {
+      const saved = DraftSignature(text: 'Firma salvata social');
+      when(() => signatureRepository.watch(DraftKind.topic))
+          .thenAnswer((_) => Stream.value(const Success(saved)));
+
+      await pump();
+
+      expect(vm.state.data?.signature, saved);
+    });
+
+    test('PostSignatureChanged non salva subito ma PostSaveDraftRequested salva la firma',
+        () async {
+      await pump();
+
+      vm.dispatch(const PostSignatureChanged(SignatureEdit(text: 'Nuova firma')));
+      await pump();
+
+      verifyNever(() => signatureRepository.save(any(), any()));
+
+      vm.dispatch(const PostSaveDraftRequested(caption: 'Test'));
+      await pump();
+
+      verify(
+        () => signatureRepository.save(
+          DraftKind.topic,
+          any(that: predicate<DraftSignature>((s) => s.text == 'Nuova firma')),
+        ),
+      ).called(1);
+    });
+
+    test('PostSignatureSynced non sovrascrive le modifiche locali non ancora salvate',
+        () async {
+      const saved = DraftSignature(text: 'Firma salvata');
+      final controller = StreamController<Result<DraftSignature?>>.broadcast();
+      when(() => signatureRepository.watch(DraftKind.topic))
+          .thenAnswer((_) => controller.stream);
+
+      await pump();
+      controller.add(const Success(saved));
+      await pump();
+      expect(vm.state.data?.signature, saved);
+
+      vm.dispatch(const PostSignatureChanged(SignatureEdit(portraitUrl: '/tmp/p.png')));
+      await pump();
+
+      controller.add(const Success(saved));
+      await pump();
+
+      expect(vm.state.data?.signature.portraitUrl, '/tmp/p.png');
+      await controller.close();
+    });
+
+    test('PostDemoDataRequested mantiene la firma salvata se esiste', () async {
+      const saved = DraftSignature(text: 'Firma salvata');
+      when(() => signatureRepository.watch(DraftKind.topic))
+          .thenAnswer((_) => Stream.value(const Success(saved)));
+
+      await pump();
+      vm.dispatch(const PostDemoDataRequested());
+      await pump();
+
+      expect(vm.state.data?.signature, saved);
+    });
+
+    test('PostDemoDataRequested riporta ai dati di prova dell\'argomento', () async {
+      await pump();
+      vm.dispatch(const PostTopicChanged(title: 'Il mio titolo'));
+      await pump();
+
+      vm.dispatch(const PostDemoDataRequested());
+      await pump();
+
+      expect(vm.state.data?.draft.subject, demoTopicSubject);
+    });
+
+    test('PostTopicChanged aggiorna i campi e valida i limiti', () async {
+      await pump();
+
+      vm.dispatch(
+        PostTopicChanged(
+          topic: DraftTopic.consigliAcquisto,
+          title: 'a' * (DraftLimits.topicTitle + 1),
+          body: 'b' * (DraftLimits.topicBody + 1),
+        ),
+      );
+      await pump();
+
+      expect(vm.state.data?.topic, DraftTopic.consigliAcquisto);
+      expect(
+        vm.state.data?.issues,
+        containsAll([DraftIssue.titleTooLong, DraftIssue.bodyTooLong]),
+      );
+      expect(vm.state.data?.canDownload, isFalse);
+    });
+
+    test('con i dati di prova non salva', () async {
+      await pump();
+
+      vm.dispatch(const PostSaveDraftRequested(caption: 'Curiosità'));
+      await pump();
+
+      verifyNever(createCall);
+    });
+
+    test('salva una bozza argomento', () async {
+      await pump();
+      vm.dispatch(const PostCoverPhotoSelected('/tmp/idea.jpg'));
+      vm.dispatch(
+        const PostTopicChanged(
+          topic: DraftTopic.consigliVendita,
+          title: '5 consigli per le visite',
+          body: 'Luce, ordine, profumo.',
+        ),
+      );
+      await pump();
+
+      vm.dispatch(const PostSaveDraftRequested(caption: 'Consigli'));
+      await pump();
+
+      final subject = verify(
+        () => draftRepository.create(
+          image: any(named: 'image'),
+          caption: any(named: 'caption'),
+          format: any(named: 'format'),
+          channels: any(named: 'channels'),
+          placement: any(named: 'placement'),
+          subject: captureAny(named: 'subject'),
+          layout: any(named: 'layout'),
+          signature: any(named: 'signature'),
+        ),
+      ).captured.single as TopicSubject;
+      expect(subject.topic, DraftTopic.consigliVendita);
+      expect(subject.title, '5 consigli per le visite');
+      expect(subject.coverImageUrl, '/tmp/idea.jpg');
+    });
+
+    test('la firma parte vuota con il logo Platinum chiaro su scuro', () async {
+      await pump();
+
+      final signature = vm.state.data!.signature;
+      expect(signature, defaultPostSignature);
+      expect(signature.text, isEmpty);
+      expect(signature.portraitUrl, isNull);
+      expect(signature.logoUrl, demoPlatinumLogoLight);
+      expect(signature.logoOnDark, isTrue);
+    });
+
+    test('il testo della firma si ferma a 220 caratteri', () async {
+      await pump();
+
+      vm.dispatch(PostSignatureChanged(SignatureEdit(text: 'a' * 300)));
+      await pump();
+
+      expect(vm.state.data!.signature.text!.length, DraftLimits.signatureText);
+    });
+
+    test('Usa logo RE/MAX Platinum rimette il logo chiaro su scuro', () async {
+      await pump();
+      vm.dispatch(const PostLogoRemoved());
+      await pump();
+      expect(vm.state.data!.signature.logoUrl, isNull);
+
+      vm.dispatch(const PostPlatinumLogoRequested());
+      await pump();
+
+      expect(vm.state.data!.signature.logoUrl, demoPlatinumLogoLight);
+      expect(vm.state.data!.signature.logoOnDark, isTrue);
+    });
+
+    List<Object?> listen() {
+      final emitted = <Object?>[];
+      final sub = vm.uiEvents.listen(emitted.add);
+      addTearDown(sub.cancel);
+      return emitted;
+    }
+
+    const saved = Draft(
+      id: 'post-9',
+      caption: '',
+      format: DraftFormat.square,
+      subject: TopicSubject(
+        topic: DraftTopic.consigliVendita,
+        title: 'Luce e ordine',
+        coverImageUrl: '/tmp/luce.jpg',
+      ),
+      layout: DraftLayout(templateId: 'classico', cropX: 50, cropY: 50),
+      signature: DraftSignature(text: 'Carla'),
+    );
+
+    test('PostSectionChanged cambia scheda', () async {
+      await pump();
+      vm.dispatch(const PostSectionChanged(PostSection.signature));
+      await pump();
+      expect(vm.state.data!.selectedSection, PostSection.signature);
+    });
+
+    test('PostTemplateSelected sceglie il template', () async {
+      await pump();
+      vm.dispatch(const PostTemplateSelected('altro'));
+      await pump();
+      expect(vm.state.data!.templateId, 'altro');
+    });
+
+    test('PostLayoutChanged cambia formato e inquadratura', () async {
+      await pump();
+      vm.dispatch(
+        const PostLayoutChanged(format: GraphicFormat.story, cropX: 20),
+      );
+      await pump();
+      expect(vm.state.data!.graphicFormat, GraphicFormat.story);
+      expect(vm.state.data!.cropX, 20);
+      expect(vm.state.data!.cropY, 50);
+    });
+
+    test('PostCoverPhotoSelected mette la foto', () async {
+      await pump();
+      vm.dispatch(const PostCoverPhotoSelected('/tmp/idea.jpg'));
+      await pump();
+      expect(vm.state.data!.coverImageUrl, '/tmp/idea.jpg');
+      expect(vm.state.data!.isDemoData, isFalse);
+    });
+
+    test('Modificare titolo o testo sblocca isDemoData anche con la foto demo', () async {
+      await pump();
+      expect(vm.state.data!.isDemoData, isTrue);
+
+      vm.dispatch(const PostTopicChanged(title: 'Titolo personalizzato'));
+      await pump();
+      expect(vm.state.data!.isDemoData, isFalse);
+    });
+
+    test('PostCoverPhotoRemoved lascia il post senza foto', () async {
+      await pump();
+      vm.dispatch(const PostCoverPhotoSelected('/tmp/idea.jpg'));
+      await pump();
+
+      vm.dispatch(const PostCoverPhotoRemoved());
+      await pump();
+
+      expect(vm.state.data!.coverImageUrl, isNull);
+      expect(vm.state.data!.title, 'Una casa racconta chi la abita.');
+    });
+
+    test('PostPortraitRemoved e PostPortraitPositionReset', () async {
+      await pump();
+      vm.dispatch(
+        const PostSignatureChanged(
+          SignatureEdit(portraitUrl: '/tmp/me.png', portraitScale: 150, portraitX: 30),
+        ),
+      );
+      await pump();
+
+      vm.dispatch(const PostPortraitPositionReset());
+      await pump();
+      expect(vm.state.data!.signature.portraitScale, 100);
+      expect(vm.state.data!.signature.portraitX, 0);
+      expect(vm.state.data!.signature.portraitUrl, '/tmp/me.png');
+
+      vm.dispatch(const PostPortraitRemoved());
+      await pump();
+      expect(vm.state.data!.signature.portraitUrl, isNull);
+    });
+
+    test('PostPrepareSocialPostRequested apre il composer', () async {
+      await pump();
+      final emitted = listen();
+      vm.dispatch(const PostPrepareSocialPostRequested());
+      await pump();
+      expect(emitted.whereType<ShowPostComposerEffect>(), hasLength(1));
+    });
+
+    test('PostCopyPostDataRequested copia il testo del post', () async {
+      await pump();
+      final emitted = listen();
+      vm.dispatch(const PostCopyPostDataRequested());
+      await pump();
+      expect(emitted.whereType<CopyPostCaptionEffect>(), hasLength(1));
+    });
+
+    test('PostExportRequested esporta nel formato scelto', () async {
+      await pump();
+      vm.dispatch(const PostExportRequested(format: GraphicExportFormat.jpg));
+      await pump();
+      verify(() => exporter.exportAndSave(any(), GraphicExportFormat.jpg))
+          .called(1);
+      expect(vm.state.data!.isExporting, isFalse);
+    });
+
+    test('PostExportRequested con il testo troppo lungo non esporta', () async {
+      when(() => exporter.checkText(any()))
+          .thenAnswer((_) async => GraphicOverflow.title);
+      await pump();
+      vm.dispatch(const PostExportRequested(format: GraphicExportFormat.png));
+      await pump();
+      verifyNever(() => exporter.exportAndSave(any(), any()));
+    });
+
+    test('PostExportRequested con la firma troppo lunga non esporta', () async {
+      when(() => exporter.checkText(any()))
+          .thenAnswer((_) async => GraphicOverflow.signature);
+      await pump();
+      vm.dispatch(const PostExportRequested(format: GraphicExportFormat.png));
+      await pump();
+      verifyNever(() => exporter.exportAndSave(any(), any()));
+    });
+
+    test('PostOpenDraftsRequested porta al tab Bozze', () async {
+      await pump();
+      final emitted = listen();
+      vm.dispatch(const PostOpenDraftsRequested());
+      await pump();
+      expect(
+        emitted.whereType<NavigationEffect>().single.node,
+        HomeRoutingModule.draftNode,
+      );
+    });
+
+    test('PostOpenRequested con i dati di prova apre subito la bozza', () async {
+      await pump();
+      vm.onArguments(const StudioDraftArgs(saved));
+      await pump();
+      expect(vm.state.data!.draft.id, 'post-9');
+      expect(vm.state.data!.title, 'Luce e ordine');
+    });
+
+    test('PostOpenRequested con un lavoro in corso chiede conferma', () async {
+      await pump();
+      vm.dispatch(const PostCoverPhotoSelected('/tmp/idea.jpg'));
+      await pump();
+      final emitted = listen();
+
+      vm.onArguments(const StudioDraftArgs(saved));
+      await pump();
+
+      expect(emitted.whereType<ConfirmReplacePostEffect>().single.draft, saved);
+      expect(vm.state.data!.coverImageUrl, '/tmp/idea.jpg');
+    });
+
+    test('PostOpenConfirmed apre la bozza', () async {
+      await pump();
+      vm.dispatch(const PostCoverPhotoSelected('/tmp/idea.jpg'));
+      await pump();
+      vm.dispatch(const PostOpenConfirmed(saved));
+      await pump();
+      expect(vm.state.data!.draft.id, 'post-9');
+    });
+
+    test('PostDraftIdsSynced: bozza cancellata altrove diventa nuova', () async {
+      await pump();
+      vm.dispatch(const PostOpenConfirmed(saved));
+      await pump();
+      vm.dispatch(const PostDraftIdsSynced({'altro'}));
+      await pump();
+      expect(vm.state.data!.draft.id, isEmpty);
+    });
+
+    test('PostRefreshRequested aggiorna la bozza aperta', () async {
+      await pump();
+      vm.dispatch(const PostOpenConfirmed(saved));
+      await pump();
+      when(() => draftRepository.refresh())
+          .thenAnswer((_) async => const Success(null));
+      when(() => draftRepository.watchAll()).thenAnswer(
+        (_) => Stream.value(
+          Success([
+            saved.copyWith(
+              subject: const TopicSubject(
+                topic: DraftTopic.consigliVendita,
+                title: 'Luce, ordine e profumo',
+                coverImageUrl: '/tmp/luce.jpg',
+              ),
+            ),
+          ]),
+        ),
+      );
+
+      final completer = Completer<void>();
+      vm.dispatch(PostRefreshRequested(completer: completer));
+      await pump();
+
+      expect(completer.isCompleted, isTrue);
+      expect(vm.state.data!.title, 'Luce, ordine e profumo');
+    });
+
+    test('una bozza immobile non si apre in Contenuti social', () async {
+      await pump();
+      const property = Draft(
+        id: 'villa',
+        caption: '',
+        format: DraftFormat.vertical,
+        subject: PropertySubject(title: 'Villa', city: 'Catania'),
+      );
+
+      vm.onArguments(const StudioDraftArgs(property));
+      await pump();
+
+      expect(vm.state.data?.draft.kind, DraftKind.topic);
+      expect(vm.state.data?.draft.id, isEmpty);
+    });
+  }
+}
+
+void main() => PostViewModelTest().run();

@@ -21,6 +21,7 @@ class DraftViewModel extends BaseViewModel<UiState<DraftData>, DraftIntent> {
   void registerIntents() {
     onIntent<InitDraft>(_onInit);
     onIntent<DraftRefreshRequested>(_onRefresh);
+    onIntent<DraftFilterChanged>(_onFilterChanged);
     onIntent<DraftDeleteConfirmationRequested>(_onDeleteConfirmation);
     onIntent<DraftDeleteRequested>(_onDelete);
     onIntent<DraftCreateGraphicRequested>(_onCreateGraphic);
@@ -100,9 +101,17 @@ class DraftViewModel extends BaseViewModel<UiState<DraftData>, DraftIntent> {
     emitEvent(
       NavigationEffect.go(
         HomeRoutingModule.studioNode,
-        extra: StudioDraftArgs(null),
+        extra: const StudioDraftArgs(),
       ),
     );
+  }
+
+  Future<void> _onFilterChanged(
+    DraftFilterChanged event,
+    Emitter<UiState<DraftData>> emit,
+  ) async {
+    final current = state.data ?? const DraftData();
+    emit(state.copyWith(data: current.copyWith(filter: event.filter)));
   }
 
   Future<void> _onEdit(
@@ -110,8 +119,8 @@ class DraftViewModel extends BaseViewModel<UiState<DraftData>, DraftIntent> {
     Emitter<UiState<DraftData>> emit,
   ) async {
     emitEvent(
-      NavigationEffect.go(
-        HomeRoutingModule.studioNode,
+      NavigationEffect.push(
+        HomeRoutingModule.draftDetailNode,
         extra: StudioDraftArgs(event.draft),
       ),
     );

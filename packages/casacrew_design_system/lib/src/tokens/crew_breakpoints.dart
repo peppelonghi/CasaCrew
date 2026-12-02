@@ -10,4 +10,7 @@ class CrewBreakpoints {
 
   /// Default width for `CrewDialog` and `CrewToast` containers.
   static const double dialogWidth = 360.0;
+
+  /// Width of a `CrewMediaCard` in a horizontal gallery (e.g. template picker).
+  static const double mediaCardWidth = 184.0;
 }

@@ -10,12 +10,16 @@ import 'dart:async' as _i687;
 import 'package:casacrew_core/casacrew_core.dart' as _i668;
 import 'package:casacrew_domain/casacrew_domain.dart' as _i139;
 import 'package:casacrew_home/src/di/injection.dart' as _i784;
+import 'package:casacrew_home/src/presentation/draft_detail/viewmodel/draft_detail_viewmodel.dart'
+    as _i356;
 import 'package:casacrew_home/src/presentation/home_shell/viewmodel/home_shell_viewmodel.dart'
     as _i782;
 import 'package:casacrew_home/src/presentation/home_view/viewmodel/home_viewmodel.dart'
     as _i461;
 import 'package:casacrew_home/src/presentation/tab_draft/viewmodel/draft_viewmodel.dart'
     as _i465;
+import 'package:casacrew_home/src/presentation/tab_post/viewmodel/post_viewmodel.dart'
+    as _i222;
 import 'package:casacrew_home/src/presentation/tab_studio/viewmodel/studio_viewmodel.dart'
     as _i957;
 import 'package:casacrew_home/src/presentation/tab_team/viewmodel/team_viewmodel.dart'
@@ -34,14 +38,18 @@ class CasacrewHomePackageModule extends _i526.MicroPackageModule {
       () => _i466.HomeRoutingModule(),
       instanceName: 'home',
     );
+    gh.factory<_i222.PostViewModel>(() => homeInjectionModule.postViewModel(
+          gh<_i668.ConnectivityService>(),
+          gh<_i139.GraphicTemplateRepository>(),
+          gh<_i139.DraftRepository>(),
+          gh<_i139.SignatureRepository>(),
+        ));
     gh.factory<_i782.HomeShellViewModel>(
         () => homeInjectionModule.homeShellViewModel(
               gh<_i668.ConnectivityService>(),
               gh<_i139.SessionRepository>(),
               gh<_i73.HomeCoordinator>(),
             ));
-    gh.factory<_i461.HomeViewModel>(() =>
-        homeInjectionModule.homeViewModel(gh<_i668.ConnectivityService>()));
     gh.factory<_i971.TeamViewModel>(() =>
         homeInjectionModule.teamViewModel(gh<_i668.ConnectivityService>()));
     gh.factory<_i957.StudioViewModel>(() => homeInjectionModule.studioViewModel(
@@ -49,11 +57,21 @@ class CasacrewHomePackageModule extends _i526.MicroPackageModule {
           gh<_i139.ListingImportRepository>(),
           gh<_i139.GraphicTemplateRepository>(),
           gh<_i139.DraftRepository>(),
+          gh<_i139.SignatureRepository>(),
+        ));
+    gh.factory<_i461.HomeViewModel>(() => homeInjectionModule.homeViewModel(
+          gh<_i668.ConnectivityService>(),
+          gh<_i139.DraftRepository>(),
         ));
     gh.factory<_i465.DraftViewModel>(() => homeInjectionModule.draftViewModel(
           gh<_i668.ConnectivityService>(),
           gh<_i139.DraftRepository>(),
         ));
+    gh.factory<_i356.DraftDetailViewModel>(
+        () => homeInjectionModule.draftDetailViewModel(
+              gh<_i668.ConnectivityService>(),
+              gh<_i139.DraftRepository>(),
+            ));
   }
 }
 

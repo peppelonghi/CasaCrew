@@ -1,4 +1,5 @@
 import 'package:casacrew_design_system/casacrew_design_system.dart';
+import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_home/l10n/home_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -13,6 +14,8 @@ class DraftListSection extends StatelessWidget {
     this.isGrid = false,
     required this.onCreateGraphic,
     required this.onRetry,
+    this.filterBar,
+    this.filteredEmpty,
     this.onDraftTap,
     this.actionsBuilder,
   });
@@ -22,6 +25,8 @@ class DraftListSection extends StatelessWidget {
   final bool isGrid;
   final VoidCallback? onCreateGraphic;
   final VoidCallback onRetry;
+  final Widget? filterBar;
+  final Widget? filteredEmpty;
   final void Function(int index)? onDraftTap;
   final List<Widget> Function(int index)? actionsBuilder;
 
@@ -32,19 +37,11 @@ class DraftListSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: CasacrewSpacing.kCasacrewSpacingS,
-          runSpacing: CasacrewSpacing.kCasacrewSpacingS,
-          children: [
-            CrewText.titleLarge(l10n.bozzeDraftsTitle),
-            CrewButton(
-              label: l10n.bozzeCreateGraphic,
-              onPressed: onCreateGraphic,
-            ),
-          ],
-        ),
+        CrewText.titleLarge(l10n.bozzeDraftsTitle),
+        if (filterBar != null && status == DraftListStatus.list) ...[
+          const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
+          filterBar!,
+        ],
         const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
         ..._body(l10n),
       ],
@@ -72,53 +69,48 @@ class DraftListSection extends StatelessWidget {
         ),
       ),
     ],
-    DraftListStatus.list => isGrid ? _gridBody() : _listBody(),
+    DraftListStatus.list => drafts.isEmpty && filteredEmpty != null
+        ? [_panel(filteredEmpty!)]
+        : (isGrid ? _gridBody(l10n) : _listBody(l10n)),
   };
 
-  List<Widget> _listBody() => [
-    for (final (index, draft) in drafts.indexed) ...[
-      if (index > 0)
-        const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
-      CrewDraftCard(
-        thumbnail: draft.thumbnail,
-        caption: draft.caption,
-        meta: draft.meta,
-        date: draft.date,
-        onTap: onDraftTap == null ? null : () => onDraftTap!(index),
-        actions: actionsBuilder?.call(index) ?? const [],
+  Widget _card(HomeLocalizations l10n, int index) {
+    final draft = drafts[index];
+    final isProperty = draft.kind == DraftKind.property;
+    return CrewDraftCard(
+      thumbnail: draft.thumbnail,
+      badge: CrewStatusChip(
+        label: isProperty ? l10n.bozzeKindProperty : l10n.bozzeKindTopic,
+        tone: isProperty ? CrewStatusTone.success : CrewStatusTone.info,
+        showDot: false,
       ),
+      caption: draft.caption,
+      meta: draft.meta,
+      date: draft.date,
+      onTap: onDraftTap == null ? null : () => onDraftTap!(index),
+      actions: actionsBuilder?.call(index) ?? const [],
+    );
+  }
+
+  List<Widget> _listBody(HomeLocalizations l10n) => [
+    for (var i = 0; i < drafts.length; i++) ...[
+      if (i > 0)
+        const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
+      _card(l10n, i),
     ],
   ];
 
-  List<Widget> _gridBody() => [
+  List<Widget> _gridBody(HomeLocalizations l10n) => [
     for (var i = 0; i < drafts.length; i += 2) ...[
       if (i > 0) const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: CrewDraftCard(
-              thumbnail: drafts[i].thumbnail,
-              caption: drafts[i].caption,
-              meta: drafts[i].meta,
-              date: drafts[i].date,
-              onTap: onDraftTap == null ? null : () => onDraftTap!(i),
-              actions: actionsBuilder?.call(i) ?? const [],
-            ),
-          ),
+          Expanded(child: _card(l10n, i)),
           const SizedBox(width: CasacrewSpacing.kCasacrewSpacingM),
           Expanded(
             child: i + 1 < drafts.length
-                ? CrewDraftCard(
-                    thumbnail: drafts[i + 1].thumbnail,
-                    caption: drafts[i + 1].caption,
-                    meta: drafts[i + 1].meta,
-                    date: drafts[i + 1].date,
-                    onTap: onDraftTap == null
-                        ? null
-                        : () => onDraftTap!(i + 1),
-                    actions: actionsBuilder?.call(i + 1) ?? const [],
-                  )
+                ? _card(l10n, i + 1)
                 : const SizedBox.shrink(),
           ),
         ],

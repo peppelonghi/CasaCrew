@@ -18,7 +18,16 @@ class HomeLocalizationsEn extends HomeLocalizations {
   String get tabTeam => 'Team';
 
   @override
-  String get tabStudio => 'Studio';
+  String get tabStudio => 'Graphics Studio';
+
+  @override
+  String get tabStudioShort => 'Graphics';
+
+  @override
+  String get tabPost => 'Social content';
+
+  @override
+  String get postEyebrow => 'SOCIAL POST / CONTENT';
 
   @override
   String get tabBozze => 'Drafts';
@@ -288,13 +297,13 @@ class HomeLocalizationsEn extends HomeLocalizations {
   String get studioFormatLabel => 'Graphic format';
 
   @override
-  String get studioFormatVertical => 'Vertical post · 1080 × 1350';
+  String get studioFormatVertical => 'Vertical post';
 
   @override
-  String get studioFormatSquare => 'Square post · 1080 × 1080';
+  String get studioFormatSquare => 'Square post';
 
   @override
-  String get studioFormatStory => 'Story · 1080 × 1920';
+  String get studioFormatStory => 'Story';
 
   @override
   String get studioCropHint =>
@@ -491,6 +500,59 @@ class HomeLocalizationsEn extends HomeLocalizations {
   String get studioGoToPropertyAction => 'Go to Property';
 
   @override
+  String get studioReplaceWorkOpenTitle => 'Open this work?';
+
+  @override
+  String get studioReplaceWorkNewTitle => 'Start a new graphic?';
+
+  @override
+  String get studioReplaceWorkMessage =>
+      'You will lose the unsaved work currently in the Studio.';
+
+  @override
+  String get studioReplaceWorkCancel => 'Cancel';
+
+  @override
+  String get studioReplaceWorkConfirm => 'Continue';
+
+  @override
+  String get studioCropTitle => 'FRAMING';
+
+  @override
+  String get studioDownloadChooserTitle => 'How do you want to download?';
+
+  @override
+  String get studioDownloadPngSubtitle =>
+      'Best quality. Keeps portrait and logo transparency.';
+
+  @override
+  String get studioDownloadJpgSubtitle =>
+      'Smaller file, good for WhatsApp and email.';
+
+  @override
+  String get studioDownloadRecommended => 'Recommended';
+
+  @override
+  String get studioDownloadCancel => 'Cancel';
+
+  @override
+  String get studioRentLabel => 'Rent · €';
+
+  @override
+  String get studioImportOrManual => 'Or upload photo and details below.';
+
+  @override
+  String get studioDemoNote =>
+      'Demo example: property and consultant are fictitious.';
+
+  @override
+  String get studioErrTextTooLong =>
+      'The text is too long for this template and format. Shorten it or move the details to the caption.';
+
+  @override
+  String get studioErrFontUnavailable => 'Template font unavailable.';
+
+  @override
   String get studioErrNumbersSummary =>
       'Use numbers greater than zero. Rooms and bathrooms must be whole numbers.';
 
@@ -671,4 +733,192 @@ class HomeLocalizationsEn extends HomeLocalizations {
   @override
   String get studioDemoDraftSaveWarning =>
       'Demo data is not saved. Import a listing or pick your own photo to save a draft.';
+
+  @override
+  String get studioErrMissingTitle => 'Enter a title.';
+
+  @override
+  String get studioErrTitleTooLong => 'The title can be at most 90 characters.';
+
+  @override
+  String get studioErrMissingCity => 'Enter the city.';
+
+  @override
+  String get studioErrInvalidSqm =>
+      'Square meters must be a number greater than zero.';
+
+  @override
+  String get studioErrInvalidRooms =>
+      'Rooms must be a whole number greater than zero.';
+
+  @override
+  String get studioErrInvalidBaths =>
+      'Bathrooms must be a whole number greater than zero.';
+
+  @override
+  String get studioErrInvalidPrice =>
+      'Price must be a number greater than zero.';
+
+  @override
+  String get studioErrBodyTooLong => 'The text can be at most 240 characters.';
+
+  @override
+  String get studioKindProperty => 'A property';
+
+  @override
+  String get studioKindTopic => 'A topic';
+
+  @override
+  String get studioSubtitleTopic => 'An idea, a photo and your style.';
+
+  @override
+  String get studioPostSectionEyebrow => 'POST TYPE';
+
+  @override
+  String get studioTopicEyebrow => 'THE TOPIC';
+
+  @override
+  String get studioTopicPhotoEyebrow => 'THE PHOTO';
+
+  @override
+  String get studioTopicCuriosita => 'Curiosities';
+
+  @override
+  String get studioTopicConsigliVendita => 'Selling tips';
+
+  @override
+  String get studioTopicConsigliAcquisto => 'Buying tips';
+
+  @override
+  String get studioTopicTitleLabel => 'Title on graphic *';
+
+  @override
+  String get studioTopicTitleHint =>
+      'E.g. 5 tips to prepare your home for viewings';
+
+  @override
+  String get studioTopicTitleHelper => 'Up to 90 characters';
+
+  @override
+  String get studioTopicBodyLabel => 'Short text on graphic';
+
+  @override
+  String get studioTopicBodyHint =>
+      'One or two sentences that complete the title.';
+
+  @override
+  String get studioTopicBodyHelper => 'Up to 240 characters';
+
+  @override
+  String get studioTopicUploadTitle => 'Upload your own photo';
+
+  @override
+  String get studioPreviewEmptyTopicSubtitle =>
+      'Choose a topic and write a title to get started.';
+
+  @override
+  String get postSignatureTitle => 'Your signature';
+
+  @override
+  String get postSignatureNote =>
+      'Your portrait appears large on the graphic. With a cut-out PNG the background stays transparent.';
+
+  @override
+  String get postLogoTitle => 'AGENCY LOGO';
+
+  @override
+  String get postLogoUpload => 'Upload or replace the logo';
+
+  @override
+  String get postLogoUploadHint => 'PNG recommended: transparency is kept.';
+
+  @override
+  String get postLogoPlatinum => 'Use RE/MAX Platinum logo';
+
+  @override
+  String get postPortraitTitle => 'CONSULTANT PHOTO';
+
+  @override
+  String get postPortraitHint =>
+      'PNG recommended · JPG and WebP accepted · up to 20 MB. The background is not removed automatically.';
+
+  @override
+  String get postSignatureTextLabel => 'Name, title and contacts';
+
+  @override
+  String get postSignatureTextHint =>
+      'Full name\nReal estate consultant\nPhone or website';
+
+  @override
+  String get postRemovePhoto => 'Remove content photo';
+
+  @override
+  String get postErrSignatureTooLong =>
+      'Shorten your signature and contacts to keep them readable on the graphic.';
+
+  @override
+  String get bozzeFilterAll => 'All';
+
+  @override
+  String get bozzeFilterProperty => 'Property graphics';
+
+  @override
+  String get bozzeFilterTopic => 'Social content';
+
+  @override
+  String get bozzeKindProperty => 'Property graphic';
+
+  @override
+  String get bozzeKindTopic => 'Social content';
+
+  @override
+  String get draftDetailEyebrowProperty => 'DRAFT · PROPERTY GRAPHIC';
+
+  @override
+  String get draftDetailEyebrowTopic => 'DRAFT · SOCIAL CONTENT';
+
+  @override
+  String draftDetailDateBadge(String date) {
+    return 'Draft · $date';
+  }
+
+  @override
+  String get draftDetailCopyNote =>
+      'This is a copy of the graphic at the time of preparation. Later changes in Studio do not update this draft.';
+
+  @override
+  String get draftDetailDownload => 'Download';
+
+  @override
+  String get draftDetailStep1 => '1. Where do you want to publish?';
+
+  @override
+  String get draftDetailStep2 => '2. Check the text';
+
+  @override
+  String get draftDetailStep3 => '3. Keep the draft';
+
+  @override
+  String get draftDetailSave => 'Save draft';
+
+  @override
+  String get draftDetailDelete => 'Delete draft';
+
+  @override
+  String get draftDetailStoryWarning =>
+      'This graphic does not fill the Story screen. Create the vertical version in Studio. You can still save the draft as is.';
+
+  @override
+  String get bozzeEmptyPropertyTitle => 'No property graphics';
+
+  @override
+  String get bozzeEmptyPropertyMessage =>
+      'Drafts created in the property Studio will appear here.';
+
+  @override
+  String get bozzeEmptyTopicTitle => 'No social content';
+
+  @override
+  String get bozzeEmptyTopicMessage =>
+      'Drafts created for social topics will appear here.';
 }

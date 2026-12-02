@@ -3,6 +3,8 @@ import 'package:injectable/injectable.dart';
 import 'package:casacrew_design_system/casacrew_design_system.dart';
 import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_navigation/casacrew_navigation.dart';
+import '../presentation/draft_detail/screen/draft_detail_screen.dart';
+import '../presentation/draft_detail/viewmodel/draft_detail_viewmodel.dart';
 import '../presentation/home_shell/screen/home_shell_screen.dart';
 import '../presentation/home_shell/viewmodel/home_shell_viewmodel.dart';
 import '../presentation/home_view/screen/recenti_screen.dart';
@@ -10,14 +12,16 @@ import '../presentation/home_view/viewmodel/home_viewmodel.dart';
 import '../presentation/tab_draft/screen/draft_screen.dart';
 import '../presentation/tab_draft/viewmodel/draft_viewmodel.dart';
 import '../presentation/tab_studio/screen/studio_screen.dart';
+import '../presentation/tab_post/screen/post_screen.dart';
+import '../presentation/tab_post/viewmodel/post_viewmodel.dart';
 import '../presentation/tab_studio/viewmodel/studio_viewmodel.dart';
 import '../presentation/tab_team/screen/team_screen.dart';
 import '../presentation/tab_team/viewmodel/team_viewmodel.dart';
 
 const String kHomeGraphName = 'home';
 
-/// Argomenti di navigazione per aprire Studio con una [Draft] esistente o con
-/// `null` per iniziare una nuova grafica con i dati dimostrativi.
+/// Argomenti di navigazione per aprire Grafiche o Post con una [Draft]
+/// esistente o con `null` per iniziare con i dati dimostrativi.
 class StudioDraftArgs extends NavigationArgs {
   const StudioDraftArgs([this.draft]);
 
@@ -30,7 +34,9 @@ class HomeRoutingModule implements NavigationGraph {
   static const String pathHome = '/home';
   static const String pathTeam = '/home/team';
   static const String pathStudio = '/home/studio';
+  static const String pathPost = '/home/post';
   static const String pathDraft = '/home/draft';
+  static const String pathDraftDetail = '/home/draft/detail';
 
   static final homeNode = GraphNode(
     path: pathHome,
@@ -61,6 +67,23 @@ class HomeRoutingModule implements NavigationGraph {
         ),
   );
 
+  /// Tab Contenuti social: i post su un argomento ([DraftKind.topic]).
+  static final postNode = GraphNode(
+    path: pathPost,
+    builder: (context, routeContext) =>
+        ViewModelProvider<PostViewModel>.withBuilder(
+          create: () => GetIt.I<PostViewModel>(),
+          arguments: routeContext.arguments,
+          builder: (_, viewModel) => PostScreen(viewModel: viewModel),
+        ),
+  );
+
+  /// Il tab che apre una bozza di tipo [kind].
+  static GraphNode studioNodeFor(DraftKind kind) => switch (kind) {
+    DraftKind.property => studioNode,
+    DraftKind.topic => postNode,
+  };
+
   static final draftNode = GraphNode(
     path: pathDraft,
     builder: (context, routeContext) =>
@@ -76,6 +99,7 @@ class HomeRoutingModule implements NavigationGraph {
     homeNode,
     teamNode,
     studioNode,
+    postNode,
     draftNode,
     // MASON: screen-nodes-list (home)
   ];
@@ -89,6 +113,16 @@ class HomeRoutingModule implements NavigationGraph {
                 HomeShellScreen(viewModel: viewModel, shell: shell),
           );
 
+  static final draftDetailNode = GraphNode(
+    path: pathDraftDetail,
+    builder: (context, routeContext) =>
+        ViewModelProvider<DraftDetailViewModel>.withBuilder(
+          create: () => GetIt.I<DraftDetailViewModel>(),
+          arguments: routeContext.arguments,
+          builder: (_, viewModel) => DraftDetailScreen(viewModel: viewModel),
+        ),
+  );
+
   @override
-  List<GraphNode> get rootNodes => const [];
+  List<GraphNode> get rootNodes => [draftDetailNode];
 }

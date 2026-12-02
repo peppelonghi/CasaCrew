@@ -17,6 +17,7 @@ export 'src/scraping/api/listing_scraping_api_client.dart';
 export 'src/scraping/dto/import_listing_request_dto.dart';
 export 'src/scraping/scraped_listing_dto.dart';
 export 'src/draft/dto/response/draft_dto.dart';
+export 'src/signature/dto/signature_dto.dart';
 export 'src/sync/supabase_rejections.dart';
 export 'src/sync/supabase_sync_remote_data_source.dart';
 export 'src/sync/sync_remote_data_source.dart';

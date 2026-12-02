@@ -52,6 +52,7 @@ class DraftViewModelTest extends ViewModelTest<DraftViewModel> {
         id: 'd1',
         caption: 'Villa indipendente',
         format: DraftFormat.vertical,
+        subject: PropertySubject(),
         channels: {DraftChannel.instagram},
       );
       draftsController.add(const Success([draft]));
@@ -112,7 +113,7 @@ class DraftViewModelTest extends ViewModelTest<DraftViewModel> {
       expect((effect.extra as StudioDraftArgs).draft, isNull);
     });
 
-    test('DraftEditRequested naviga verso Studio con StudioDraftArgs', () async {
+    test('DraftEditRequested apre la schermata dettaglio Bozza senza bottom bar', () async {
       await pump();
       final emitted = <Object?>[];
       final sub = vm.uiEvents.listen(emitted.add);
@@ -122,13 +123,46 @@ class DraftViewModelTest extends ViewModelTest<DraftViewModel> {
         id: 'd1',
         caption: 'Villa indipendente',
         format: DraftFormat.vertical,
+        subject: PropertySubject(),
       );
       vm.dispatch(const DraftEditRequested(draft));
       await pump();
 
       final effect = emitted.whereType<NavigationEffect>().single;
+      expect(effect.node, HomeRoutingModule.draftDetailNode);
       expect(effect.extra, isA<StudioDraftArgs>());
       expect((effect.extra as StudioDraftArgs).draft, draft);
+    });
+
+    test('DraftFilterChanged filtra le bozze per tipo', () async {
+      const propertyDraft = Draft(
+        id: 'd1',
+        caption: 'Villa',
+        format: DraftFormat.vertical,
+        subject: PropertySubject(title: 'Villa'),
+      );
+      const topicDraft = Draft(
+        id: 'p1',
+        caption: 'Consigli',
+        format: DraftFormat.vertical,
+        subject: TopicSubject(title: 'Consigli'),
+      );
+      when(() => draftRepository.watchAll()).thenAnswer(
+        (_) => Stream.value(const Success([propertyDraft, topicDraft])),
+      );
+
+      vm.dispatch(const InitDraft());
+      await pump();
+
+      expect(vm.state.data?.filteredDrafts, [propertyDraft, topicDraft]);
+
+      vm.dispatch(const DraftFilterChanged(DraftKindFilter.property));
+      await pump();
+      expect(vm.state.data?.filteredDrafts, [propertyDraft]);
+
+      vm.dispatch(const DraftFilterChanged(DraftKindFilter.topic));
+      await pump();
+      expect(vm.state.data?.filteredDrafts, [topicDraft]);
     });
   }
 }

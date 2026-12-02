@@ -1,21 +1,10 @@
 import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_graphics/casacrew_graphics.dart';
 import '../../../../l10n/home_localizations.dart';
-import 'studio_image_kind.dart';
 import 'studio_state.dart';
 
-extension PostValidationErrorL10n on PostValidationError {
-  String label(HomeLocalizations l10n) => switch (this) {
-    PostValidationError.newListingRequiresSale =>
-      l10n.studioErrPostNewRequiresSale,
-    PostValidationError.soldRequiresDays => l10n.studioErrPostSoldRequiresDays,
-    PostValidationError.soldRequiresSale => l10n.studioErrPostSoldRequiresSale,
-    PostValidationError.openHouseMissingDate =>
-      l10n.studioErrPostOpenHouseMissingDate,
-    PostValidationError.openHouseInvalidTimeRange =>
-      l10n.studioErrPostOpenHouseInvalidTimeRange,
-  };
-}
+// I testi comuni ai due tab stanno in studio_shared.
+export '../../studio_shared/graphic_l10n.dart';
 
 extension PricePeriodL10n on PricePeriod {
   String label(HomeLocalizations l10n) => switch (this) {
@@ -48,38 +37,25 @@ extension PostKindL10n on PostKind {
   };
 }
 
-extension GraphicFormatL10n on GraphicFormat {
-  String localizedLabel(HomeLocalizations l10n) => switch (this) {
-    GraphicFormat.vertical => l10n.studioFormatVertical,
-    GraphicFormat.square => l10n.studioFormatSquare,
-    GraphicFormat.story => l10n.studioFormatStory,
-  };
-}
-
-extension SocialPublishTypeL10n on SocialPublishType {
-  String label(HomeLocalizations l10n) => switch (this) {
-    SocialPublishType.feed => l10n.studioSocialPublishFeed,
-    SocialPublishType.story => l10n.studioSocialPublishStory,
-  };
-}
-
-extension PostSettingsL10n on PostSettings {
-  String heading(HomeLocalizations l10n) => switch (kind) {
-    PostKind.newListing => l10n.studioGraphicHeadingNew,
-    PostKind.openHouse => l10n.studioGraphicHeadingOpenHouse,
-    PostKind.sold => soldInDays != null
-        ? l10n.studioGraphicHeadingSoldDays(soldInDays!)
-        : l10n.studioGraphicHeadingSoldPlaceholder,
+extension PropertyPostL10n on PropertyPost {
+  String heading(HomeLocalizations l10n) => switch (this) {
+    NewListingPost() => l10n.studioGraphicHeadingNew,
+    OpenHousePost() => l10n.studioGraphicHeadingOpenHouse,
+    SoldPost(:final inDays) => switch (int.tryParse(inDays.trim())) {
+      final days? when days > 0 => l10n.studioGraphicHeadingSoldDays(days),
+      _ => l10n.studioGraphicHeadingSoldPlaceholder,
+    },
   };
 
-  String openHouseDetail(HomeLocalizations l10n) {
-    if (kind != PostKind.openHouse) return '';
-    final d = date;
-    final day = d == null
-        ? l10n.studioGraphicDatePending
-        : '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
-    return '$day · ${start ?? '--:--'} – ${end ?? '--:--'}';
-  }
+  String openHouseDetail(HomeLocalizations l10n) => switch (this) {
+    OpenHousePost(:final date, :final start, :final end) => () {
+      final day = date == null
+          ? l10n.studioGraphicDatePending
+          : '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+      return '$day · $start – $end';
+    }(),
+    _ => '',
+  };
 }
 
 extension ListingDataL10n on ListingData {
@@ -100,7 +76,7 @@ extension ListingDataL10n on ListingData {
           : l10n.studioFactBathsPlural(bathrooms!),
   ];
 
-  GraphicCopy toGraphicCopy(HomeLocalizations l10n, PostSettings post) =>
+  GraphicCopy toGraphicCopy(HomeLocalizations l10n, PropertyPost post) =>
       GraphicCopy(
         heading: post.heading(l10n),
         openHouseDetail: post.openHouseDetail(l10n),
@@ -111,7 +87,12 @@ extension ListingDataL10n on ListingData {
 
 extension StudioDataL10n on StudioData {
   String socialCaption(HomeLocalizations l10n) {
-    final post = postSettings;
+    final signature = [
+      if (brandName.trim().isNotEmpty) brandName.trim(),
+      if (brandContact.trim().isNotEmpty) brandContact.trim(),
+    ].join(' · ');
+
+    final post = propertyPost;
     final openHouseDetail = post.openHouseDetail(l10n);
     final location = [
       if (title.trim().isNotEmpty) title.trim(),
@@ -124,14 +105,8 @@ extension StudioDataL10n on StudioData {
       rooms: int.tryParse(rooms),
       bathrooms: int.tryParse(baths),
     );
-    final formattedPrice = post.kind == PostKind.sold
-        ? ''
-        : listing.formattedPrice(l10n);
+    final formattedPrice = post is SoldPost ? '' : listing.formattedPrice(l10n);
     final formattedFacts = listing.facts(l10n, shortSqm: true).join(' · ');
-    final signature = [
-      if (brandName.trim().isNotEmpty) brandName.trim(),
-      if (brandContact.trim().isNotEmpty) brandContact.trim(),
-    ].join(' · ');
 
     return [
       post.heading(l10n),
@@ -144,12 +119,3 @@ extension StudioDataL10n on StudioData {
   }
 }
 
-extension StudioImageValidationErrorL10n on StudioImageValidationError {
-  String label(HomeLocalizations l10n, {required StudioImageKind kind}) =>
-      switch (this) {
-        StudioImageValidationError.unsupportedFormat =>
-          l10n.studioErrImageUnsupportedFormat,
-        StudioImageValidationError.fileTooLarge =>
-          l10n.studioErrImageTooLarge(kind.maxMb),
-      };
-}

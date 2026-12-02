@@ -9,6 +9,7 @@ import '../tokens/casacrew_spacing.dart';
 /// Saved draft: graphic thumbnail, two-line caption, meta line and date.
 class CrewDraftCard extends StatelessWidget {
   final ImageProvider? thumbnail;
+  final Widget? badge;
   final String caption;
   final String meta;
   final String date;
@@ -18,6 +19,7 @@ class CrewDraftCard extends StatelessWidget {
   const CrewDraftCard({
     super.key,
     this.thumbnail,
+    this.badge,
     required this.caption,
     required this.meta,
     required this.date,
@@ -70,6 +72,10 @@ class CrewDraftCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      if (badge != null) ...[
+                        badge!,
+                        const SizedBox(height: CasacrewSpacing.kCasacrewSpacingXS),
+                      ],
                       CrewText.titleSmall(
                         caption,
                         maxLines: 2,

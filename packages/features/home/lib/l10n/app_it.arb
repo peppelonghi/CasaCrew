@@ -3,7 +3,10 @@
   "homeTitle": "Recenti",
   "tabRecenti": "Recenti",
   "tabTeam": "Team",
-  "tabStudio": "Studio",
+  "tabStudio": "Studio Grafiche",
+  "tabStudioShort": "Grafiche",
+  "tabPost": "Contenuti social",
+  "postEyebrow": "POST SOCIAL / CONTENUTI",
   "tabBozze": "Bozze",
   "tabMore": "Altro",
   "moreAgenda": "Agenda",
@@ -91,23 +94,29 @@
   "studioSoldDaysLabel": "Giorni alla vendita",
   "studioSoldDaysHint": "Es. 14",
   "studioFormatLabel": "Formato della grafica",
-  "studioFormatVertical": "Post verticale · 1080 × 1350",
-  "studioFormatSquare": "Post quadrato · 1080 × 1080",
-  "studioFormatStory": "Storia · 1080 × 1920",
+  "studioFormatVertical": "Post verticale",
+  "studioFormatSquare": "Post quadrato",
+  "studioFormatStory": "Storia",
   "studioCropHint": "La foto riempie tutta la larghezza. Sposta l’inquadratura per scegliere la parte da mostrare.",
   "studioCropXLabel": "Inquadratura orizzontale",
   "studioCropYLabel": "Inquadratura verticale",
   "studioPercentValue": "{value}%",
   "@studioPercentValue": {
     "placeholders": {
-      "value": { "type": "int" }
+      "value": {
+        "type": "int"
+      }
     }
   },
   "studioPreviewDimensions": "{width} × {height} px",
   "@studioPreviewDimensions": {
     "placeholders": {
-      "width": { "type": "int" },
-      "height": { "type": "int" }
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
     }
   },
   "studioShowPriceLabel": "Mostra il prezzo",
@@ -154,7 +163,9 @@
   "studioSocialCaptionHelper": "{count}/2.200 · Testo modificabile",
   "@studioSocialCaptionHelper": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "studioSocialPublishDisabled": "Pubblicazione non ancora attiva",
@@ -168,6 +179,22 @@
   "studioErrPostOpenHouseInvalidTimeRange": "Indica un orario di fine successivo a quello di inizio.",
   "studioGoToTemplateAction": "Vai a Template e post",
   "studioGoToPropertyAction": "Vai a Immobile",
+  "studioReplaceWorkOpenTitle": "Aprire questo lavoro?",
+  "studioReplaceWorkNewTitle": "Iniziare una nuova grafica?",
+  "studioReplaceWorkMessage": "Perderai il lavoro corrente non salvato nello Studio.",
+  "studioReplaceWorkCancel": "Annulla",
+  "studioReplaceWorkConfirm": "Continua",
+  "studioCropTitle": "INQUADRATURA",
+  "studioDownloadChooserTitle": "Come vuoi scaricare?",
+  "studioDownloadPngSubtitle": "Qualità massima. Mantiene la trasparenza del ritratto e del logo.",
+  "studioDownloadJpgSubtitle": "File più leggero, adatto a WhatsApp e alle email.",
+  "studioDownloadRecommended": "Consigliato",
+  "studioDownloadCancel": "Annulla",
+  "studioRentLabel": "Canone · €",
+  "studioImportOrManual": "Oppure carica foto e dati qui sotto.",
+  "studioDemoNote": "Esempio dimostrativo: immobile e consulente fittizi.",
+  "studioErrTextTooLong": "Il testo è troppo lungo per questo template e formato. Accorcialo o sposta i dettagli nella didascalia.",
+  "studioErrFontUnavailable": "Font del template non disponibile.",
   "studioErrNumbersSummary": "Usa numeri maggiori di zero. Locali e bagni devono essere interi.",
   "studioErrPositiveNumber": "Inserisci un numero > 0",
   "studioErrPositiveInteger": "Inserisci un intero > 0",
@@ -179,7 +206,9 @@
   "studioGraphicHeadingSoldDays": "VENDUTO IN {days} GIORNI",
   "@studioGraphicHeadingSoldDays": {
     "placeholders": {
-      "days": { "type": "int" }
+      "days": {
+        "type": "int"
+      }
     }
   },
   "studioGraphicHeadingSoldPlaceholder": "VENDUTO IN XX GIORNI",
@@ -192,37 +221,55 @@
   "studioFactRooms": "{count} locali",
   "@studioFactRooms": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "studioFactBathsSingular": "1 bagno",
   "studioFactBathsPlural": "{count} bagni",
   "@studioFactBathsPlural": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "studioErrImageUnsupportedFormat": "Formato non supportato. Usa JPG, PNG o WebP.",
   "studioErrImageTooLarge": "File troppo grande (massimo {maxMb} MB).",
   "@studioErrImageTooLarge": {
     "placeholders": {
-      "maxMb": { "type": "int" }
+      "maxMb": {
+        "type": "int"
+      }
     }
   },
   "studioPhotoResolutionPx": "Risoluzione foto: {width} × {height} px",
   "@studioPhotoResolutionPx": {
     "placeholders": {
-      "width": { "type": "int" },
-      "height": { "type": "int" }
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
     }
   },
   "studioPhotoUpscaleWarning": "La foto ({width} × {height} px) verrà ingrandita nel formato {formatWidth} × {formatHeight} px e potrebbe perdere nitidezza.",
   "@studioPhotoUpscaleWarning": {
     "placeholders": {
-      "width": { "type": "int" },
-      "height": { "type": "int" },
-      "formatWidth": { "type": "int" },
-      "formatHeight": { "type": "int" }
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      },
+      "formatWidth": {
+        "type": "int"
+      },
+      "formatHeight": {
+        "type": "int"
+      }
     }
   },
   "studioPostDataCopied": "Dati del post copiati negli appunti",
@@ -253,5 +300,69 @@
   "draftDeleteMessage": "Vuoi eliminare questa bozza? L'operazione non può essere annullata.",
   "draftDeleteConfirm": "Elimina",
   "draftDeleteCancel": "Annulla",
-  "studioDemoDraftSaveWarning": "I dati di prova non vengono salvati. Importa un annuncio o carica una tua foto per salvare la bozza."
+  "studioDemoDraftSaveWarning": "I dati di prova non vengono salvati. Importa un annuncio o carica una tua foto per salvare la bozza.",
+  "studioErrMissingTitle": "Inserisci un titolo.",
+  "studioErrTitleTooLong": "Il titolo può contenere al massimo 90 caratteri.",
+  "studioErrMissingCity": "Inserisci la città.",
+  "studioErrInvalidSqm": "I m² devono essere un numero maggiore di zero.",
+  "studioErrInvalidRooms": "I locali devono essere un numero intero maggiore di zero.",
+  "studioErrInvalidBaths": "I bagni devono essere un numero intero maggiore di zero.",
+  "studioErrInvalidPrice": "Il prezzo deve essere un numero maggiore di zero.",
+  "studioErrBodyTooLong": "Il testo può contenere al massimo 240 caratteri.",
+  "studioKindProperty": "Un immobile",
+  "studioKindTopic": "Un argomento",
+  "studioSubtitleTopic": "Un’idea, una foto e il tuo stile.",
+  "studioPostSectionEyebrow": "TIPO DI POST",
+  "studioTopicEyebrow": "L’ARGOMENTO",
+  "studioTopicPhotoEyebrow": "LA FOTO",
+  "studioTopicCuriosita": "Curiosità",
+  "studioTopicConsigliVendita": "Consigli per vendere",
+  "studioTopicConsigliAcquisto": "Consigli per acquistare",
+  "studioTopicTitleLabel": "Titolo sulla grafica *",
+  "studioTopicTitleHint": "Es. 5 consigli per preparare casa alle visite",
+  "studioTopicTitleHelper": "Massimo 90 caratteri",
+  "studioTopicBodyLabel": "Testo breve sulla grafica",
+  "studioTopicBodyHint": "Una o due frasi che completano il titolo.",
+  "studioTopicBodyHelper": "Massimo 240 caratteri",
+  "studioTopicUploadTitle": "Carica una tua foto",
+  "studioPreviewEmptyTopicSubtitle": "Scegli un argomento e scrivi il titolo per iniziare.",
+  "postSignatureTitle": "La tua firma",
+  "postSignatureNote": "Il ritratto compare grande sulla grafica. Con un PNG scontornato lo sfondo resta trasparente.",
+  "postLogoTitle": "LOGO DELL’AGENZIA",
+  "postLogoUpload": "Carica o sostituisci il logo",
+  "postLogoUploadHint": "PNG consigliato: la trasparenza viene mantenuta.",
+  "postLogoPlatinum": "Usa logo RE/MAX Platinum",
+  "postPortraitTitle": "FOTO DEL CONSULENTE",
+  "postPortraitHint": "PNG consigliato · JPG e WebP accettati · massimo 20 MB. Lo sfondo non viene rimosso automaticamente.",
+  "postSignatureTextLabel": "Nome, qualifica e contatti",
+  "postSignatureTextHint": "Nome e cognome\nConsulente immobiliare\nTelefono o sito",
+  "postRemovePhoto": "Rimuovi foto del contenuto",
+  "postErrSignatureTooLong": "Accorcia firma e contatti per mantenerli leggibili nella grafica.",
+  "bozzeFilterAll": "Tutte",
+  "bozzeFilterProperty": "Grafiche immobile",
+  "bozzeFilterTopic": "Contenuti social",
+  "bozzeKindProperty": "Grafica immobile",
+  "bozzeKindTopic": "Contenuto social",
+  "draftDetailEyebrowProperty": "BOZZA · GRAFICA IMMOBILE",
+  "draftDetailEyebrowTopic": "BOZZA · CONTENUTO SOCIAL",
+  "draftDetailDateBadge": "Bozza · {date}",
+  "@draftDetailDateBadge": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "draftDetailCopyNote": "Questa è una copia della grafica al momento della preparazione. Le modifiche successive nello Studio non aggiornano la bozza.",
+  "draftDetailDownload": "Scarica",
+  "draftDetailStep1": "1. Dove vorrai pubblicare?",
+  "draftDetailStep2": "2. Controlla il testo",
+  "draftDetailStep3": "3. Conserva la bozza",
+  "draftDetailSave": "Salva bozza",
+  "draftDetailDelete": "Elimina bozza",
+  "draftDetailStoryWarning": "Questa grafica non riempie lo schermo della storia. Crea la versione verticale nello Studio. Puoi comunque salvare la bozza così com’è.",
+  "bozzeEmptyPropertyTitle": "Nessuna grafica immobile",
+  "bozzeEmptyPropertyMessage": "Le bozze create nello Studio immobile appariranno qui.",
+  "bozzeEmptyTopicTitle": "Nessun contenuto social",
+  "bozzeEmptyTopicMessage": "Le bozze create per gli argomenti social appariranno qui."
 }

@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:image/image.dart' as img;
 import 'package:screenshot/screenshot.dart';
 
 import '../../domain/models/graphic_export_format.dart';
+import '../font/graphic_fonts.dart';
 import '../../domain/models/graphic_spec.dart';
 import '../../presentation/canvas/graphic_canvas.dart';
 
@@ -34,15 +34,16 @@ class GraphicExporter {
     for (final image in spec.images) {
       await _precache(image);
     }
-    // I font Google si scaricano al primo uso: li richiedo e aspetto,
-    // altrimenti l'immagine uscirebbe con il font di sistema.
-    GoogleFonts.getFont(spec.template.fontFamily, fontWeight: FontWeight.w400);
-    GoogleFonts.getFont(spec.template.fontFamily, fontWeight: FontWeight.w800);
-    await GoogleFonts.pendingFonts();
+    // Mai con un font di riserva: o il font del template è pronto, o
+    // GraphicFontUnavailable.
+    await GraphicFonts.ensureLoaded(spec.template.font);
 
     final size = spec.settings.format.size;
     return _controller.captureFromWidget(
-      SizedBox.fromSize(size: size, child: GraphicCanvas(spec: spec)),
+      SizedBox.fromSize(
+        size: size,
+        child: GraphicCanvas(spec: spec),
+      ),
       targetSize: size,
       pixelRatio: 1, // le misure del widget sono già pixel reali
       delay: const Duration(milliseconds: 50),
@@ -50,14 +51,13 @@ class GraphicExporter {
   }
 
   /// Esporta la grafica in JPEG a piena risoluzione.
-  Future<Uint8List> exportJpg(
-    GraphicSpec spec, {
-    int quality = 92,
-  }) async {
+  Future<Uint8List> exportJpg(GraphicSpec spec, {int quality = 92}) async {
     final png = await exportPng(spec);
     final decoded = img.decodePng(png);
     if (decoded == null) {
-      throw StateError('Impossibile decodificare il PNG per la conversione JPG.');
+      throw StateError(
+        'Impossibile decodificare il PNG per la conversione JPG.',
+      );
     }
     return Uint8List.fromList(img.encodeJpg(decoded, quality: quality));
   }

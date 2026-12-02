@@ -40,18 +40,17 @@ class ListingData {
     int? bathrooms,
     String? energy,
     String? reference,
-  }) =>
-      ListingData(
-        title: title ?? this.title,
-        contract: contract ?? this.contract,
-        city: city ?? this.city,
-        area: area ?? this.area,
-        price: price ?? this.price,
-        pricePeriod: pricePeriod ?? this.pricePeriod,
-        sqm: sqm ?? this.sqm,
-        rooms: rooms ?? this.rooms,
-        bathrooms: bathrooms ?? this.bathrooms,
-        energy: energy ?? this.energy,
-        reference: reference ?? this.reference,
-      );
+  }) => ListingData(
+    title: title ?? this.title,
+    contract: contract ?? this.contract,
+    city: city ?? this.city,
+    area: area ?? this.area,
+    price: price ?? this.price,
+    pricePeriod: pricePeriod ?? this.pricePeriod,
+    sqm: sqm ?? this.sqm,
+    rooms: rooms ?? this.rooms,
+    bathrooms: bathrooms ?? this.bathrooms,
+    energy: energy ?? this.energy,
+    reference: reference ?? this.reference,
+  );
 }

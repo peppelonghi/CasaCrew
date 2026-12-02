@@ -14,6 +14,7 @@ class AgentBrand {
     this.name = '',
     this.role = '',
     this.contact = '',
+    this.signatureText = '',
     this.logo,
     this.portrait,
     this.logoOnDark = false,
@@ -23,6 +24,10 @@ class AgentBrand {
   final String name;
   final String role;
   final String contact;
+
+  /// Firma dei post su un argomento: testo libero su più righe. Le grafiche
+  /// di un immobile usano [name], [role] e [contact].
+  final String signatureText;
   final ImageProvider? logo;
 
   /// Cutout PNG: transparency is preserved.

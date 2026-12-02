@@ -1,4 +1,3 @@
-import 'package:casacrew_graphics/casacrew_graphics.dart';
 import 'package:casacrew_home/l10n/home_localizations_it.dart';
 import 'package:casacrew_home/src/presentation/tab_studio/uimodel/studio_enum_l10n.dart';
 import 'package:casacrew_home/src/presentation/tab_studio/uimodel/studio_state.dart';

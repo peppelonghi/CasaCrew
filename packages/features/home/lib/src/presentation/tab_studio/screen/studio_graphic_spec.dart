@@ -1,8 +1,9 @@
 import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_graphics/casacrew_graphics.dart';
+import 'package:casacrew_home/l10n/home_localizations.dart';
 
-import '../../../../l10n/home_localizations.dart';
-import '../uimodel/graphic_template_style.dart';
+import '../../studio_shared/graphic_template_style.dart';
+import '../../studio_shared/signature_edit.dart';
 import '../uimodel/studio_enum_l10n.dart';
 import '../uimodel/studio_state.dart';
 
@@ -15,7 +16,8 @@ GraphicSpec? studioGraphicSpec(
   GraphicCopy? copy,
 }) {
   final cover = d.coverImageUrl;
-  final t = template ?? d.templates.where((t) => t.id == d.templateId).firstOrNull;
+  final t =
+      template ?? d.templates.where((t) => t.id == d.templateId).firstOrNull;
   if (cover == null || t == null || !isTemplateRenderable(t)) return null;
   double? num(String v) => double.tryParse(v.replaceAll(',', '.'));
   final listingData = ListingData(
@@ -31,23 +33,11 @@ GraphicSpec? studioGraphicSpec(
     energy: d.energyClass,
     reference: d.referenceCode,
   );
-  final post = d.postSettings;
+  final post = d.propertyPost;
   return GraphicSpec(
     template: templateStyle(t),
     data: listingData,
-    brand: AgentBrand(
-      name: d.brandName,
-      role: d.brandRole,
-      contact: d.brandContact,
-      logo: d.logoUrl != null ? graphicImage(d.logoUrl!) : null,
-      portrait: d.portraitUrl != null ? graphicImage(d.portraitUrl!) : null,
-      logoOnDark: d.logoOnDark,
-      portraitLayout: PortraitLayout(
-        scale: d.portraitScale,
-        x: d.portraitX,
-        y: d.portraitY,
-      ),
-    ),
+    brand: d.draft.signature.toAgentBrand(),
     settings: GraphicSettings(
       format: d.graphicFormat,
       cropX: d.cropX,
@@ -55,9 +45,15 @@ GraphicSpec? studioGraphicSpec(
       showPrice: d.showPrice,
       showFacts: d.showFacts,
     ),
+    kind: DraftKind.property,
     post: post,
     photo: graphicImage(cover),
-    copy: copy ?? (l10n != null ? listingData.toGraphicCopy(l10n, post) : const GraphicCopy()),
+    badge: graphicBadgeFor(t),
+    copy:
+        copy ??
+        (l10n != null
+            ? listingData.toGraphicCopy(l10n, post)
+            : const GraphicCopy()),
   );
 }
 
@@ -69,7 +65,4 @@ GraphicSpec? studioTemplateThumbnail(
   HomeLocalizations? l10n,
 }) =>
     studioGraphicSpec(d, template: template, l10n: l10n) ??
-    studioGraphicSpec(
-      const StudioData(),
-      template: template,
-    );
+    studioGraphicSpec(const StudioData(), template: template);

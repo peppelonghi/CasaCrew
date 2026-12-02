@@ -18,7 +18,16 @@ class HomeLocalizationsIt extends HomeLocalizations {
   String get tabTeam => 'Team';
 
   @override
-  String get tabStudio => 'Studio';
+  String get tabStudio => 'Studio Grafiche';
+
+  @override
+  String get tabStudioShort => 'Grafiche';
+
+  @override
+  String get tabPost => 'Contenuti social';
+
+  @override
+  String get postEyebrow => 'POST SOCIAL / CONTENUTI';
 
   @override
   String get tabBozze => 'Bozze';
@@ -289,13 +298,13 @@ class HomeLocalizationsIt extends HomeLocalizations {
   String get studioFormatLabel => 'Formato della grafica';
 
   @override
-  String get studioFormatVertical => 'Post verticale · 1080 × 1350';
+  String get studioFormatVertical => 'Post verticale';
 
   @override
-  String get studioFormatSquare => 'Post quadrato · 1080 × 1080';
+  String get studioFormatSquare => 'Post quadrato';
 
   @override
-  String get studioFormatStory => 'Storia · 1080 × 1920';
+  String get studioFormatStory => 'Storia';
 
   @override
   String get studioCropHint =>
@@ -493,6 +502,59 @@ class HomeLocalizationsIt extends HomeLocalizations {
   String get studioGoToPropertyAction => 'Vai a Immobile';
 
   @override
+  String get studioReplaceWorkOpenTitle => 'Aprire questo lavoro?';
+
+  @override
+  String get studioReplaceWorkNewTitle => 'Iniziare una nuova grafica?';
+
+  @override
+  String get studioReplaceWorkMessage =>
+      'Perderai il lavoro corrente non salvato nello Studio.';
+
+  @override
+  String get studioReplaceWorkCancel => 'Annulla';
+
+  @override
+  String get studioReplaceWorkConfirm => 'Continua';
+
+  @override
+  String get studioCropTitle => 'INQUADRATURA';
+
+  @override
+  String get studioDownloadChooserTitle => 'Come vuoi scaricare?';
+
+  @override
+  String get studioDownloadPngSubtitle =>
+      'Qualità massima. Mantiene la trasparenza del ritratto e del logo.';
+
+  @override
+  String get studioDownloadJpgSubtitle =>
+      'File più leggero, adatto a WhatsApp e alle email.';
+
+  @override
+  String get studioDownloadRecommended => 'Consigliato';
+
+  @override
+  String get studioDownloadCancel => 'Annulla';
+
+  @override
+  String get studioRentLabel => 'Canone · €';
+
+  @override
+  String get studioImportOrManual => 'Oppure carica foto e dati qui sotto.';
+
+  @override
+  String get studioDemoNote =>
+      'Esempio dimostrativo: immobile e consulente fittizi.';
+
+  @override
+  String get studioErrTextTooLong =>
+      'Il testo è troppo lungo per questo template e formato. Accorcialo o sposta i dettagli nella didascalia.';
+
+  @override
+  String get studioErrFontUnavailable => 'Font del template non disponibile.';
+
+  @override
   String get studioErrNumbersSummary =>
       'Usa numeri maggiori di zero. Locali e bagni devono essere interi.';
 
@@ -673,4 +735,194 @@ class HomeLocalizationsIt extends HomeLocalizations {
   @override
   String get studioDemoDraftSaveWarning =>
       'I dati di prova non vengono salvati. Importa un annuncio o carica una tua foto per salvare la bozza.';
+
+  @override
+  String get studioErrMissingTitle => 'Inserisci un titolo.';
+
+  @override
+  String get studioErrTitleTooLong =>
+      'Il titolo può contenere al massimo 90 caratteri.';
+
+  @override
+  String get studioErrMissingCity => 'Inserisci la città.';
+
+  @override
+  String get studioErrInvalidSqm =>
+      'I m² devono essere un numero maggiore di zero.';
+
+  @override
+  String get studioErrInvalidRooms =>
+      'I locali devono essere un numero intero maggiore di zero.';
+
+  @override
+  String get studioErrInvalidBaths =>
+      'I bagni devono essere un numero intero maggiore di zero.';
+
+  @override
+  String get studioErrInvalidPrice =>
+      'Il prezzo deve essere un numero maggiore di zero.';
+
+  @override
+  String get studioErrBodyTooLong =>
+      'Il testo può contenere al massimo 240 caratteri.';
+
+  @override
+  String get studioKindProperty => 'Un immobile';
+
+  @override
+  String get studioKindTopic => 'Un argomento';
+
+  @override
+  String get studioSubtitleTopic => 'Un’idea, una foto e il tuo stile.';
+
+  @override
+  String get studioPostSectionEyebrow => 'TIPO DI POST';
+
+  @override
+  String get studioTopicEyebrow => 'L’ARGOMENTO';
+
+  @override
+  String get studioTopicPhotoEyebrow => 'LA FOTO';
+
+  @override
+  String get studioTopicCuriosita => 'Curiosità';
+
+  @override
+  String get studioTopicConsigliVendita => 'Consigli per vendere';
+
+  @override
+  String get studioTopicConsigliAcquisto => 'Consigli per acquistare';
+
+  @override
+  String get studioTopicTitleLabel => 'Titolo sulla grafica *';
+
+  @override
+  String get studioTopicTitleHint =>
+      'Es. 5 consigli per preparare casa alle visite';
+
+  @override
+  String get studioTopicTitleHelper => 'Massimo 90 caratteri';
+
+  @override
+  String get studioTopicBodyLabel => 'Testo breve sulla grafica';
+
+  @override
+  String get studioTopicBodyHint => 'Una o due frasi che completano il titolo.';
+
+  @override
+  String get studioTopicBodyHelper => 'Massimo 240 caratteri';
+
+  @override
+  String get studioTopicUploadTitle => 'Carica una tua foto';
+
+  @override
+  String get studioPreviewEmptyTopicSubtitle =>
+      'Scegli un argomento e scrivi il titolo per iniziare.';
+
+  @override
+  String get postSignatureTitle => 'La tua firma';
+
+  @override
+  String get postSignatureNote =>
+      'Il ritratto compare grande sulla grafica. Con un PNG scontornato lo sfondo resta trasparente.';
+
+  @override
+  String get postLogoTitle => 'LOGO DELL’AGENZIA';
+
+  @override
+  String get postLogoUpload => 'Carica o sostituisci il logo';
+
+  @override
+  String get postLogoUploadHint =>
+      'PNG consigliato: la trasparenza viene mantenuta.';
+
+  @override
+  String get postLogoPlatinum => 'Usa logo RE/MAX Platinum';
+
+  @override
+  String get postPortraitTitle => 'FOTO DEL CONSULENTE';
+
+  @override
+  String get postPortraitHint =>
+      'PNG consigliato · JPG e WebP accettati · massimo 20 MB. Lo sfondo non viene rimosso automaticamente.';
+
+  @override
+  String get postSignatureTextLabel => 'Nome, qualifica e contatti';
+
+  @override
+  String get postSignatureTextHint =>
+      'Nome e cognome\nConsulente immobiliare\nTelefono o sito';
+
+  @override
+  String get postRemovePhoto => 'Rimuovi foto del contenuto';
+
+  @override
+  String get postErrSignatureTooLong =>
+      'Accorcia firma e contatti per mantenerli leggibili nella grafica.';
+
+  @override
+  String get bozzeFilterAll => 'Tutte';
+
+  @override
+  String get bozzeFilterProperty => 'Grafiche immobile';
+
+  @override
+  String get bozzeFilterTopic => 'Contenuti social';
+
+  @override
+  String get bozzeKindProperty => 'Grafica immobile';
+
+  @override
+  String get bozzeKindTopic => 'Contenuto social';
+
+  @override
+  String get draftDetailEyebrowProperty => 'BOZZA · GRAFICA IMMOBILE';
+
+  @override
+  String get draftDetailEyebrowTopic => 'BOZZA · CONTENUTO SOCIAL';
+
+  @override
+  String draftDetailDateBadge(String date) {
+    return 'Bozza · $date';
+  }
+
+  @override
+  String get draftDetailCopyNote =>
+      'Questa è una copia della grafica al momento della preparazione. Le modifiche successive nello Studio non aggiornano la bozza.';
+
+  @override
+  String get draftDetailDownload => 'Scarica';
+
+  @override
+  String get draftDetailStep1 => '1. Dove vorrai pubblicare?';
+
+  @override
+  String get draftDetailStep2 => '2. Controlla il testo';
+
+  @override
+  String get draftDetailStep3 => '3. Conserva la bozza';
+
+  @override
+  String get draftDetailSave => 'Salva bozza';
+
+  @override
+  String get draftDetailDelete => 'Elimina bozza';
+
+  @override
+  String get draftDetailStoryWarning =>
+      'Questa grafica non riempie lo schermo della storia. Crea la versione verticale nello Studio. Puoi comunque salvare la bozza così com’è.';
+
+  @override
+  String get bozzeEmptyPropertyTitle => 'Nessuna grafica immobile';
+
+  @override
+  String get bozzeEmptyPropertyMessage =>
+      'Le bozze create nello Studio immobile appariranno qui.';
+
+  @override
+  String get bozzeEmptyTopicTitle => 'Nessun contenuto social';
+
+  @override
+  String get bozzeEmptyTopicMessage =>
+      'Le bozze create per gli argomenti social appariranno qui.';
 }

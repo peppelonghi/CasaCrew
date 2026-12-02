@@ -5,10 +5,10 @@ import 'package:flutter/material.dart';
 
 import '../../event/studio_event.dart';
 import '../../uimodel/studio_enum_l10n.dart';
-import '../../uimodel/studio_image_kind.dart';
+import 'package:casacrew_home/src/presentation/studio_shared/studio_image_kind.dart';
 import '../../uimodel/studio_state.dart';
-import '../studio_image_picker.dart';
-import 'studio_photo_resolution_badge.dart';
+import 'package:casacrew_home/src/presentation/studio_shared/studio_image_picker.dart';
+import 'package:casacrew_home/src/presentation/studio_shared/studio_photo_resolution_badge.dart';
 
 /// Tab 1 — Immobile: caricamento foto e campi principali dell'immobile.
 class StudioPropertySection extends StatefulWidget {
@@ -55,6 +55,9 @@ class _StudioPropertySectionState extends State<StudioPropertySection> {
   late final TextEditingController _refController = TextEditingController(
     text: widget.data.referenceCode,
   );
+  late final TextEditingController _soldDaysController = TextEditingController(
+    text: widget.data.soldInDays,
+  );
 
   @override
   void didUpdateWidget(covariant StudioPropertySection oldWidget) {
@@ -68,6 +71,7 @@ class _StudioPropertySectionState extends State<StudioPropertySection> {
     _syncController(_priceController, widget.data.price);
     _syncController(_energyController, widget.data.energyClass);
     _syncController(_refController, widget.data.referenceCode);
+    _syncController(_soldDaysController, widget.data.soldInDays);
   }
 
   void _syncController(TextEditingController controller, String value) {
@@ -87,6 +91,7 @@ class _StudioPropertySectionState extends State<StudioPropertySection> {
     _priceController.dispose();
     _energyController.dispose();
     _refController.dispose();
+    _soldDaysController.dispose();
     super.dispose();
   }
 
@@ -99,13 +104,130 @@ class _StudioPropertySectionState extends State<StudioPropertySection> {
     widget.onIntent(StudioCoverPhotoSelected(ref));
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = HomeLocalizations.of(context)!;
+  Future<void> _pickOpenHouseDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: widget.data.openHouseDate ?? now,
+      firstDate: DateTime(now.year - 1),
+      lastDate: DateTime(now.year + 3),
+    );
+    if (picked == null || !mounted) return;
+    widget.onIntent(StudioPostOptionsChanged(openHouseDate: picked));
+  }
+
+  Future<void> _pickOpenHouseTime({required bool isStart}) async {
+    final raw = isStart ? widget.data.openHouseStart : widget.data.openHouseEnd;
+    final parts = raw.split(':');
+    final initial = TimeOfDay(
+      hour: int.tryParse(parts.firstOrNull ?? '') ?? (isStart ? 10 : 13),
+      minute: int.tryParse(parts.length > 1 ? parts[1] : '') ?? 0,
+    );
+    final picked = await showTimePicker(context: context, initialTime: initial);
+    if (picked == null || !mounted) return;
+    final formatted =
+        '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
+    widget.onIntent(
+      isStart
+          ? StudioPostOptionsChanged(openHouseStart: formatted)
+          : StudioPostOptionsChanged(openHouseEnd: formatted),
+    );
+  }
+
+  String _formatDate(DateTime date) =>
+      '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+
+  Widget _buildPostKindCard(HomeLocalizations l10n) {
+    final d = widget.data;
     return CrewGlass(
       borderRadius: CasacrewRadius.brPanel,
       padding: const EdgeInsets.all(CasacrewSpacing.kCasacrewSpacingM),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CrewText.labelMedium(l10n.studioPostSectionEyebrow),
+          const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
+          CrewFilterChips<PostKind>(
+            options: [
+              for (final kind in PostKind.values)
+                CrewOptionItem(value: kind, label: kind.label(l10n)),
+            ],
+            selected: {d.postKind},
+            onToggle: (kind) =>
+                widget.onIntent(StudioPostOptionsChanged(postKind: kind)),
+          ),
+          if (d.postKind == PostKind.openHouse) ...[
+            const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
+            CrewDropdownField(
+              label: l10n.studioOpenHouseDateLabel,
+              valueText: d.openHouseDate != null
+                  ? _formatDate(d.openHouseDate!)
+                  : l10n.studioOpenHouseDateHint,
+              onTap: _pickOpenHouseDate,
+            ),
+            const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
+            Row(
+              children: [
+                Expanded(
+                  child: CrewDropdownField(
+                    label: l10n.studioOpenHouseStartLabel,
+                    valueText: d.openHouseStart,
+                    onTap: () => _pickOpenHouseTime(isStart: true),
+                  ),
+                ),
+                const SizedBox(width: CasacrewSpacing.kCasacrewSpacingS),
+                Expanded(
+                  child: CrewDropdownField(
+                    label: l10n.studioOpenHouseEndLabel,
+                    valueText: d.openHouseEnd,
+                    onTap: () => _pickOpenHouseTime(isStart: false),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (d.postKind == PostKind.sold) ...[
+            const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
+            CrewTextField(
+              label: l10n.studioSoldDaysLabel,
+              controller: _soldDaysController,
+              hintText: l10n.studioSoldDaysHint,
+              maxLength: StudioFieldLimits.soldInDays,
+              keyboardType: TextInputType.number,
+              onChanged: (v) =>
+                  widget.onIntent(StudioPostOptionsChanged(soldInDays: v)),
+            ),
+          ],
+          const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
+          CrewSwitchRow(
+            label: l10n.studioShowPriceLabel,
+            value: d.showPrice,
+            onChanged: (v) =>
+                widget.onIntent(StudioPostOptionsChanged(showPrice: v)),
+          ),
+          CrewSwitchRow(
+            label: l10n.studioShowFactsLabel,
+            value: d.showFacts,
+            onChanged: (v) =>
+                widget.onIntent(StudioPostOptionsChanged(showFacts: v)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = HomeLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CrewGlass(
+          borderRadius: CasacrewRadius.brPanel,
+          padding: const EdgeInsets.all(CasacrewSpacing.kCasacrewSpacingM),
+          child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -253,7 +375,9 @@ class _StudioPropertySectionState extends State<StudioPropertySection> {
             children: [
               Expanded(
                 child: CrewTextField(
-                  label: l10n.studioPriceLabel,
+                  label: widget.data.contract == ListingContract.rent
+                      ? l10n.studioRentLabel
+                      : l10n.studioPriceLabel,
                   controller: _priceController,
                   hintText: '500',
                   maxLength: StudioFieldLimits.price,
@@ -316,6 +440,10 @@ class _StudioPropertySectionState extends State<StudioPropertySection> {
           CrewText.bodySmall(l10n.studioEmptyFieldsNote),
         ],
       ),
+    ),
+        const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
+        _buildPostKindCard(l10n),
+      ],
     );
   }
 }

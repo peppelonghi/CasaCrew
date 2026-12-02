@@ -2,7 +2,10 @@ import 'package:flutter/widgets.dart';
 
 import '../../domain/models/graphic_spec.dart';
 import '../../domain/models/graphic_template.dart';
+import 'package:casacrew_domain/casacrew_domain.dart';
+
 import '../templates/band_graphic.dart';
+import '../templates/editorial_graphic.dart';
 import '../templates/platinum_classic_graphic.dart';
 import '../templates/signature_graphic.dart';
 
@@ -15,13 +18,19 @@ class GraphicCanvas extends StatelessWidget {
   final GraphicSpec spec;
 
   @override
-  Widget build(BuildContext context) => switch (spec.template.layout) {
+  Widget build(BuildContext context) {
+    // Post su un argomento: impaginazione editoriale, con ogni layout.
+    if (spec.kind == DraftKind.topic) return EditorialGraphic(spec: spec);
+    final photo = spec.photo;
+    // Un immobile ha sempre la foto (senza, la feature non crea la spec).
+    if (photo == null) return ColoredBox(color: spec.template.paper);
+    return switch (spec.template.layout) {
     TemplateLayout.classic => PlatinumClassicGraphic(
       template: spec.template,
       data: spec.data,
       brand: spec.brand,
       settings: spec.settings,
-      photo: spec.photo,
+      photo: photo,
       post: spec.post,
       badge: spec.badge,
       copy: spec.copy,
@@ -31,7 +40,7 @@ class GraphicCanvas extends StatelessWidget {
       data: spec.data,
       brand: spec.brand,
       settings: spec.settings,
-      photo: spec.photo,
+      photo: photo,
       post: spec.post,
       badge: spec.badge,
       copy: spec.copy,
@@ -41,12 +50,13 @@ class GraphicCanvas extends StatelessWidget {
       data: spec.data,
       brand: spec.brand,
       settings: spec.settings,
-      photo: spec.photo,
+      photo: photo,
       post: spec.post,
       badge: spec.badge,
       copy: spec.copy,
     ),
   };
+  }
 }
 
 /// Anteprima: la grafica reale rimpicciolita per stare nello spazio disponibile.

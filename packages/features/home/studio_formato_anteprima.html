@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formato nell’anteprima · Casa Crew</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+/* Casa Crew Glass · stili condivisi di componenti e schermate */
+button,input,textarea{font-family:inherit}
+code{font-family:'JetBrains Mono',ui-monospace,monospace}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 50%,rgba(255,255,255,.06)),rgba(24,29,39,.42);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 14px 38px rgba(0,0,0,.24);backdrop-filter:blur(24px) saturate(165%);-webkit-backdrop-filter:blur(24px) saturate(165%)}
+.menu{background:linear-gradient(125deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 46%,rgba(255,255,255,.05)),rgba(24,29,39,.76);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 1px rgba(255,255,255,.15),0 24px 64px rgba(0,0,0,.4);backdrop-filter:blur(28px) saturate(170%);-webkit-backdrop-filter:blur(28px) saturate(170%)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.col{display:flex;flex-direction:column;gap:3px;min-width:0}
+.t{font-size:16px;line-height:24px;font-weight:600}
+.s{font-size:12px;line-height:16px;letter-spacing:.2px;color:#AEB3C1}
+.b{font-size:14px;line-height:20px;color:#D7DAE3}
+.cap{font-size:12px;font-weight:500;color:#AEB3C1}
+.btn{height:44px;padding:0 20px;border-radius:999px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;line-height:20px;color:#F5F6F9;cursor:pointer;background:transparent}
+.pri{background:#0066FF;color:#FFFFFF;border-color:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 20px rgba(0,102,255,.30)}
+.lg{height:52px;padding:0 28px;font-size:16px}
+.sc{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18)}
+.tx{color:#8AB4FF;padding:0 14px}
+.dg{border-color:rgba(255,138,138,.6);color:#FF9C9C}
+.btn[disabled]{background:rgba(255,255,255,.07);color:#8D93A3;box-shadow:none;border-color:rgba(255,255,255,.08);cursor:default}
+.ib{width:44px;height:44px;flex-shrink:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#F5F6F9;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);cursor:pointer}
+.chip{height:36px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:#E3E6EE;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);cursor:pointer}
+.chip.on{background:rgba(0,102,255,.30);border-color:rgba(138,180,255,.6);color:#D6E4FF}
+.seg{display:flex;padding:4px;gap:4px;border-radius:999px;background:rgba(10,13,20,.55);border:1px solid rgba(255,255,255,.12)}
+.seg button{flex:1;height:40px;border-radius:999px;border:1px solid transparent;background:transparent;color:#C3C8D4;font-size:13px;font-weight:500;cursor:pointer;padding:0 6px}
+.seg button.on{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.18);color:#FFFFFF;font-weight:600}
+.st{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid}
+.st i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.ok{color:#9BE3B8;background:rgba(46,160,100,.16);border-color:rgba(155,227,184,.28)}
+.wa{color:#FFD48A;background:rgba(227,164,59,.16);border-color:rgba(255,212,138,.28)}
+.in{color:#A9CBFF;background:rgba(0,102,255,.18);border-color:rgba(169,203,255,.3)}
+.ne{color:#CDD1DB;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+.er{color:#FFB0B0;background:rgba(229,37,41,.18);border-color:rgba(255,176,176,.3)}
+.av{width:40px;height:40px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#D6E4FF;background:rgba(0,102,255,.28);border:1px solid rgba(138,180,255,.4)}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#E3E6EE}
+.fld .box{position:relative;display:flex}
+.fld input,.fld textarea{width:100%;box-sizing:border-box;height:48px;padding:0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.20);background:rgba(10,13,20,.55);color:#F5F6F9;font-size:16px}
+.fld textarea{height:88px;padding:12px 14px;resize:none;line-height:22px}
+.fld .tr{position:absolute;right:13px;top:14px;color:#AEB3C1}
+.fld small{font-size:12px;font-weight:400;color:#AEB3C1}
+.foc input{border:2px solid #8AB4FF;box-shadow:0 0 0 4px rgba(138,180,255,.18)}
+.err input{border:2px solid #FF9C9C}.err small{color:#FF9C9C}
+.dis{color:#8D93A3}.dis input{color:#8D93A3;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)}
+.line{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.line+.line{border-top:1px solid rgba(255,255,255,.10)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.10);font-size:14px}
+.kv span:first-child{color:#AEB3C1}.kv span:last-child{font-variant-numeric:tabular-nums}
+.nav{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:56px;border-radius:999px;font-size:11px;font-weight:500;color:#D1D5DF}
+.nav.on{color:#8AB4FF;background:rgba(255,255,255,.14);font-weight:700}
+.drw{display:flex;align-items:center;gap:12px;height:46px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:500;color:#D1D5DF;border:1px solid transparent}
+.drw.on{color:#8AB4FF;background:rgba(138,180,255,.14);border-color:rgba(138,180,255,.28);font-weight:700}
+.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+/* Schermate e componenti condivisi */
+body{margin:0;background:#14161B}
+a{color:#8AB4FF;text-decoration:none}a:hover{color:#B4CEFF}
+.screen{width:390px;height:844px;box-sizing:border-box;padding:40px 20px 24px;overflow:hidden;display:flex;flex-direction:column;gap:28px;color:#F5F6F9;font-family:Inter,system-ui,sans-serif;background-color:#14161B;background-image:radial-gradient(circle at 88% 6%,rgba(0,102,255,.34),transparent 52%),radial-gradient(circle at 4% 100%,rgba(179,43,69,.26),transparent 48%)}
+.panel{border-radius:22px;padding:20px 16px;display:flex;flex-direction:column;gap:14px}
+.brand{font-size:12px;line-height:16px;font-weight:700;letter-spacing:2.9px;color:#C3C8D4}
+.h-lg{margin:8px 0 0;font-size:32px;line-height:40px;font-weight:700;letter-spacing:-.8px}
+.block{width:100%}
+a.btn{box-sizing:border-box}
+.fld label{cursor:text}
+.fld .box input.has-tr{padding-right:50px}
+.fld .reveal{position:absolute;right:2px;top:2px;width:44px;height:44px;padding:0;border:0;background:transparent;color:#AEB3C1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.check{display:flex;align-items:center;gap:12px;min-height:44px;font-size:13px;line-height:18px;color:#D7DAE3}
+.check input{width:22px;height:22px;margin:0;flex-shrink:0;accent-color:#0066FF}
+/* Studio grafiche */
+.screen.long{height:2440px;padding:24px 16px;gap:16px}
+.eyebrow{font-size:11px;line-height:16px;font-weight:600;letter-spacing:1.2px;color:#AEB3C1}
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
+.swrow{display:flex;align-items:center;gap:12px;min-height:48px;font-size:14px;line-height:20px;color:#F5F6F9}
+.swrow span{flex:1}
+.sw{width:52px;height:44px;flex-shrink:0;padding:0;border:0;background:transparent;display:flex;align-items:center;cursor:pointer}
+.sw i{position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:999px;background:rgba(10,13,20,.55);border:2px solid #8D93A3}
+.sw i::after{content:"";position:absolute;top:6px;left:6px;width:16px;height:16px;border-radius:50%;background:#C3C8D4}
+.sw[aria-checked="true"] i{background:#0066FF;border-color:#0066FF}
+.sw[aria-checked="true"] i::after{top:2px;left:22px;width:24px;height:24px;background:#FFFFFF}
+.upload{display:flex;align-items:center;gap:12px;width:100%;min-height:88px;padding:16px;text-align:left;border:1px dashed rgba(255,255,255,.28);border-radius:14px;background:rgba(255,255,255,.04);color:#AEB3C1;cursor:pointer}
+.upload .t{color:#F5F6F9}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:300px;padding:24px 16px;text-align:center;border:1px dashed rgba(255,255,255,.26);border-radius:14px;background:rgba(10,13,20,.4);color:#AEB3C1}
+.empty .t{color:#F5F6F9}
+
+body{margin:0;display:flex;justify-content:center;font-family:Inter,system-ui,sans-serif}
+a{color:#8AB4FF}a:hover{color:#B4CEFF}
+.screen.long{height:auto;min-height:100vh;overflow:visible;width:390px;max-width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.note{border-radius:14px;padding:10px 14px;font-size:12px;line-height:16px;color:#A9CBFF;background:rgba(0,102,255,.12);border:1px solid rgba(169,203,255,.28)}
+.art{position:relative;width:100%;border-radius:10px;overflow:hidden;background:#051B50;transition:aspect-ratio .2s}
+.art .ph{position:absolute;left:0;right:0;top:0;bottom:34%;background:linear-gradient(135deg,#8fb6d9,#e8d9c4 45%,#c9a77c 70%,#7a5a3a);background-size:220% 220%;background-position:50% 50%}
+.art .band{position:absolute;left:0;right:0;bottom:0;height:34%;background:#051B50;border-top:3px solid #E5231F;padding:10px 12px;box-sizing:border-box;color:#fff;font-family:Arial,Helvetica,sans-serif}
+.art .band b{display:block;font-size:13px;letter-spacing:.3px}
+.art .band span{display:block;font-size:10px;opacity:.85;margin-top:3px}
+.art .tag{position:absolute;left:10px;top:10px;background:#E5231F;color:#fff;font:700 9px Arial;padding:4px 7px}
+.art .por{position:absolute;right:6px;bottom:0;width:30%;height:52%;background:linear-gradient(#2b3f66,#14213d);border-radius:40% 40% 0 0;opacity:.9}
+.diff{font-size:11px;color:#9BE3B8}
+.sheet-bg{position:fixed;inset:0;background:rgba(5,8,14,.6);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet-bg.open{display:flex}
+.sheet{width:390px;max-width:100%;box-sizing:border-box;border-radius:24px 24px 0 0;padding:20px 16px 28px;display:flex;flex-direction:column;gap:12px;color:#F5F6F9;font-family:Inter,system-ui,sans-serif}
+.opt{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);cursor:pointer;text-align:left;color:#F5F6F9}
+.opt .col{flex:1}
+.grab{width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.3);align-self:center}
+</style>
+</head>
+<body>
+<div class="screen long">
+<header style="display:flex;flex-direction:column;gap:6px;padding:0 4px">
+<div style="display:flex;align-items:center;gap:10px;padding-bottom:14px"><span class="brand" style="flex:1">CASA CREW</span><span class="st ne">Platinum</span></div>
+<span class="eyebrow">AGENTE MARKETING / STUDIO GRAFICHE</span>
+<h1 class="h-lg" style="margin:0">Il prossimo post, pronto da qui.</h1>
+</header>
+
+<div class="note">PROPOSTA · Formato e inquadratura vanno nell’anteprima. Un solo “Scarica”: PNG o JPG si scelgono dopo.</div>
+
+<div class="seg"><button class="on">Template e post</button><button>La tua firma</button></div>
+<section class="glass panel">
+<span class="eyebrow">TEMPLATE</span>
+<div class="chips"><button class="chip on">Platinum classico</button><button class="chip">Firma Platinum</button><button class="chip">Notte</button></div>
+<p class="s" style="margin:0"><s style="opacity:.6">Formato: Verticale ▾</s> <span class="diff">← tolto da qui</span></p>
+<p class="s" style="margin:0"><s style="opacity:.6">Inquadratura orizzontale / verticale</s> <span class="diff">← tolti da qui</span></p>
+</section>
+
+<section class="glass panel" aria-label="Anteprima e download">
+<div class="row" style="justify-content:space-between"><span class="eyebrow">ANTEPRIMA</span><span class="s" id="dim">1080 × 1350 px</span></div>
+<div class="seg" id="fmt"><button class="on" data-r="1080/1350" data-d="1080 × 1350 px">Verticale</button><button data-r="1/1" data-d="1080 × 1080 px">Quadrato</button><button data-r="1080/1920" data-d="1080 × 1920 px">Storia</button></div>
+<span class="diff" style="text-align:center">↑ nuovo: il formato si sceglie guardando la grafica</span>
+<div class="art" id="art" style="aspect-ratio:1080/1350"><div class="ph"></div><div class="tag">APPENA MESSO IN VENDITA</div><div class="por"></div><div class="band"><b>VILLA INDIPENDENTE</b><span>Scogliera · Aci Castello</span><span>180 m² · 5 locali · € 420.000</span></div></div>
+<span class="eyebrow">INQUADRATURA</span>
+<label class="fld">Inquadratura orizzontale · <span id="xv">50%</span><input id="cx" type="range" min="0" max="100" value="50" style="height:auto;padding:0;border:0;background:none;accent-color:#0066FF"></label>
+<label class="fld">Inquadratura verticale · <span id="yv">50%</span><input id="cy" type="range" min="0" max="100" value="50" style="height:auto;padding:0;border:0;background:none;accent-color:#0066FF"></label>
+<span class="diff" style="text-align:center">↑ nuovo: gli slider stanno sotto la grafica che spostano</span>
+<button class="btn pri block" id="dl">Scarica</button>
+<span class="diff" style="text-align:center">↑ nuovo: un solo pulsante, il formato file si sceglie dopo</span>
+<div class="cols2"><button class="btn sc block">Prepara post social</button><button class="btn sc block">Salva bozza</button></div>
+</section>
+<div style="margin-top: auto; position: sticky; bottom: 12px">
+<div style="display: flex; gap: 10px; align-items: center; font-family: Inter, system-ui, sans-serif"><nav aria-label="Sezioni" class="glass" style="flex:1;display:flex;height:68px;padding:5px;box-sizing:border-box;border-radius:999px"><a href="#" class="nav" aria-current="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"></path></svg>Recenti</a><a href="#" class="nav" aria-current="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 20c1-4 4-6 7-6s6 2 7 6M16 4a4 4 0 010 7M18 14c2 1 3.500 3 4 6"></path></svg>Team</a><a href="#" class="nav on" aria-current="page"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"></path></svg>Studio</a><a href="#" class="nav" aria-current="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Bozze</a></nav><button class="glass" aria-label="Altro" style="width:68px;height:68px;flex-shrink:0;border-radius:50%;color:#D1D5DF;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button></div>
+</div>
+</div>
+</div>
+<div class="sheet-bg" id="bg"><div class="sheet menu">
+<div class="grab"></div>
+<h2 class="t" style="margin:0">Come vuoi scaricare?</h2>
+<p class="s" style="margin:0">Verticale · 1080 × 1350 px</p>
+<button class="opt" data-close><span class="col"><span class="t" style="font-size:15px">PNG</span><span class="s">Qualità massima. Mantiene la trasparenza del ritratto e del logo.</span></span><span class="st in">Consigliato</span></button>
+<button class="opt" data-close><span class="col"><span class="t" style="font-size:15px">JPG</span><span class="s">File più leggero, adatto a WhatsApp e alle email.</span></span></button>
+<button class="btn tx" data-close>Annulla</button>
+</div></div>
+<script>
+document.querySelectorAll('#fmt button').forEach(function(b){b.addEventListener('click',function(){
+document.querySelectorAll('#fmt button').forEach(function(x){x.classList.toggle('on',x===b);});
+document.getElementById('art').style.aspectRatio=b.dataset.r;document.getElementById('dim').textContent=b.dataset.d;});});
+function crop(){var x=document.getElementById('cx').value,y=document.getElementById('cy').value;
+document.querySelector('.art .ph').style.backgroundPosition=x+'% '+y+'%';document.getElementById('xv').textContent=x+'%';document.getElementById('yv').textContent=y+'%';}
+document.getElementById('cx').addEventListener('input',crop);document.getElementById('cy').addEventListener('input',crop);
+document.getElementById('dl').addEventListener('click',function(){
+var f=document.querySelector('#fmt button.on');document.querySelector('.sheet .s').textContent=f.textContent+' · '+f.dataset.d;
+document.getElementById('bg').classList.add('open');});
+document.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',function(){document.getElementById('bg').classList.remove('open');});});
+document.getElementById('bg').addEventListener('click',function(e){if(e.target.id==='bg')this.classList.remove('open');});
+</script>
+</body>
+</html>

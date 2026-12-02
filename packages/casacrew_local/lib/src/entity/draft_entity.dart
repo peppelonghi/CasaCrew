@@ -29,6 +29,16 @@ class DraftTable extends Table with SyncTableColumns {
   /// l'elenco la mostra senza rete. Non viaggia col sync.
   BlobColumn get image => blob().nullable()();
 
+  // ── Punto di partenza ─────────────────────────────────────────────────────
+  /// Come su Supabase: `property` o `topic`.
+  TextColumn get kind => text().withDefault(const Constant('property'))();
+
+  /// `curiosita`, `consigli_vendita`, `consigli_acquisto` (solo `topic`).
+  TextColumn get topic => text().nullable()();
+
+  /// Testo breve sulla grafica (solo `topic`).
+  TextColumn get body => text().nullable()();
+
   // ── Immobile ──────────────────────────────────────────────────────────────
   TextColumn get title => text().nullable()();
   TextColumn get contract => text().nullable()();
@@ -62,6 +72,7 @@ class DraftTable extends Table with SyncTableColumns {
   TextColumn get brandName => text().nullable()();
   TextColumn get brandRole => text().nullable()();
   TextColumn get brandContact => text().nullable()();
+  TextColumn get signatureText => text().nullable()();
   TextColumn get portraitUrl => text().nullable()();
   RealColumn get portraitScale => real().nullable()();
   RealColumn get portraitX => real().nullable()();
@@ -82,6 +93,9 @@ final class DraftEntity with SyncableEntity<DraftEntity> {
     required this.id,
     required this.caption,
     required this.format,
+    this.kind = 'property',
+    this.topic,
+    this.body,
     this.channels = const [],
     this.placement,
     this.imagePath,
@@ -112,6 +126,7 @@ final class DraftEntity with SyncableEntity<DraftEntity> {
     this.brandName,
     this.brandRole,
     this.brandContact,
+    this.signatureText,
     this.portraitUrl,
     this.portraitScale,
     this.portraitX,
@@ -127,6 +142,9 @@ final class DraftEntity with SyncableEntity<DraftEntity> {
   final String id;
   final String caption;
   final String format;
+  final String kind;
+  final String? topic;
+  final String? body;
   final List<String> channels;
   final String? placement;
   final String? imagePath;
@@ -157,6 +175,7 @@ final class DraftEntity with SyncableEntity<DraftEntity> {
   final String? brandName;
   final String? brandRole;
   final String? brandContact;
+  final String? signatureText;
   final String? portraitUrl;
   final double? portraitScale;
   final double? portraitX;
@@ -175,6 +194,9 @@ final class DraftEntity with SyncableEntity<DraftEntity> {
   DraftEntity copyWith({
     String? caption,
     String? format,
+    String? kind,
+    Object? topic = _unset,
+    Object? body = _unset,
     List<String>? channels,
     Object? placement = _unset,
     Object? imagePath = _unset,
@@ -205,6 +227,7 @@ final class DraftEntity with SyncableEntity<DraftEntity> {
     Object? brandName = _unset,
     Object? brandRole = _unset,
     Object? brandContact = _unset,
+    Object? signatureText = _unset,
     Object? portraitUrl = _unset,
     Object? portraitScale = _unset,
     Object? portraitX = _unset,
@@ -219,6 +242,9 @@ final class DraftEntity with SyncableEntity<DraftEntity> {
         id: id,
         caption: caption ?? this.caption,
         format: format ?? this.format,
+        kind: kind ?? this.kind,
+        topic: identical(topic, _unset) ? this.topic : topic as String?,
+        body: identical(body, _unset) ? this.body : body as String?,
         channels: channels ?? this.channels,
         placement: identical(placement, _unset) ? this.placement : placement as String?,
         imagePath: identical(imagePath, _unset) ? this.imagePath : imagePath as String?,
@@ -249,6 +275,7 @@ final class DraftEntity with SyncableEntity<DraftEntity> {
         brandName: identical(brandName, _unset) ? this.brandName : brandName as String?,
         brandRole: identical(brandRole, _unset) ? this.brandRole : brandRole as String?,
         brandContact: identical(brandContact, _unset) ? this.brandContact : brandContact as String?,
+        signatureText: identical(signatureText, _unset) ? this.signatureText : signatureText as String?,
         portraitUrl: identical(portraitUrl, _unset) ? this.portraitUrl : portraitUrl as String?,
         portraitScale: identical(portraitScale, _unset) ? this.portraitScale : portraitScale as double?,
         portraitX: identical(portraitX, _unset) ? this.portraitX : portraitX as double?,

@@ -119,8 +119,26 @@ abstract class HomeLocalizations {
   /// No description provided for @tabStudio.
   ///
   /// In en, this message translates to:
-  /// **'Studio'**
+  /// **'Graphics Studio'**
   String get tabStudio;
+
+  /// No description provided for @tabStudioShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphics'**
+  String get tabStudioShort;
+
+  /// No description provided for @tabPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Social content'**
+  String get tabPost;
+
+  /// No description provided for @postEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'SOCIAL POST / CONTENT'**
+  String get postEyebrow;
 
   /// No description provided for @tabBozze.
   ///
@@ -647,19 +665,19 @@ abstract class HomeLocalizations {
   /// No description provided for @studioFormatVertical.
   ///
   /// In en, this message translates to:
-  /// **'Vertical post · 1080 × 1350'**
+  /// **'Vertical post'**
   String get studioFormatVertical;
 
   /// No description provided for @studioFormatSquare.
   ///
   /// In en, this message translates to:
-  /// **'Square post · 1080 × 1080'**
+  /// **'Square post'**
   String get studioFormatSquare;
 
   /// No description provided for @studioFormatStory.
   ///
   /// In en, this message translates to:
-  /// **'Story · 1080 × 1920'**
+  /// **'Story'**
   String get studioFormatStory;
 
   /// No description provided for @studioCropHint.
@@ -1010,6 +1028,102 @@ abstract class HomeLocalizations {
   /// **'Go to Property'**
   String get studioGoToPropertyAction;
 
+  /// No description provided for @studioReplaceWorkOpenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this work?'**
+  String get studioReplaceWorkOpenTitle;
+
+  /// No description provided for @studioReplaceWorkNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new graphic?'**
+  String get studioReplaceWorkNewTitle;
+
+  /// No description provided for @studioReplaceWorkMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You will lose the unsaved work currently in the Studio.'**
+  String get studioReplaceWorkMessage;
+
+  /// No description provided for @studioReplaceWorkCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get studioReplaceWorkCancel;
+
+  /// No description provided for @studioReplaceWorkConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get studioReplaceWorkConfirm;
+
+  /// No description provided for @studioCropTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'FRAMING'**
+  String get studioCropTitle;
+
+  /// No description provided for @studioDownloadChooserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you want to download?'**
+  String get studioDownloadChooserTitle;
+
+  /// No description provided for @studioDownloadPngSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Best quality. Keeps portrait and logo transparency.'**
+  String get studioDownloadPngSubtitle;
+
+  /// No description provided for @studioDownloadJpgSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller file, good for WhatsApp and email.'**
+  String get studioDownloadJpgSubtitle;
+
+  /// No description provided for @studioDownloadRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get studioDownloadRecommended;
+
+  /// No description provided for @studioDownloadCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get studioDownloadCancel;
+
+  /// No description provided for @studioRentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent · €'**
+  String get studioRentLabel;
+
+  /// No description provided for @studioImportOrManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Or upload photo and details below.'**
+  String get studioImportOrManual;
+
+  /// No description provided for @studioDemoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo example: property and consultant are fictitious.'**
+  String get studioDemoNote;
+
+  /// No description provided for @studioErrTextTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The text is too long for this template and format. Shorten it or move the details to the caption.'**
+  String get studioErrTextTooLong;
+
+  /// No description provided for @studioErrFontUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Template font unavailable.'**
+  String get studioErrFontUnavailable;
+
   /// No description provided for @studioErrNumbersSummary.
   ///
   /// In en, this message translates to:
@@ -1326,6 +1440,348 @@ abstract class HomeLocalizations {
   /// In en, this message translates to:
   /// **'Demo data is not saved. Import a listing or pick your own photo to save a draft.'**
   String get studioDemoDraftSaveWarning;
+
+  /// No description provided for @studioErrMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a title.'**
+  String get studioErrMissingTitle;
+
+  /// No description provided for @studioErrTitleTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The title can be at most 90 characters.'**
+  String get studioErrTitleTooLong;
+
+  /// No description provided for @studioErrMissingCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the city.'**
+  String get studioErrMissingCity;
+
+  /// No description provided for @studioErrInvalidSqm.
+  ///
+  /// In en, this message translates to:
+  /// **'Square meters must be a number greater than zero.'**
+  String get studioErrInvalidSqm;
+
+  /// No description provided for @studioErrInvalidRooms.
+  ///
+  /// In en, this message translates to:
+  /// **'Rooms must be a whole number greater than zero.'**
+  String get studioErrInvalidRooms;
+
+  /// No description provided for @studioErrInvalidBaths.
+  ///
+  /// In en, this message translates to:
+  /// **'Bathrooms must be a whole number greater than zero.'**
+  String get studioErrInvalidBaths;
+
+  /// No description provided for @studioErrInvalidPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price must be a number greater than zero.'**
+  String get studioErrInvalidPrice;
+
+  /// No description provided for @studioErrBodyTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The text can be at most 240 characters.'**
+  String get studioErrBodyTooLong;
+
+  /// No description provided for @studioKindProperty.
+  ///
+  /// In en, this message translates to:
+  /// **'A property'**
+  String get studioKindProperty;
+
+  /// No description provided for @studioKindTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'A topic'**
+  String get studioKindTopic;
+
+  /// No description provided for @studioSubtitleTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'An idea, a photo and your style.'**
+  String get studioSubtitleTopic;
+
+  /// No description provided for @studioPostSectionEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'POST TYPE'**
+  String get studioPostSectionEyebrow;
+
+  /// No description provided for @studioTopicEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'THE TOPIC'**
+  String get studioTopicEyebrow;
+
+  /// No description provided for @studioTopicPhotoEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'THE PHOTO'**
+  String get studioTopicPhotoEyebrow;
+
+  /// No description provided for @studioTopicCuriosita.
+  ///
+  /// In en, this message translates to:
+  /// **'Curiosities'**
+  String get studioTopicCuriosita;
+
+  /// No description provided for @studioTopicConsigliVendita.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling tips'**
+  String get studioTopicConsigliVendita;
+
+  /// No description provided for @studioTopicConsigliAcquisto.
+  ///
+  /// In en, this message translates to:
+  /// **'Buying tips'**
+  String get studioTopicConsigliAcquisto;
+
+  /// No description provided for @studioTopicTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title on graphic *'**
+  String get studioTopicTitleLabel;
+
+  /// No description provided for @studioTopicTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g. 5 tips to prepare your home for viewings'**
+  String get studioTopicTitleHint;
+
+  /// No description provided for @studioTopicTitleHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 90 characters'**
+  String get studioTopicTitleHelper;
+
+  /// No description provided for @studioTopicBodyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Short text on graphic'**
+  String get studioTopicBodyLabel;
+
+  /// No description provided for @studioTopicBodyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One or two sentences that complete the title.'**
+  String get studioTopicBodyHint;
+
+  /// No description provided for @studioTopicBodyHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 240 characters'**
+  String get studioTopicBodyHelper;
+
+  /// No description provided for @studioTopicUploadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload your own photo'**
+  String get studioTopicUploadTitle;
+
+  /// No description provided for @studioPreviewEmptyTopicSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a topic and write a title to get started.'**
+  String get studioPreviewEmptyTopicSubtitle;
+
+  /// No description provided for @postSignatureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your signature'**
+  String get postSignatureTitle;
+
+  /// No description provided for @postSignatureNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your portrait appears large on the graphic. With a cut-out PNG the background stays transparent.'**
+  String get postSignatureNote;
+
+  /// No description provided for @postLogoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AGENCY LOGO'**
+  String get postLogoTitle;
+
+  /// No description provided for @postLogoUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload or replace the logo'**
+  String get postLogoUpload;
+
+  /// No description provided for @postLogoUploadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'PNG recommended: transparency is kept.'**
+  String get postLogoUploadHint;
+
+  /// No description provided for @postLogoPlatinum.
+  ///
+  /// In en, this message translates to:
+  /// **'Use RE/MAX Platinum logo'**
+  String get postLogoPlatinum;
+
+  /// No description provided for @postPortraitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'CONSULTANT PHOTO'**
+  String get postPortraitTitle;
+
+  /// No description provided for @postPortraitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'PNG recommended · JPG and WebP accepted · up to 20 MB. The background is not removed automatically.'**
+  String get postPortraitHint;
+
+  /// No description provided for @postSignatureTextLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, title and contacts'**
+  String get postSignatureTextLabel;
+
+  /// No description provided for @postSignatureTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name\nReal estate consultant\nPhone or website'**
+  String get postSignatureTextHint;
+
+  /// No description provided for @postRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove content photo'**
+  String get postRemovePhoto;
+
+  /// No description provided for @postErrSignatureTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorten your signature and contacts to keep them readable on the graphic.'**
+  String get postErrSignatureTooLong;
+
+  /// No description provided for @bozzeFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get bozzeFilterAll;
+
+  /// No description provided for @bozzeFilterProperty.
+  ///
+  /// In en, this message translates to:
+  /// **'Property graphics'**
+  String get bozzeFilterProperty;
+
+  /// No description provided for @bozzeFilterTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Social content'**
+  String get bozzeFilterTopic;
+
+  /// No description provided for @bozzeKindProperty.
+  ///
+  /// In en, this message translates to:
+  /// **'Property graphic'**
+  String get bozzeKindProperty;
+
+  /// No description provided for @bozzeKindTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Social content'**
+  String get bozzeKindTopic;
+
+  /// No description provided for @draftDetailEyebrowProperty.
+  ///
+  /// In en, this message translates to:
+  /// **'DRAFT · PROPERTY GRAPHIC'**
+  String get draftDetailEyebrowProperty;
+
+  /// No description provided for @draftDetailEyebrowTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'DRAFT · SOCIAL CONTENT'**
+  String get draftDetailEyebrowTopic;
+
+  /// No description provided for @draftDetailDateBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft · {date}'**
+  String draftDetailDateBadge(String date);
+
+  /// No description provided for @draftDetailCopyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a copy of the graphic at the time of preparation. Later changes in Studio do not update this draft.'**
+  String get draftDetailCopyNote;
+
+  /// No description provided for @draftDetailDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get draftDetailDownload;
+
+  /// No description provided for @draftDetailStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Where do you want to publish?'**
+  String get draftDetailStep1;
+
+  /// No description provided for @draftDetailStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Check the text'**
+  String get draftDetailStep2;
+
+  /// No description provided for @draftDetailStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'3. Keep the draft'**
+  String get draftDetailStep3;
+
+  /// No description provided for @draftDetailSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get draftDetailSave;
+
+  /// No description provided for @draftDetailDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete draft'**
+  String get draftDetailDelete;
+
+  /// No description provided for @draftDetailStoryWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'This graphic does not fill the Story screen. Create the vertical version in Studio. You can still save the draft as is.'**
+  String get draftDetailStoryWarning;
+
+  /// No description provided for @bozzeEmptyPropertyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No property graphics'**
+  String get bozzeEmptyPropertyTitle;
+
+  /// No description provided for @bozzeEmptyPropertyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts created in the property Studio will appear here.'**
+  String get bozzeEmptyPropertyMessage;
+
+  /// No description provided for @bozzeEmptyTopicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No social content'**
+  String get bozzeEmptyTopicTitle;
+
+  /// No description provided for @bozzeEmptyTopicMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts created for social topics will appear here.'**
+  String get bozzeEmptyTopicMessage;
 }
 
 class _HomeLocalizationsDelegate

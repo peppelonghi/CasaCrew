@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../domain/models/agent_brand.dart';
@@ -7,9 +8,9 @@ import '../../domain/models/graphic_copy.dart';
 import '../../domain/models/graphic_settings.dart';
 import '../../domain/models/graphic_template.dart';
 import '../../domain/models/listing_data.dart';
-import '../../domain/models/post_settings.dart';
 import '../theme/graphic_theme.dart';
 import 'graphic_parts.dart';
+import 'graphic_text_fit.dart';
 
 /// Band layout: full-bleed photo with high-contrast lower band.
 class BandGraphic extends StatelessWidget {
@@ -30,7 +31,7 @@ class BandGraphic extends StatelessWidget {
   final AgentBrand brand;
   final GraphicSettings settings;
   final ImageProvider photo;
-  final PostSettings? post;
+  final PropertyPost? post;
   final ImageProvider? badge;
   final GraphicCopy copy;
 
@@ -41,11 +42,24 @@ class BandGraphic extends StatelessWidget {
     final bandHeight = math.min(440.0, size.height * .34);
     final p = post;
     final heading = copy.heading;
-    final showPrice = settings.showPrice && p?.kind != PostKind.sold;
+    // Un argomento non ha prezzo né dati dell'immobile.
+    final showPrice = settings.showPrice && p is! SoldPost;
     final price = showPrice ? copy.formattedPrice : '';
-    final facts = settings.showFacts ? copy.facts : const <String>[];
+    final facts = settings.showFacts
+        ? copy.facts
+        : const <String>[];
     final hasPortrait = brand.portrait != null;
-    final titleSize = (template.titleSize * .80).roundToDouble();
+    final boxes = graphicTextBoxes(
+      template,
+      canvasWidth: size.width,
+      hasPortrait: hasPortrait,
+    );
+    final titleText = graphicTitleText(data.title);
+    final fit = fitGraphicText(
+      template,
+      boxes,
+      title: titleText,
+    );
 
     final location = [
       if (data.area.isNotEmpty) data.area,
@@ -135,25 +149,14 @@ class BandGraphic extends StatelessWidget {
                   top: BorderSide(color: template.accent, width: 6),
                 ),
               ),
-              padding: EdgeInsets.fromLTRB(
-                52,
-                30,
-                hasPortrait ? 320 : 52,
-                32,
-              ),
+              padding: EdgeInsets.fromLTRB(52, 30, hasPortrait ? 320 : 52, 32),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    (data.title.isEmpty ? 'Il tuo immobile' : data.title)
-                        .toUpperCase(),
-                    style: graphicTextStyle(
-                      template,
-                      titleSize,
-                      bold: true,
-                      height: 1.06,
-                    ),
-                    maxLines: 2,
+                    titleText,
+                    style: boxes.title.style(template, fit.titleSize),
+                    maxLines: boxes.title.maxLines,
                     overflow: TextOverflow.ellipsis,
                   ),
                   if (location.isNotEmpty) ...[

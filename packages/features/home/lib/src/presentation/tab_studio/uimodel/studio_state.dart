@@ -1,7 +1,15 @@
 import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_graphics/casacrew_graphics.dart';
 
-enum StudioSection { property, template, signature }
+import '../../studio_shared/graphic_draft_saver.dart';
+import '../../studio_shared/signature_edit.dart';
+
+export '../../studio_shared/signature_edit.dart' show demoSignature;
+
+enum StudioSection { template, signature }
+
+/// UI chip options for [PropertyPost].
+enum PostKind { newListing, openHouse, sold }
 
 /// Maximum character lengths for Studio form fields.
 abstract final class StudioFieldLimits {
@@ -18,38 +26,31 @@ abstract final class StudioFieldLimits {
   static const int soldInDays = 4;
 }
 
+/// Dati di prova di Studio Grafiche: "Prova con Carla" della vecchia app
+/// (`useSample` in `marketing-studio.tsx`).
+const PropertySubject demoPropertySubject = PropertySubject(
+  title: 'Una terrazza sul mare',
+  contract: ListingContract.sale,
+  city: 'Aci Castello',
+  area: 'Catania',
+  sqm: '125',
+  rooms: '4',
+  price: '285000',
+  pricePeriod: PricePeriod.none,
+  coverImageUrl: demoPropertyPhoto,
+);
+
 const Draft _defaultStudioDraft = Draft(
   id: '',
   caption: '',
   format: DraftFormat.vertical,
-  title: 'Villa indipendente',
-  contract: ListingContract.sale,
-  city: 'Aci Castello',
-  area: 'Scogliera',
-  sqm: '180',
-  rooms: '5',
-  baths: '3',
-  price: '420000',
-  pricePeriod: PricePeriod.none,
-  energyClass: 'A1',
-  referenceCode: 'CC-CARLA',
-  coverImageUrl: demoPropertyPhoto,
-  templateId: '',
-  cropX: 50,
-  cropY: 50,
-  showPrice: true,
-  showFacts: true,
-  postKind: 'newListing',
-  openHouseStart: '10:00',
-  openHouseEnd: '13:00',
-  soldInDays: '',
-  brandName: 'Marco Rossi',
-  brandRole: 'Agente immobiliare',
-  brandContact: '',
-  portraitScale: 100,
-  portraitX: 0,
-  portraitY: 0,
-  logoOnDark: false,
+  subject: demoPropertySubject,
+  layout: DraftLayout(
+    templateId: '',
+    cropX: 50,
+    cropY: 50,
+  ),
+  signature: demoSignature,
 );
 
 class StudioData {
@@ -65,12 +66,13 @@ class StudioData {
   final GraphicExportFormat exportFormat;
   final bool isExporting;
   final bool isSavingDraft;
+  final bool hasSavedSignature;
 
   const StudioData({
     this.draft = _defaultStudioDraft,
     this.listingUrl = '',
     this.syncWithTeam = false,
-    this.selectedSection = StudioSection.property,
+    this.selectedSection = StudioSection.template,
     this.importedAt,
     this.importWarnings = const [],
     this.importRequestId = 0,
@@ -79,104 +81,129 @@ class StudioData {
     this.exportFormat = GraphicExportFormat.png,
     this.isExporting = false,
     this.isSavingDraft = false,
+    this.hasSavedSignature = false,
   });
 
   factory StudioData.fromDraft(
     Draft draft, {
     List<GraphicTemplate> templates = const [],
     bool templatesFailed = false,
+    bool hasSavedSignature = false,
   }) {
-    final resolvedTemplateId = (draft.templateId ?? '').isNotEmpty
-        ? draft.templateId!
+    final templateId = draft.layout.templateId ?? '';
+    final resolvedTemplateId = templateId.isNotEmpty
+        ? templateId
         : (templates.isNotEmpty ? templates.first.id : '');
     return StudioData(
-      draft: draft.copyWith(templateId: resolvedTemplateId),
+      draft: draft.copyWith(
+        layout: draft.layout.copyWith(templateId: resolvedTemplateId),
+      ),
       templates: templates,
       templatesFailed: templatesFailed,
+      hasSavedSignature: hasSavedSignature,
     );
   }
 
   bool get isEditingExistingDraft => draft.id.isNotEmpty;
-
-  String get title => draft.title ?? '';
-  ListingContract get contract => draft.contract ?? ListingContract.sale;
-  String get city => draft.city ?? '';
-  String get area => draft.area ?? '';
-  String get sqm => draft.sqm ?? '';
-  String get rooms => draft.rooms ?? '';
-  String get baths => draft.baths ?? '';
-  String get price => draft.price ?? '';
-  PricePeriod get pricePeriod => draft.pricePeriod ?? PricePeriod.none;
-  String get energyClass => draft.energyClass ?? '';
-  String get referenceCode => draft.referenceCode ?? '';
-  String? get coverImageUrl => draft.coverImageUrl;
-  String? get importedSourceUrl => draft.importedSourceUrl;
-  String get templateId => draft.templateId ?? '';
-  PostKind get postKind =>
-      PostKind.values.asNameMap()[draft.postKind] ?? PostKind.newListing;
-  DateTime? get openHouseDate => draft.openHouseDate;
-  String get openHouseStart => draft.openHouseStart ?? '10:00';
-  String get openHouseEnd => draft.openHouseEnd ?? '13:00';
-  String get soldInDays => draft.soldInDays ?? '';
-  GraphicFormat get graphicFormat => switch (draft.format) {
-    DraftFormat.square => GraphicFormat.square,
-    DraftFormat.vertical => GraphicFormat.vertical,
-    DraftFormat.story => GraphicFormat.story,
+  /// Il soggetto immobile. Per una bozza argomento i campi dell'immobile
+  /// valgono come vuoti.
+  PropertySubject get property => switch (draft.subject) {
+    final PropertySubject p => p,
+    TopicSubject() => const PropertySubject(),
   };
-  double get cropX => draft.cropX ?? 50;
-  double get cropY => draft.cropY ?? 50;
-  bool get showPrice => draft.showPrice ?? true;
-  bool get showFacts => draft.showFacts ?? true;
-  String get brandName => draft.brandName ?? '';
-  String get brandRole => draft.brandRole ?? '';
-  String get brandContact => draft.brandContact ?? '';
-  String? get portraitUrl => draft.portraitUrl;
-  double get portraitScale => draft.portraitScale ?? 100;
-  double get portraitX => draft.portraitX ?? 0;
-  double get portraitY => draft.portraitY ?? 0;
-  String? get logoUrl => draft.logoUrl;
-  bool get logoOnDark => draft.logoOnDark ?? false;
+
+  PropertyPost get _post => property.post;
+  DraftLayout get _layout => draft.layout;
+  DraftSignature get _signature => draft.signature;
+
+  String get title => draft.title;
+  ListingContract get contract => property.contract ?? ListingContract.sale;
+  String get city => property.city ?? '';
+  String get area => property.area ?? '';
+  String get sqm => property.sqm ?? '';
+  String get rooms => property.rooms ?? '';
+  String get baths => property.baths ?? '';
+  String get price => property.price ?? '';
+  PricePeriod get pricePeriod => property.pricePeriod ?? PricePeriod.none;
+  String get energyClass => property.energyClass ?? '';
+  String get referenceCode => property.referenceCode ?? '';
+  String? get coverImageUrl => property.coverImageUrl;
+  String? get importedSourceUrl => property.importedSourceUrl;
+  String get templateId => _layout.templateId ?? '';
+  PostKind get postKind => switch (_post) {
+    NewListingPost() => PostKind.newListing,
+    OpenHousePost() => PostKind.openHouse,
+    SoldPost() => PostKind.sold,
+  };
+  DateTime? get openHouseDate => switch (_post) {
+    OpenHousePost(:final date) => date,
+    _ => null,
+  };
+  String get openHouseStart => switch (_post) {
+    OpenHousePost(:final start) => start,
+    _ => '10:00',
+  };
+  String get openHouseEnd => switch (_post) {
+    OpenHousePost(:final end) => end,
+    _ => '13:00',
+  };
+  String get soldInDays => switch (_post) {
+    SoldPost(:final inDays) => inDays,
+    _ => '',
+  };
+  GraphicFormat get graphicFormat => graphicFormatOf(draft.format);
+  double get cropX => _layout.cropX ?? 50;
+  double get cropY => _layout.cropY ?? 50;
+  bool get showPrice => property.showPrice;
+  bool get showFacts => property.showFacts;
+  String get brandName => _signature.name ?? '';
+  String get brandRole => _signature.role ?? '';
+  String get brandContact => _signature.contact ?? '';
+  String? get portraitUrl => _signature.portraitUrl;
+  double get portraitScale => _signature.portraitScale ?? 100;
+  double get portraitX => _signature.portraitX ?? 0;
+  double get portraitY => _signature.portraitY ?? 0;
+  String? get logoUrl => _signature.logoUrl;
+  bool get logoOnDark => _signature.logoOnDark ?? false;
+
+  List<DraftIssue> get issues => draft.issues;
 
   bool get canImport => listingUrl.trim().isNotEmpty;
   bool get canOpenListing =>
       importedSourceUrl != null && importedSourceUrl!.trim().isNotEmpty;
-  bool get canDownload => title.trim().isNotEmpty && city.trim().isNotEmpty;
-  bool get isDemoData => coverImageUrl == demoPropertyPhoto;
+  bool get canDownload => draft.isValid;
+  bool get hasRequiredPreviewHeader =>
+      !issues.contains(DraftIssue.missingTitle) &&
+      !issues.contains(DraftIssue.missingCity);
+  bool get isDemoData =>
+      !isEditingExistingDraft &&
+      draft.subject == demoPropertySubject &&
+      draft.signature == demoSignature;
 
-  static final RegExp _positiveDecimalRegex = RegExp(r'^\d+([.,]\d+)?$');
-  static final RegExp _positiveIntRegex = RegExp(r'^\d+$');
-
-  bool get isSqmValid => _isValidPositiveDecimal(sqm);
-  bool get isPriceValid => _isValidPositiveDecimal(price);
-  bool get isRoomsValid => _isValidPositiveInt(rooms);
-  bool get isBathsValid => _isValidPositiveInt(baths);
+  bool get isSqmValid => !issues.contains(DraftIssue.invalidSqm);
+  bool get isPriceValid => !issues.contains(DraftIssue.invalidPrice);
+  bool get isRoomsValid => !issues.contains(DraftIssue.invalidRooms);
+  bool get isBathsValid => !issues.contains(DraftIssue.invalidBaths);
   bool get hasInvalidNumbers =>
       !isSqmValid || !isPriceValid || !isRoomsValid || !isBathsValid;
 
-  static bool _isValidPositiveDecimal(String raw) {
-    final v = raw.trim();
-    if (v.isEmpty) return true;
-    if (!_positiveDecimalRegex.hasMatch(v)) return false;
-    return (double.tryParse(v.replaceAll(',', '.')) ?? 0) > 0;
+  PropertyPost get propertyPost => _post;
+
+  DraftIssue? get firstPostIssue {
+    for (final issue in issues) {
+      if (_isPostIssue(issue)) return issue;
+    }
+    return null;
   }
 
-  static bool _isValidPositiveInt(String raw) {
-    final v = raw.trim();
-    if (v.isEmpty) return true;
-    if (!_positiveIntRegex.hasMatch(v)) return false;
-    return (int.tryParse(v) ?? 0) > 0;
-  }
-
-  PostSettings get postSettings => PostSettings(
-    kind: postKind,
-    date: openHouseDate,
-    start: openHouseStart,
-    end: openHouseEnd,
-    soldInDays: int.tryParse(soldInDays.trim()),
-  );
-
-  PostValidationError? get postValidationError =>
-      postSettings.validate(contract);
+  static bool _isPostIssue(DraftIssue issue) => switch (issue) {
+    DraftIssue.newListingRequiresSale ||
+    DraftIssue.soldRequiresDays ||
+    DraftIssue.soldRequiresSale ||
+    DraftIssue.openHouseMissingDate ||
+    DraftIssue.openHouseInvalidTimeRange => true,
+    _ => false,
+  };
 
   StudioData copyWith({
     Draft? draft,
@@ -228,59 +255,72 @@ class StudioData {
     GraphicExportFormat? exportFormat,
     bool? isExporting,
     bool? isSavingDraft,
+    bool? hasSavedSignature,
   }) {
     final baseDraft = draft ?? this.draft;
     final nextFormat = graphicFormat == null
         ? baseDraft.format
-        : switch (graphicFormat) {
-            GraphicFormat.square => DraftFormat.square,
-            GraphicFormat.vertical => DraftFormat.vertical,
-            GraphicFormat.story => DraftFormat.story,
-          };
+        : draftFormatOf(graphicFormat);
+    final p = switch (baseDraft.subject) {
+      final PropertySubject s => s,
+      TopicSubject() => const PropertySubject(),
+    };
+    final nextSubject = PropertySubject(
+          title: title ?? p.title,
+          contract: contract ?? p.contract,
+          city: city ?? p.city,
+          area: area ?? p.area,
+          sqm: sqm ?? p.sqm,
+          rooms: rooms ?? p.rooms,
+          baths: baths ?? p.baths,
+          price: price ?? p.price,
+          pricePeriod: pricePeriod ?? p.pricePeriod,
+          energyClass: energyClass ?? p.energyClass,
+          referenceCode: referenceCode ?? p.referenceCode,
+          importedSourceUrl: clearImported
+              ? null
+              : (importedSourceUrl ?? p.importedSourceUrl),
+          coverImageUrl: coverImageUrl ?? p.coverImageUrl,
+          post: _nextPost(
+            p.post,
+            kind: postKind,
+            openHouseDate: openHouseDate,
+            openHouseStart: openHouseStart,
+            openHouseEnd: openHouseEnd,
+            soldInDays: soldInDays,
+          ),
+          showPrice: showPrice ?? p.showPrice,
+          showFacts: showFacts ?? p.showFacts,
+        );
+    final layout = baseDraft.layout;
+    final signature = baseDraft.signature;
     return StudioData(
       draft: Draft(
         id: resetDraftId ? '' : baseDraft.id,
         caption: baseDraft.caption,
         format: nextFormat,
+        subject: nextSubject,
+        layout: DraftLayout(
+          templateId: templateId ?? layout.templateId,
+          cropX: cropX ?? layout.cropX,
+          cropY: cropY ?? layout.cropY,
+        ),
+        signature: DraftSignature(
+          name: brandName ?? signature.name,
+          role: brandRole ?? signature.role,
+          contact: brandContact ?? signature.contact,
+          portraitUrl: clearPortrait
+              ? null
+              : (portraitUrl ?? signature.portraitUrl),
+          portraitScale: portraitScale ?? signature.portraitScale,
+          portraitX: portraitX ?? signature.portraitX,
+          portraitY: portraitY ?? signature.portraitY,
+          logoUrl: clearLogo ? null : (logoUrl ?? signature.logoUrl),
+          logoOnDark: logoOnDark ?? signature.logoOnDark,
+        ),
         channels: baseDraft.channels,
         placement: baseDraft.placement,
         image: baseDraft.image,
-        title: title ?? baseDraft.title,
-        contract: contract ?? baseDraft.contract,
-        city: city ?? baseDraft.city,
-        area: area ?? baseDraft.area,
-        sqm: sqm ?? baseDraft.sqm,
-        rooms: rooms ?? baseDraft.rooms,
-        baths: baths ?? baseDraft.baths,
-        price: price ?? baseDraft.price,
-        pricePeriod: pricePeriod ?? baseDraft.pricePeriod,
-        energyClass: energyClass ?? baseDraft.energyClass,
-        referenceCode: referenceCode ?? baseDraft.referenceCode,
-        coverImageUrl: coverImageUrl ?? baseDraft.coverImageUrl,
-        importedSourceUrl: clearImported
-            ? null
-            : (importedSourceUrl ?? baseDraft.importedSourceUrl),
-        templateId: templateId ?? baseDraft.templateId,
-        cropX: cropX ?? baseDraft.cropX,
-        cropY: cropY ?? baseDraft.cropY,
-        showPrice: showPrice ?? baseDraft.showPrice,
-        showFacts: showFacts ?? baseDraft.showFacts,
-        postKind: postKind?.name ?? baseDraft.postKind,
-        openHouseDate: openHouseDate ?? baseDraft.openHouseDate,
-        openHouseStart: openHouseStart ?? baseDraft.openHouseStart,
-        openHouseEnd: openHouseEnd ?? baseDraft.openHouseEnd,
-        soldInDays: soldInDays ?? baseDraft.soldInDays,
-        brandName: brandName ?? baseDraft.brandName,
-        brandRole: brandRole ?? baseDraft.brandRole,
-        brandContact: brandContact ?? baseDraft.brandContact,
-        portraitUrl: clearPortrait
-            ? null
-            : (portraitUrl ?? baseDraft.portraitUrl),
-        portraitScale: portraitScale ?? baseDraft.portraitScale,
-        portraitX: portraitX ?? baseDraft.portraitX,
-        portraitY: portraitY ?? baseDraft.portraitY,
-        logoUrl: clearLogo ? null : (logoUrl ?? baseDraft.logoUrl),
-        logoOnDark: logoOnDark ?? baseDraft.logoOnDark,
         editedAt: baseDraft.editedAt,
         syncState: baseDraft.syncState,
         syncIssueReason: baseDraft.syncIssueReason,
@@ -298,45 +338,78 @@ class StudioData {
       exportFormat: exportFormat ?? this.exportFormat,
       isExporting: isExporting ?? this.isExporting,
       isSavingDraft: isSavingDraft ?? this.isSavingDraft,
+      hasSavedSignature: hasSavedSignature ?? this.hasSavedSignature,
     );
   }
 }
 
-extension StudioDataDemoExtension on StudioData {
-  StudioData copyWithDemoData() {
-    const demo = StudioData();
-    return copyWith(
-      resetDraftId: true,
-      listingUrl: '',
-      clearImported: true,
-      selectedSection: StudioSection.property,
-      title: demo.title,
-      contract: demo.contract,
-      city: demo.city,
-      area: demo.area,
-      sqm: demo.sqm,
-      rooms: demo.rooms,
-      baths: demo.baths,
-      price: demo.price,
-      pricePeriod: demo.pricePeriod,
-      energyClass: demo.energyClass,
-      referenceCode: demo.referenceCode,
-      coverImageUrl: demo.coverImageUrl,
-    );
-  }
+/// Il tipo di post dopo una modifica: [kind] sceglie la variante, gli altri
+/// campi aggiornano quella scelta. Cambiando variante si riparte dai default.
+PropertyPost _nextPost(
+  PropertyPost current, {
+  PostKind? kind,
+  DateTime? openHouseDate,
+  String? openHouseStart,
+  String? openHouseEnd,
+  String? soldInDays,
+}) {
+  final nextKind = kind ??
+      switch (current) {
+        NewListingPost() => PostKind.newListing,
+        OpenHousePost() => PostKind.openHouse,
+        SoldPost() => PostKind.sold,
+      };
+  return switch (nextKind) {
+    PostKind.newListing => const NewListingPost(),
+    PostKind.openHouse => switch (current) {
+        final OpenHousePost o => OpenHousePost(
+            date: openHouseDate ?? o.date,
+            start: openHouseStart ?? o.start,
+            end: openHouseEnd ?? o.end,
+          ),
+        _ => OpenHousePost(
+            date: openHouseDate,
+            start: openHouseStart ?? '10:00',
+            end: openHouseEnd ?? '13:00',
+          ),
+      },
+    PostKind.sold => SoldPost(
+        inDays: soldInDays ??
+            switch (current) {
+              SoldPost(:final inDays) => inDays,
+              _ => '',
+            },
+      ),
+  };
+}
 
-  StudioData copyWithDemoSignature() {
-    const demo = StudioData();
-    return copyWith(
-      brandName: demo.brandName,
-      brandRole: demo.brandRole,
-      brandContact: demo.brandContact,
-      clearPortrait: true,
-      portraitScale: demo.portraitScale,
-      portraitX: demo.portraitX,
-      portraitY: demo.portraitY,
-      clearLogo: true,
-      logoOnDark: demo.logoOnDark,
-    );
-  }
+extension StudioDataDemoExtension on StudioData {
+  /// Dati di prova ("Prova con Carla"). Finché c'è la foto demo la bozza
+  /// non si salva ([StudioData.isDemoData]).
+  StudioData copyWithDemoData() => copyWith(
+    // Come la vecchia app: anche la firma torna quella di esempio.
+    draft: draft.copyWith(
+      subject: demoPropertySubject,
+      signature: demoSignature,
+    ),
+    cropX: 50,
+    cropY: 50,
+    resetDraftId: true,
+    listingUrl: '',
+    clearImported: true,
+    selectedSection: StudioSection.template,
+    coverImageUrl: demoPropertyPhoto,
+  );
+
+  /// "Prova l'altra versione del logo Platinum": scambia logo scuro e chiaro
+  /// insieme allo sfondo (vecchia app: `logo: logoOnDark ? dark : cream`).
+  StudioData copyWithOtherPlatinumLogo() => copyWith(
+    draft: draft.copyWith(signature: draft.signature.withOtherPlatinumLogo()),
+  );
+
+  /// "Ripristina firma di esempio": rimette la firma demo completa, ritratto
+  /// e logo compresi (come la vecchia app).
+  StudioData copyWithDemoSignature() =>
+      copyWith(draft: draft.copyWith(signature: demoSignature));
+
 }

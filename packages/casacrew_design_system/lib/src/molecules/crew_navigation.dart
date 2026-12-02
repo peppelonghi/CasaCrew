@@ -27,6 +27,7 @@ class CrewBottomNav extends StatelessWidget {
   final ValueChanged<int> onSelected;
   final VoidCallback? onMorePressed;
   final String moreSemanticLabel;
+  final bool isMoreSelected;
 
   const CrewBottomNav({
     super.key,
@@ -35,6 +36,7 @@ class CrewBottomNav extends StatelessWidget {
     required this.onSelected,
     this.onMorePressed,
     this.moreSemanticLabel = 'Altro',
+    this.isMoreSelected = false,
   });
 
   @override
@@ -65,6 +67,7 @@ class CrewBottomNav extends StatelessWidget {
         if (onMorePressed != null) ...[
           const SizedBox(width: 10),
           Semantics(
+            selected: isMoreSelected,
             button: true,
             label: moreSemanticLabel,
             child: Material(
@@ -77,11 +80,20 @@ class CrewBottomNav extends StatelessWidget {
                   width: 68,
                   height: 68,
                   borderRadius: CasacrewRadius.brPill,
-                  child: Center(
-                    child: Icon(
-                      Icons.more_horiz_rounded,
-                      size: CasacrewIconSize.l,
-                      color: crew.textSecondary,
+                  padding: const EdgeInsets.all(5),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: isMoreSelected
+                          ? Theme.of(context).colorScheme.secondaryContainer
+                          : Colors.transparent,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: Icon(
+                        Icons.more_horiz_rounded,
+                        size: CasacrewIconSize.l,
+                        color: isMoreSelected ? crew.link : crew.textSecondary,
+                      ),
                     ),
                   ),
                 ),
@@ -290,15 +302,18 @@ class _SidebarItem extends StatelessWidget {
 /// Overlay popover menu for secondary navigation items anchored to "Altro".
 class CrewMoreMenu extends StatelessWidget {
   final List<CrewNavItem> items;
+  final int? selectedIndex;
 
   const CrewMoreMenu({
     super.key,
     required this.items,
+    this.selectedIndex,
   });
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final crew = Theme.of(context).extension<CrewColors>() ?? CrewColors.dark;
 
     return CrewGlass(
       level: CrewGlassLevel.overlay,
@@ -316,9 +331,17 @@ class CrewMoreMenu extends StatelessWidget {
               ),
             Material(
               color: Colors.transparent,
+              borderRadius: CasacrewRadius.brField,
               child: InkWell(
                 onTap: items[i].onTap,
-                child: Padding(
+                borderRadius: CasacrewRadius.brField,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: i == selectedIndex
+                        ? scheme.secondaryContainer
+                        : Colors.transparent,
+                    borderRadius: CasacrewRadius.brField,
+                  ),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 12,
@@ -328,13 +351,14 @@ class CrewMoreMenu extends StatelessWidget {
                       Icon(
                         items[i].icon,
                         size: 22,
-                        color: scheme.onSurface,
+                        color: i == selectedIndex ? crew.link : scheme.onSurface,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: CrewText.titleMedium(
                           items[i].label,
-                          color: scheme.onSurface,
+                          color:
+                              i == selectedIndex ? crew.link : scheme.onSurface,
                         ),
                       ),
                     ],

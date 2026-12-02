@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:casacrew_core/casacrew_core.dart';
 import 'package:casacrew_domain/casacrew_domain.dart';
@@ -8,25 +7,35 @@ import 'package:casacrew_home/l10n/home_localizations.dart';
 import 'package:casacrew_navigation/casacrew_navigation.dart';
 import '../event/studio_event.dart';
 import '../screen/studio_graphic_spec.dart';
+import '../uimodel/studio_enum_l10n.dart';
 import '../uimodel/studio_state.dart';
-import '../uimodel/graphic_template_style.dart';
-import '../export/studio_graphic_exporter.dart';
+import '../../studio_shared/graphic_draft_saver.dart';
+import '../../studio_shared/graphic_template_style.dart';
+import '../../studio_shared/signature_edit.dart';
+import '../../studio_shared/studio_graphic_exporter.dart';
 import '../../../routing/home_routing_module.dart';
 
 class StudioViewModel extends BaseViewModel<UiState<StudioData>, StudioIntent> {
   final ListingImportRepository _importRepository;
   final GraphicTemplateRepository _templateRepository;
   final DraftRepository _draftRepository;
-  final StudioGraphicExporter _exporter;
+  final SignatureRepository _signatureRepository;
+  final GraphicDraftSaver _saver;
   StreamSubscription<Result<List<Draft>>>? _draftsSubscription;
+  StreamSubscription<Result<DraftSignature?>>? _signatureSubscription;
+  DraftSignature? _savedSignature;
 
   StudioViewModel(
     ConnectivityService connectivityService,
     this._importRepository,
     this._templateRepository,
-    this._draftRepository, [
+    this._draftRepository,
+    this._signatureRepository, [
     StudioGraphicExporter? exporter,
-  ]) : _exporter = exporter ?? StudioGraphicExporter(),
+  ]) : _saver = GraphicDraftSaver(
+         _draftRepository,
+         exporter ?? StudioGraphicExporter(),
+       ),
        super(
          const UiState<StudioData>(isLoading: false, data: StudioData()),
          connectivityService,
@@ -38,6 +47,7 @@ class StudioViewModel extends BaseViewModel<UiState<StudioData>, StudioIntent> {
   void registerIntents() {
     onIntent<InitStudio>(_onInit);
     onIntent<StudioDraftIdsSynced>(_onDraftIdsSynced);
+    onIntent<StudioSignatureSynced>(_onSignatureSynced);
     onIntent<StudioRefreshRequested>(_onRefreshRequested);
     onIntent<StudioListingUrlChanged>(_onListingUrlChanged);
     onIntent<StudioSyncChanged>(_onSyncChanged);
@@ -52,6 +62,7 @@ class StudioViewModel extends BaseViewModel<UiState<StudioData>, StudioIntent> {
     onIntent<StudioPostOptionsChanged>(_onPostOptionsChanged);
     onIntent<StudioSignatureChanged>(_onSignatureChanged);
     onIntent<StudioDemoSignatureRequested>(_onDemoSignatureRequested);
+    onIntent<StudioOtherPlatinumLogoRequested>(_onOtherPlatinumLogoRequested);
     onIntent<StudioPortraitRemoved>(_onPortraitRemoved);
     onIntent<StudioLogoRemoved>(_onLogoRemoved);
     onIntent<StudioPortraitPositionReset>(_onPortraitPositionReset);
@@ -60,16 +71,51 @@ class StudioViewModel extends BaseViewModel<UiState<StudioData>, StudioIntent> {
     onIntent<StudioExportRequested>(_onExportRequested);
     onIntent<StudioCopyPostDataRequested>(_onCopyPostDataRequested);
     onIntent<StudioSaveDraftRequested>(_onSaveDraftRequested);
+    onIntent<StudioOpenRequested>(_onOpenRequested);
+    onIntent<StudioOpenConfirmed>(_onOpenConfirmed);
+    onIntent<StudioOpenDraftsRequested>(_onOpenDraftsRequested);
   }
 
   @override
   void onArguments(Object arguments) {
     if (arguments is StudioDraftArgs) {
-      if (arguments.draft != null) {
-        dispatch(InitStudio(draft: arguments.draft));
-      } else {
-        dispatch(const StudioDemoDataRequested());
-      }
+      dispatch(StudioOpenRequested(arguments.draft));
+    }
+  }
+
+  /// Da Bozze. Se nello Studio c'è un lavoro dell'utente (non i dati di
+  /// prova) e si apre un'altra bozza o una nuova grafica, prima si chiede
+  /// conferma: il lavoro corrente andrebbe perso.
+  Future<void> _onOpenRequested(
+    StudioOpenRequested event,
+    Emitter<UiState<StudioData>> emit,
+  ) async {
+    final current = state.data ?? const StudioData();
+    if (event.draft != null && event.draft!.kind != DraftKind.property) {
+      // Le bozze argomento le apre Contenuti social.
+      logDiagnostic('StudioOpenRequested: bozza ${event.draft!.kind.name} '
+          'ignorata');
+      return;
+    }
+    final sameDraft =
+        event.draft != null && event.draft!.id == current.draft.id;
+    if (!current.isDemoData && !sameDraft) {
+      emitEvent(ConfirmReplaceWorkEffect(event.draft));
+      return;
+    }
+    _open(event.draft);
+  }
+
+  Future<void> _onOpenConfirmed(
+    StudioOpenConfirmed event,
+    Emitter<UiState<StudioData>> emit,
+  ) async => _open(event.draft);
+
+  void _open(Draft? draft) {
+    if (draft != null) {
+      dispatch(InitStudio(draft: draft));
+    } else {
+      dispatch(const StudioDemoDataRequested());
     }
   }
 
@@ -82,13 +128,26 @@ class StudioViewModel extends BaseViewModel<UiState<StudioData>, StudioIntent> {
         dispatch(StudioDraftIdsSynced({for (final d in data) d.id}));
       }
     });
+    _signatureSubscription ??= _signatureRepository
+        .watch(DraftKind.property)
+        .listen((result) {
+      if (result case Success(:final data)) {
+        dispatch(StudioSignatureSynced(data));
+      }
+    });
     var current = state.data ?? const StudioData();
     if (event.draft != null) {
       current = StudioData.fromDraft(
         event.draft!,
         templates: current.templates,
         templatesFailed: current.templatesFailed,
+        hasSavedSignature: _savedSignature != null,
       );
+      if (_savedSignature != null) {
+        current = current.copyWith(
+          draft: current.draft.copyWith(signature: _savedSignature!),
+        );
+      }
       emit(state.copyWith(data: current));
     }
     if (current.templates.isNotEmpty) return;
@@ -157,6 +216,7 @@ class StudioViewModel extends BaseViewModel<UiState<StudioData>, StudioIntent> {
   @override
   Future<void> close() async {
     await _draftsSubscription?.cancel();
+    await _signatureSubscription?.cancel();
     return super.close();
   }
 
@@ -222,21 +282,51 @@ class StudioViewModel extends BaseViewModel<UiState<StudioData>, StudioIntent> {
     Emitter<UiState<StudioData>> emit,
   ) async {
     final current = state.data ?? const StudioData();
-    emit(
-      state.copyWith(
-        data: current.copyWith(
-          brandName: _clamp(event.brandName, StudioFieldLimits.brandName),
-          brandRole: _clamp(event.brandRole, StudioFieldLimits.brandRole),
-          brandContact: _clamp(
-            event.brandContact,
-            StudioFieldLimits.brandContact,
-          ),
+    _emitSignature(
+      emit,
+      current.draft.signature.applying(
+        SignatureEdit(
+          name: event.brandName,
+          role: event.brandRole,
+          contact: event.brandContact,
           portraitUrl: event.portraitUrl,
           portraitScale: event.portraitScale,
           portraitX: event.portraitX,
           portraitY: event.portraitY,
           logoUrl: event.logoUrl,
           logoOnDark: event.logoOnDark,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _onSignatureSynced(
+    StudioSignatureSynced event,
+    Emitter<UiState<StudioData>> emit,
+  ) async {
+    final previousSaved = _savedSignature;
+    _savedSignature = event.signature;
+    final current = state.data ?? const StudioData();
+    if (event.signature == null) {
+      if (current.hasSavedSignature) {
+        emit(state.copyWith(data: current.copyWith(hasSavedSignature: false)));
+      }
+      return;
+    }
+    final currentSig = current.draft.signature;
+    final hasUnsavedSignatureEdits =
+        currentSig != demoSignature && currentSig != previousSaved;
+    if (hasUnsavedSignatureEdits) {
+      if (!current.hasSavedSignature) {
+        emit(state.copyWith(data: current.copyWith(hasSavedSignature: true)));
+      }
+      return;
+    }
+    emit(
+      state.copyWith(
+        data: current.copyWith(
+          draft: current.draft.copyWith(signature: event.signature!),
+          hasSavedSignature: true,
         ),
       ),
     );
@@ -250,12 +340,20 @@ class StudioViewModel extends BaseViewModel<UiState<StudioData>, StudioIntent> {
     emit(state.copyWith(data: current.copyWithDemoSignature()));
   }
 
+  Future<void> _onOtherPlatinumLogoRequested(
+    StudioOtherPlatinumLogoRequested event,
+    Emitter<UiState<StudioData>> emit,
+  ) async {
+    final current = state.data ?? const StudioData();
+    emit(state.copyWith(data: current.copyWithOtherPlatinumLogo()));
+  }
+
   Future<void> _onPortraitRemoved(
     StudioPortraitRemoved event,
     Emitter<UiState<StudioData>> emit,
   ) async {
     final current = state.data ?? const StudioData();
-    emit(state.copyWith(data: current.copyWith(clearPortrait: true)));
+    _emitSignature(emit, current.draft.signature.withoutPortrait());
   }
 
   Future<void> _onLogoRemoved(
@@ -263,7 +361,7 @@ class StudioViewModel extends BaseViewModel<UiState<StudioData>, StudioIntent> {
     Emitter<UiState<StudioData>> emit,
   ) async {
     final current = state.data ?? const StudioData();
-    emit(state.copyWith(data: current.copyWith(clearLogo: true)));
+    _emitSignature(emit, current.draft.signature.withoutLogo());
   }
 
   Future<void> _onPortraitPositionReset(
@@ -271,13 +369,18 @@ class StudioViewModel extends BaseViewModel<UiState<StudioData>, StudioIntent> {
     Emitter<UiState<StudioData>> emit,
   ) async {
     final current = state.data ?? const StudioData();
-    const defaults = StudioData();
+    _emitSignature(emit, current.draft.signature.withPortraitReset());
+  }
+
+  void _emitSignature(
+    Emitter<UiState<StudioData>> emit,
+    DraftSignature signature,
+  ) {
+    final current = state.data ?? const StudioData();
     emit(
       state.copyWith(
         data: current.copyWith(
-          portraitScale: defaults.portraitScale,
-          portraitX: defaults.portraitX,
-          portraitY: defaults.portraitY,
+          draft: current.draft.copyWith(signature: signature),
         ),
       ),
     );
@@ -295,6 +398,10 @@ class StudioViewModel extends BaseViewModel<UiState<StudioData>, StudioIntent> {
     Emitter<UiState<StudioData>> emit,
   ) async {
     emitEvent(const CopyPostDataToClipboardEffect());
+    _emitSnackBar(
+      (l10n) => l10n.studioPostDataCopied,
+      style: SnackBarStyle.success,
+    );
   }
 
   Future<void> _onExportFormatChanged(
@@ -311,27 +418,29 @@ class StudioViewModel extends BaseViewModel<UiState<StudioData>, StudioIntent> {
   ) async {
     final current = state.data ?? const StudioData();
     if (current.isExporting) return;
-    if (current.hasInvalidNumbers) {
-      emitEvent(const ShowNumberValidationErrorEffect());
-      return;
-    }
-    final validationError = current.postValidationError;
-    if (validationError != null) {
-      emitEvent(ShowPostValidationErrorEffect(validationError));
-      return;
-    }
+    if (!_validateBeforeRender(current)) return;
     final spec = studioGraphicSpec(current, copy: event.copy);
     if (spec == null) return;
+    if (!await _textFits(spec)) return;
 
     emit(state.copyWith(isLoading: true, data: current.copyWith(isExporting: true)));
     try {
-      final saved = await _exporter.exportAndSave(spec, current.exportFormat);
+      final saved = await _saver.export(
+        spec,
+        event.format ?? current.exportFormat,
+      );
       if (saved) {
-        emitEvent(const ShowExportFeedbackEffect(success: true));
+        _emitSnackBar(
+          (l10n) => l10n.studioExportSuccess,
+          style: SnackBarStyle.success,
+        );
       }
     } catch (error) {
       logDiagnostic('StudioExportRequested failure: $error');
-      emitEvent(const ShowExportFeedbackEffect(success: false));
+      _emitSnackBar(
+        (l10n) => l10n.studioExportError,
+        style: SnackBarStyle.error,
+      );
     } finally {
       final latest = state.data ?? const StudioData();
       emit(state.copyWith(isLoading: false, data: latest.copyWith(isExporting: false)));
@@ -357,45 +466,49 @@ class StudioViewModel extends BaseViewModel<UiState<StudioData>, StudioIntent> {
       );
       return;
     }
-    if (current.hasInvalidNumbers) {
-      emitEvent(const ShowNumberValidationErrorEffect());
-      return;
-    }
-    final validationError = current.postValidationError;
-    if (validationError != null) {
-      emitEvent(ShowPostValidationErrorEffect(validationError));
-      return;
-    }
+    if (!_validateBeforeRender(current)) return;
     final spec = studioGraphicSpec(current, copy: event.copy);
     if (spec == null) return;
+    if (!await _textFits(spec)) return;
 
-    emit(state.copyWith(isLoading: true, data: current.copyWith(isSavingDraft: true)));
+    emit(
+      state.copyWith(
+        isLoading: true,
+        data: current.copyWith(isSavingDraft: true),
+      ),
+    );
     try {
-      final bytes = await _exporter.render(spec, current.exportFormat);
-      final draft = current.draft;
-      if (current.isEditingExistingDraft) {
-        final updatedDraft = draft.copyWith(
-          image: bytes,
+      final (result, sigResult) = await (
+        _saver.save(
+          draft: current.draft,
+          spec: spec,
+          renderFormat: current.exportFormat,
           caption: event.caption,
-          format: _toDraftFormat(current.graphicFormat),
           channels: event.channels,
           placement: event.placement,
-        );
-        final result = await _draftRepository.update(updatedDraft);
-        switch (result) {
-          case Success():
-            final latest = state.data ?? current;
-            emit(state.copyWith(data: latest.copyWith(draft: updatedDraft)));
-            _emitDraftSavedSuccess();
-          case Failure(:final error):
-            if (error is NotFoundError) {
-              await _createDraft(current, event, bytes, emit);
-            } else {
-              _emitDraftSavedError(error.message);
-            }
-        }
-      } else {
-        await _createDraft(current, event, bytes, emit);
+        ),
+        _signatureRepository.save(
+          DraftKind.property,
+          current.draft.signature,
+        ),
+      ).wait;
+      if (sigResult.isSuccess) {
+        _savedSignature = current.draft.signature;
+      }
+      switch (result) {
+        case Success(data: final saved):
+          final latest = state.data ?? current;
+          emit(
+            state.copyWith(
+              data: latest.copyWith(
+                draft: saved,
+                hasSavedSignature: sigResult.isSuccess || latest.hasSavedSignature,
+              ),
+            ),
+          );
+          _emitDraftSavedSuccess();
+        case Failure(:final error):
+          _emitDraftSavedError(error.message);
       }
     } catch (error) {
       logDiagnostic('StudioSaveDraftRequested failure: $error');
@@ -408,111 +521,6 @@ class StudioViewModel extends BaseViewModel<UiState<StudioData>, StudioIntent> {
           data: latest.copyWith(isSavingDraft: false),
         ),
       );
-    }
-  }
-
-  Future<void> _createDraft(
-    StudioData current,
-    StudioSaveDraftRequested event,
-    Uint8List bytes,
-    Emitter<UiState<StudioData>> emit,
-  ) async {
-    final draft = current.draft;
-    final result = await _draftRepository.create(
-      image: bytes,
-      caption: event.caption,
-      format: _toDraftFormat(current.graphicFormat),
-      channels: event.channels,
-      placement: event.placement,
-      title: draft.title,
-      contract: draft.contract,
-      city: draft.city,
-      area: draft.area,
-      sqm: draft.sqm,
-      rooms: draft.rooms,
-      baths: draft.baths,
-      price: draft.price,
-      pricePeriod: draft.pricePeriod,
-      energyClass: draft.energyClass,
-      referenceCode: draft.referenceCode,
-      coverImageUrl: draft.coverImageUrl,
-      importedSourceUrl: draft.importedSourceUrl,
-      templateId: draft.templateId,
-      cropX: draft.cropX,
-      cropY: draft.cropY,
-      showPrice: draft.showPrice,
-      showFacts: draft.showFacts,
-      postKind: draft.postKind,
-      openHouseDate: draft.openHouseDate,
-      openHouseStart: draft.openHouseStart,
-      openHouseEnd: draft.openHouseEnd,
-      soldInDays: draft.soldInDays,
-      brandName: draft.brandName,
-      brandRole: draft.brandRole,
-      brandContact: draft.brandContact,
-      portraitUrl: draft.portraitUrl,
-      portraitScale: draft.portraitScale,
-      portraitX: draft.portraitX,
-      portraitY: draft.portraitY,
-      logoUrl: draft.logoUrl,
-      logoOnDark: draft.logoOnDark,
-    );
-    switch (result) {
-      case Success(data: final created):
-        final latest = state.data ?? current;
-        final base = latest.draft;
-        emit(
-          state.copyWith(
-            data: latest.copyWith(
-              draft: Draft(
-                id: created.id,
-                caption: event.caption,
-                format: _toDraftFormat(current.graphicFormat),
-                channels: event.channels,
-                placement: event.placement,
-                image: bytes,
-                title: base.title,
-                contract: base.contract,
-                city: base.city,
-                area: base.area,
-                sqm: base.sqm,
-                rooms: base.rooms,
-                baths: base.baths,
-                price: base.price,
-                pricePeriod: base.pricePeriod,
-                energyClass: base.energyClass,
-                referenceCode: base.referenceCode,
-                coverImageUrl: base.coverImageUrl,
-                importedSourceUrl: base.importedSourceUrl,
-                templateId: base.templateId,
-                cropX: base.cropX,
-                cropY: base.cropY,
-                showPrice: base.showPrice,
-                showFacts: base.showFacts,
-                postKind: base.postKind,
-                openHouseDate: base.openHouseDate,
-                openHouseStart: base.openHouseStart,
-                openHouseEnd: base.openHouseEnd,
-                soldInDays: base.soldInDays,
-                brandName: base.brandName,
-                brandRole: base.brandRole,
-                brandContact: base.brandContact,
-                portraitUrl: base.portraitUrl,
-                portraitScale: base.portraitScale,
-                portraitX: base.portraitX,
-                portraitY: base.portraitY,
-                logoUrl: base.logoUrl,
-                logoOnDark: base.logoOnDark,
-                editedAt: created.editedAt,
-                syncState: created.syncState,
-                syncIssueReason: created.syncIssueReason,
-              ),
-            ),
-          ),
-        );
-        _emitDraftSavedSuccess();
-      case Failure(:final error):
-        _emitDraftSavedError(error.message);
     }
   }
 
@@ -544,18 +552,25 @@ class StudioViewModel extends BaseViewModel<UiState<StudioData>, StudioIntent> {
     );
   }
 
-  DraftFormat _toDraftFormat(GraphicFormat format) => switch (format) {
-    GraphicFormat.square => DraftFormat.square,
-    GraphicFormat.vertical => DraftFormat.vertical,
-    GraphicFormat.story => DraftFormat.story,
-  };
-
   Future<void> _onDemoDataRequested(
     StudioDemoDataRequested event,
     Emitter<UiState<StudioData>> emit,
   ) async {
     final current = state.data ?? const StudioData();
-    emit(state.copyWith(data: current.copyWithDemoData()));
+    var next = current.copyWithDemoData();
+    if (_savedSignature != null) {
+      next = next.copyWith(
+        draft: next.draft.copyWith(signature: _savedSignature!),
+      );
+    }
+    emit(state.copyWith(data: next));
+  }
+
+  Future<void> _onOpenDraftsRequested(
+    StudioOpenDraftsRequested event,
+    Emitter<UiState<StudioData>> emit,
+  ) async {
+    emitEvent(NavigationEffect.go(HomeRoutingModule.draftNode));
   }
 
   Future<void> _onImportRequested(
@@ -703,6 +718,59 @@ class StudioViewModel extends BaseViewModel<UiState<StudioData>, StudioIntent> {
         ),
       ),
     );
+  }
+
+  void _emitSnackBar(
+    String Function(HomeLocalizations l10n) resolver, {
+    required SnackBarStyle style,
+  }) {
+    emitEvent(
+      MessageEvent(
+        ShowSnackBar(
+          message: ResourceTextUiModel<HomeLocalizations>(resolver),
+          style: style,
+        ),
+      ),
+    );
+  }
+
+  bool _validateBeforeRender(StudioData current) {
+    if (current.hasInvalidNumbers) {
+      _emitSnackBar(
+        (l10n) => l10n.studioErrNumbersSummary,
+        style: SnackBarStyle.warning,
+      );
+      return false;
+    }
+    if (current.issues.isNotEmpty) {
+      final issue = current.issues.first;
+      _emitSnackBar(
+        (l10n) => issue.label(l10n),
+        style: SnackBarStyle.warning,
+      );
+      return false;
+    }
+    return true;
+  }
+
+  /// Come la vecchia app: si misura solo con il font del template caricato,
+  /// e un testo che non sta blocca export e salvataggio.
+  Future<bool> _textFits(GraphicSpec spec) async {
+    switch (await _saver.check(spec)) {
+      case GraphicCheck.ok:
+        return true;
+      case GraphicCheck.textTooLong || GraphicCheck.signatureTooLong:
+        _emitSnackBar(
+          (l10n) => l10n.studioErrTextTooLong,
+          style: SnackBarStyle.warning,
+        );
+      case GraphicCheck.fontUnavailable:
+        _emitSnackBar(
+          (l10n) => l10n.studioErrFontUnavailable,
+          style: SnackBarStyle.error,
+        );
+    }
+    return false;
   }
 
   static String? _clamp(String? value, int max) {

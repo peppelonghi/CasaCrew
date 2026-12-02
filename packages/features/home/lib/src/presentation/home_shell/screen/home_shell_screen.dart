@@ -6,6 +6,32 @@ import '../event/home_shell_event.dart';
 import '../uimodel/home_shell_state.dart';
 import '../viewmodel/home_shell_viewmodel.dart';
 
+/// Rami dello shell, nell'ordine dei nodi di `HomeRoutingModule`.
+enum HomeBranch {
+  recent(icon: Icons.home_outlined),
+  team(icon: Icons.group_outlined),
+  studio(icon: Icons.photo_outlined),
+  post(icon: Icons.edit_note_outlined, inBottomNav: false),
+  drafts(icon: Icons.description_outlined);
+
+  const HomeBranch({required this.icon, this.inBottomNav = true});
+
+  final IconData icon;
+  final bool inBottomNav;
+
+  String getTabLabel(HomeLocalizations l10n, {bool compact = false}) =>
+      switch (this) {
+        HomeBranch.recent => l10n.tabRecenti,
+        HomeBranch.team => l10n.tabTeam,
+        HomeBranch.studio => compact ? l10n.tabStudioShort : l10n.tabStudio,
+        HomeBranch.post => l10n.tabPost,
+        HomeBranch.drafts => l10n.tabBozze,
+      };
+
+  CrewNavItem toNavItem(HomeLocalizations l10n, {bool compact = false}) =>
+      CrewNavItem(label: getTabLabel(l10n, compact: compact), icon: icon);
+}
+
 /// Home shell hosting the persistent bottom navigation (compact) or sidebar
 /// (medium/expanded) around the active [NavigationShell] branch.
 class HomeShellScreen
@@ -20,7 +46,8 @@ class HomeShellScreen
          safeAreaBottom: false,
          screenPadding: EdgeInsets.zero,
          backgroundBuilder: (_, child) => CrewBackdrop(child: child),
-         onEvent: (context, event) => _handleEvent(context, event, viewModel),
+         onEvent: (context, event) =>
+             _handleEvent(context, event, viewModel, shell),
          compactBuilder: (context, state, vm, _) => _HomeShellContent(
            shell: shell,
            onOpenMore: () => vm.dispatch(const OpenMoreMenuRequested()),
@@ -31,12 +58,20 @@ class HomeShellScreen
     BuildContext context,
     UiEvent event,
     HomeShellViewModel viewModel,
+    NavigationShell shell,
   ) {
     if (event is! HomeShellEffect) return;
     switch (event) {
       case ShowMoreMenuEffect():
         _showMoreMenuSheet(
           context,
+          // Con la barra in basso Post non ha posto: sta qui nel menu.
+          showPost: MediaQuery.sizeOf(context).width < CrewBreakpoints.compactMax,
+          isPostSelected: shell.currentIndex == HomeBranch.post.index,
+          onPost: () => shell.goBranch(
+            HomeBranch.post.index,
+            initialLocation: shell.currentIndex == HomeBranch.post.index,
+          ),
           onSelected: (destination) =>
               viewModel.dispatch(MoreMenuDestinationSelected(destination)),
           onLogout: () => viewModel.dispatch(const LogoutRequested()),
@@ -46,16 +81,30 @@ class HomeShellScreen
 
   static void _showMoreMenuSheet(
     BuildContext context, {
+    required bool showPost,
+    required bool isPostSelected,
+    required VoidCallback onPost,
     required void Function(HomeMoreDestination destination) onSelected,
     required VoidCallback onLogout,
   }) {
     final l10n = HomeLocalizations.of(context)!;
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       builder: (sheetContext) => Padding(
         padding: const EdgeInsets.all(CasacrewSpacing.kCasacrewSpacingM),
         child: CrewMoreMenu(
+          selectedIndex: showPost && isPostSelected ? 0 : null,
           items: [
+            if (showPost)
+              CrewNavItem(
+                label: l10n.tabPost,
+                icon: Icons.edit_note_outlined,
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  onPost();
+                },
+              ),
             CrewNavItem(
               label: l10n.moreAgenda,
               icon: Icons.calendar_today_outlined,
@@ -112,21 +161,19 @@ class _HomeShellContent extends StatelessWidget {
     required this.onOpenMore,
   });
 
-  List<CrewNavItem> _navItems(HomeLocalizations l10n) => [
-    CrewNavItem(label: l10n.tabRecenti, icon: Icons.home_outlined),
-    CrewNavItem(label: l10n.tabTeam, icon: Icons.group_outlined),
-    CrewNavItem(label: l10n.tabStudio, icon: Icons.photo_outlined),
-    CrewNavItem(label: l10n.tabBozze, icon: Icons.description_outlined),
-  ];
+  void _go(List<HomeBranch> branches, int position) {
+    final branch = branches[position].index;
+    shell.goBranch(branch, initialLocation: branch == shell.currentIndex);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = HomeLocalizations.of(context)!;
-    final items = _navItems(l10n);
 
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth >= CrewBreakpoints.compactMax) {
+          const branches = HomeBranch.values;
           return SafeArea(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -138,12 +185,9 @@ class _HomeShellContent extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.topCenter,
                     child: CrewSidebar(
-                      items: items,
+                      items: [for (final b in branches) b.toNavItem(l10n)],
                       selectedIndex: shell.currentIndex,
-                      onSelected: (index) => shell.goBranch(
-                        index,
-                        initialLocation: index == shell.currentIndex,
-                      ),
+                      onSelected: (position) => _go(branches, position),
                       moreLabel: l10n.tabMore,
                       onMorePressed: onOpenMore,
                     ),
@@ -155,6 +199,13 @@ class _HomeShellContent extends StatelessWidget {
           );
         }
 
+        final branches = [
+          for (final b in HomeBranch.values)
+            if (b.inBottomNav) b,
+        ];
+        final selectedIndex = branches.indexWhere(
+          (b) => b.index == shell.currentIndex,
+        );
         return Stack(
           children: [
             Positioned.fill(child: shell),
@@ -165,12 +216,12 @@ class _HomeShellContent extends StatelessWidget {
               child: SafeArea(
                 top: false,
                 child: CrewBottomNav(
-                  items: items,
-                  selectedIndex: shell.currentIndex,
-                  onSelected: (index) => shell.goBranch(
-                    index,
-                    initialLocation: index == shell.currentIndex,
-                  ),
+                  items: [
+                    for (final b in branches) b.toNavItem(l10n, compact: true),
+                  ],
+                  selectedIndex: selectedIndex,
+                  isMoreSelected: selectedIndex == -1,
+                  onSelected: (position) => _go(branches, position),
                   moreSemanticLabel: l10n.tabMore,
                   onMorePressed: onOpenMore,
                 ),

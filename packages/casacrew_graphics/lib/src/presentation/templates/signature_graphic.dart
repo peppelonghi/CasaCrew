@@ -1,3 +1,4 @@
+import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../domain/models/agent_brand.dart';
@@ -5,9 +6,9 @@ import '../../domain/models/graphic_copy.dart';
 import '../../domain/models/graphic_settings.dart';
 import '../../domain/models/graphic_template.dart';
 import '../../domain/models/listing_data.dart';
-import '../../domain/models/post_settings.dart';
 import '../theme/graphic_theme.dart';
 import 'graphic_parts.dart';
+import 'graphic_text_fit.dart';
 
 /// Signature layout: clean background, bold title, and wide agent signature.
 class SignatureGraphic extends StatelessWidget {
@@ -28,7 +29,7 @@ class SignatureGraphic extends StatelessWidget {
   final AgentBrand brand;
   final GraphicSettings settings;
   final ImageProvider photo;
-  final PostSettings? post;
+  final PropertyPost? post;
   final ImageProvider? badge;
   final GraphicCopy copy;
 
@@ -38,11 +39,24 @@ class SignatureGraphic extends StatelessWidget {
     final theme = GraphicTheme.fromStyle(template);
     final p = post;
     final heading = copy.heading;
-    final showPrice = settings.showPrice && p?.kind != PostKind.sold;
+    // Un argomento non ha prezzo né dati dell'immobile.
+    final showPrice = settings.showPrice && p is! SoldPost;
     final price = showPrice ? copy.formattedPrice : '';
-    final facts = settings.showFacts ? copy.facts : const <String>[];
+    final facts = settings.showFacts
+        ? copy.facts
+        : const <String>[];
     final hasPortrait = brand.portrait != null;
-    final titleSize = (template.titleSize * .82).roundToDouble();
+    final boxes = graphicTextBoxes(
+      template,
+      canvasWidth: size.width,
+      hasPortrait: hasPortrait,
+    );
+    final titleText = graphicTitleText(data.title);
+    final fit = fitGraphicText(
+      template,
+      boxes,
+      title: titleText,
+    );
 
     final topBar = Padding(
       padding: const EdgeInsets.fromLTRB(56, 48, 56, 28),
@@ -133,22 +147,14 @@ class SignatureGraphic extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            (data.title.isEmpty ? 'Il tuo immobile' : data.title).toUpperCase(),
-            style: graphicTextStyle(
-              template,
-              titleSize,
-              bold: true,
-              height: 1.08,
-            ),
-            maxLines: 2,
+            titleText,
+            style: boxes.title.style(template, fit.titleSize),
+            maxLines: boxes.title.maxLines,
             overflow: TextOverflow.ellipsis,
           ),
           if (location.isNotEmpty) ...[
             const SizedBox(height: 10),
-            FitLine(
-              location,
-              graphicTextStyle(template, 28, bold: true),
-            ),
+            FitLine(location, graphicTextStyle(template, 28, bold: true)),
           ],
           if (facts.isNotEmpty || price.isNotEmpty) ...[
             const SizedBox(height: 18),
@@ -234,12 +240,7 @@ class SignatureGraphic extends StatelessWidget {
             PortraitBox(
               image: brand.portrait!,
               layout: brand.portraitLayout,
-              box: Rect.fromLTWH(
-                size.width - 300,
-                size.height - 320,
-                250,
-                320,
-              ),
+              box: Rect.fromLTWH(size.width - 300, size.height - 320, 250, 320),
             ),
         ],
       ),

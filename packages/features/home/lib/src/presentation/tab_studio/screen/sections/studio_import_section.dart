@@ -92,6 +92,22 @@ class _StudioImportCardState extends State<StudioImportCard> {
                   widget.onIntent(const StudioOpenListingRequested()),
             ),
           ],
+          const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
+          Row(
+            children: [
+              Expanded(child: CrewText.bodySmall(l10n.studioImportOrManual)),
+              CrewButton(
+                label: l10n.studioTryDemoCarla,
+                style: CrewButtonStyle.text,
+                onPressed: () =>
+                    widget.onIntent(const StudioDemoDataRequested()),
+              ),
+            ],
+          ),
+          if (widget.data.isDemoData) ...[
+            const SizedBox(height: CasacrewSpacing.kCasacrewSpacingXS),
+            CrewText.bodySmall(l10n.studioDemoNote),
+          ],
           if (widget.data.importedAt != null &&
               widget.data.importWarnings.isNotEmpty) ...[
             const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),

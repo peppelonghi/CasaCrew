@@ -19,6 +19,8 @@ import 'package:casacrew_home/src/di/injection.module.dart' as _i847;
 import 'package:casacrew_local/casacrew_local.dart' as _i80;
 import 'package:casacrew_navigation/casacrew_navigation.dart' as _i119;
 import 'package:casacrew_network/casacrew_network.dart' as _i145;
+import 'package:casacrew_profile/casacrew_profile.dart' as _i153;
+import 'package:casacrew_profile/src/di/injection.module.dart' as _i1053;
 import 'package:casacrew_signin/casacrew_signin.dart' as _i671;
 import 'package:casacrew_signin/src/di/injection.module.dart' as _i13;
 import 'package:casacrew_splash/casacrew_splash.dart' as _i345;
@@ -29,6 +31,7 @@ import 'package:injectable/injectable.dart' as _i526;
 import '../routing/app_router.dart' as _i282;
 import '../routing/coordinators/app_debug_coordinator.dart' as _i1015;
 import '../routing/coordinators/app_home_coordinator.dart' as _i618;
+import '../routing/coordinators/app_profile_coordinator.dart' as _i490;
 import '../routing/coordinators/app_signin_coordinator.dart' as _i384;
 import '../routing/coordinators/app_splash_coordinator.dart' as _i190;
 import '../routing/go_router/go_router_navigation_executor.dart' as _i758;
@@ -48,10 +51,14 @@ extension GetItInjectableX on _i174.GetIt {
     await _i847.CasacrewHomePackageModule().init(gh);
     await _i997.CasacrewSplashPackageModule().init(gh);
     await _i13.CasacrewSigninPackageModule().init(gh);
+    await _i1053.CasacrewProfilePackageModule().init(gh);
     await _i974.CasacrewDebugPackageModule().init(gh);
     gh.lazySingleton<_i282.AppRouter>(
       () => _i282.AppRouter(),
       dispose: (i) => i.dispose(),
+    );
+    gh.lazySingleton<_i153.ProfileCoordinator>(
+      () => _i490.AppProfileCoordinator(),
     );
     gh.lazySingleton<_i119.NavigationExecutor>(
       () => const _i758.GoRouterNavigationExecutor(),

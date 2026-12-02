@@ -19,12 +19,19 @@ import 'package:injectable/injectable.dart';
 /// aggancia a quello.
 @LazySingleton(as: SyncRepository)
 class SyncScheduler implements SyncRepository {
-  SyncScheduler(this._session, this._database, this._connectivity, this._drafts);
+  SyncScheduler(
+    this._session,
+    this._database,
+    this._connectivity,
+    this._drafts,
+    this._signatures,
+  );
 
   final SessionRepository _session;
   final UserDatabase _database;
   final ConnectivityService _connectivity;
   final DraftRepository _drafts;
+  final SignatureRepository _signatures;
 
   final _subscriptions = <StreamSubscription<Object?>>[];
   AppLifecycleListener? _lifecycle;
@@ -59,7 +66,10 @@ class SyncScheduler implements SyncRepository {
 
   /// Tutte le tabelle sincronizzate. Una nuova tabella si aggiunge qui.
   Future<Result<void>> _syncAll() async {
-    final results = [await _drafts.refresh()];
+    final results = [
+      await _drafts.refresh(),
+      await _signatures.refresh(),
+    ];
     return results.firstWhere((r) => r.isFailure, orElse: () => const Success(null));
   }
 
@@ -67,7 +77,9 @@ class SyncScheduler implements SyncRepository {
   Future<int> pendingCount() async {
     final database = _database.currentOrNull;
     if (database == null) return 0;
-    return (await database.draftDao.pending()).length;
+    final drafts = await database.draftDao.pending();
+    final signatures = await database.signatureDao.pending();
+    return drafts.length + signatures.length;
   }
 
   @override

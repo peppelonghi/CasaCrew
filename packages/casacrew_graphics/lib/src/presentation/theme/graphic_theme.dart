@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart' show Brightness, ThemeData;
 import 'package:flutter/widgets.dart';
-import 'package:google_fonts/google_fonts.dart';
+
+import '../../data/font/graphic_fonts.dart';
 
 import '../../domain/models/graphic_template.dart';
 
 /// Semantic color and typography tokens for rendering a graphic template.
 class GraphicTheme {
   const GraphicTheme({
-    required this.fontFamily,
+    required this.font,
     required this.titleSize,
     required this.paper,
     required this.ink,
@@ -21,10 +22,10 @@ class GraphicTheme {
   factory GraphicTheme.fromStyle(TemplateStyle style) {
     final onAccent =
         ThemeData.estimateBrightnessForColor(style.accent) == Brightness.dark
-            ? const Color(0xFFFFFFFF)
-            : const Color(0xFF111111);
+        ? const Color(0xFFFFFFFF)
+        : const Color(0xFF111111);
     return GraphicTheme(
-      fontFamily: style.fontFamily,
+      font: style.font,
       titleSize: style.titleSize,
       paper: style.paper,
       ink: style.ink,
@@ -38,7 +39,7 @@ class GraphicTheme {
     );
   }
 
-  final String fontFamily;
+  final GraphicFont font;
   final double titleSize;
   final Color paper;
   final Color ink;
@@ -54,13 +55,13 @@ class GraphicTheme {
     bool bold = false,
     double height = 1.0,
     double? letterSpacing,
-  }) =>
-      GoogleFonts.getFont(
-        fontFamily,
-        fontSize: fontSize,
-        fontWeight: bold ? FontWeight.w800 : FontWeight.w400,
-        color: color ?? ink,
-        height: height,
-        letterSpacing: letterSpacing,
-      );
+  }) => TextStyle(
+    fontFamily: font.family,
+    package: graphicsPackage,
+    fontSize: fontSize,
+    fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
+    color: color ?? ink,
+    height: height,
+    letterSpacing: letterSpacing,
+  );
 }

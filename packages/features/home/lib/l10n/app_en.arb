@@ -3,7 +3,10 @@
   "homeTitle": "Recent",
   "tabRecenti": "Recent",
   "tabTeam": "Team",
-  "tabStudio": "Studio",
+  "tabStudio": "Graphics Studio",
+  "tabStudioShort": "Graphics",
+  "tabPost": "Social content",
+  "postEyebrow": "SOCIAL POST / CONTENT",
   "tabBozze": "Drafts",
   "tabMore": "More",
   "moreAgenda": "Calendar",
@@ -91,23 +94,29 @@
   "studioSoldDaysLabel": "Days to sell",
   "studioSoldDaysHint": "E.g. 14",
   "studioFormatLabel": "Graphic format",
-  "studioFormatVertical": "Vertical post · 1080 × 1350",
-  "studioFormatSquare": "Square post · 1080 × 1080",
-  "studioFormatStory": "Story · 1080 × 1920",
+  "studioFormatVertical": "Vertical post",
+  "studioFormatSquare": "Square post",
+  "studioFormatStory": "Story",
   "studioCropHint": "The photo fills the full width. Adjust framing to choose what to show.",
   "studioCropXLabel": "Horizontal framing",
   "studioCropYLabel": "Vertical framing",
   "studioPercentValue": "{value}%",
   "@studioPercentValue": {
     "placeholders": {
-      "value": { "type": "int" }
+      "value": {
+        "type": "int"
+      }
     }
   },
   "studioPreviewDimensions": "{width} × {height} px",
   "@studioPreviewDimensions": {
     "placeholders": {
-      "width": { "type": "int" },
-      "height": { "type": "int" }
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
     }
   },
   "studioShowPriceLabel": "Show price",
@@ -154,7 +163,9 @@
   "studioSocialCaptionHelper": "{count}/2,200 · Editable text",
   "@studioSocialCaptionHelper": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "studioSocialPublishDisabled": "Publishing not active yet",
@@ -168,6 +179,22 @@
   "studioErrPostOpenHouseInvalidTimeRange": "Select an end time after the start time.",
   "studioGoToTemplateAction": "Go to Template & post",
   "studioGoToPropertyAction": "Go to Property",
+  "studioReplaceWorkOpenTitle": "Open this work?",
+  "studioReplaceWorkNewTitle": "Start a new graphic?",
+  "studioReplaceWorkMessage": "You will lose the unsaved work currently in the Studio.",
+  "studioReplaceWorkCancel": "Cancel",
+  "studioReplaceWorkConfirm": "Continue",
+  "studioCropTitle": "FRAMING",
+  "studioDownloadChooserTitle": "How do you want to download?",
+  "studioDownloadPngSubtitle": "Best quality. Keeps portrait and logo transparency.",
+  "studioDownloadJpgSubtitle": "Smaller file, good for WhatsApp and email.",
+  "studioDownloadRecommended": "Recommended",
+  "studioDownloadCancel": "Cancel",
+  "studioRentLabel": "Rent · €",
+  "studioImportOrManual": "Or upload photo and details below.",
+  "studioDemoNote": "Demo example: property and consultant are fictitious.",
+  "studioErrTextTooLong": "The text is too long for this template and format. Shorten it or move the details to the caption.",
+  "studioErrFontUnavailable": "Template font unavailable.",
   "studioErrNumbersSummary": "Use numbers greater than zero. Rooms and bathrooms must be whole numbers.",
   "studioErrPositiveNumber": "Enter a number > 0",
   "studioErrPositiveInteger": "Enter a whole number > 0",
@@ -179,7 +206,9 @@
   "studioGraphicHeadingSoldDays": "SOLD IN {days} DAYS",
   "@studioGraphicHeadingSoldDays": {
     "placeholders": {
-      "days": { "type": "int" }
+      "days": {
+        "type": "int"
+      }
     }
   },
   "studioGraphicHeadingSoldPlaceholder": "SOLD IN XX DAYS",
@@ -192,37 +221,55 @@
   "studioFactRooms": "{count} rooms",
   "@studioFactRooms": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "studioFactBathsSingular": "1 bath",
   "studioFactBathsPlural": "{count} baths",
   "@studioFactBathsPlural": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "studioErrImageUnsupportedFormat": "Unsupported format. Use JPG, PNG or WebP.",
   "studioErrImageTooLarge": "File too large (max {maxMb} MB).",
   "@studioErrImageTooLarge": {
     "placeholders": {
-      "maxMb": { "type": "int" }
+      "maxMb": {
+        "type": "int"
+      }
     }
   },
   "studioPhotoResolutionPx": "Photo resolution: {width} × {height} px",
   "@studioPhotoResolutionPx": {
     "placeholders": {
-      "width": { "type": "int" },
-      "height": { "type": "int" }
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
     }
   },
   "studioPhotoUpscaleWarning": "The photo ({width} × {height} px) will be upscaled for {formatWidth} × {formatHeight} px and may lose sharpness.",
   "@studioPhotoUpscaleWarning": {
     "placeholders": {
-      "width": { "type": "int" },
-      "height": { "type": "int" },
-      "formatWidth": { "type": "int" },
-      "formatHeight": { "type": "int" }
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      },
+      "formatWidth": {
+        "type": "int"
+      },
+      "formatHeight": {
+        "type": "int"
+      }
     }
   },
   "studioPostDataCopied": "Post data copied to clipboard",
@@ -253,5 +300,69 @@
   "draftDeleteMessage": "Do you want to delete this draft? This action cannot be undone.",
   "draftDeleteConfirm": "Delete",
   "draftDeleteCancel": "Cancel",
-  "studioDemoDraftSaveWarning": "Demo data is not saved. Import a listing or pick your own photo to save a draft."
+  "studioDemoDraftSaveWarning": "Demo data is not saved. Import a listing or pick your own photo to save a draft.",
+  "studioErrMissingTitle": "Enter a title.",
+  "studioErrTitleTooLong": "The title can be at most 90 characters.",
+  "studioErrMissingCity": "Enter the city.",
+  "studioErrInvalidSqm": "Square meters must be a number greater than zero.",
+  "studioErrInvalidRooms": "Rooms must be a whole number greater than zero.",
+  "studioErrInvalidBaths": "Bathrooms must be a whole number greater than zero.",
+  "studioErrInvalidPrice": "Price must be a number greater than zero.",
+  "studioErrBodyTooLong": "The text can be at most 240 characters.",
+  "studioKindProperty": "A property",
+  "studioKindTopic": "A topic",
+  "studioSubtitleTopic": "An idea, a photo and your style.",
+  "studioPostSectionEyebrow": "POST TYPE",
+  "studioTopicEyebrow": "THE TOPIC",
+  "studioTopicPhotoEyebrow": "THE PHOTO",
+  "studioTopicCuriosita": "Curiosities",
+  "studioTopicConsigliVendita": "Selling tips",
+  "studioTopicConsigliAcquisto": "Buying tips",
+  "studioTopicTitleLabel": "Title on graphic *",
+  "studioTopicTitleHint": "E.g. 5 tips to prepare your home for viewings",
+  "studioTopicTitleHelper": "Up to 90 characters",
+  "studioTopicBodyLabel": "Short text on graphic",
+  "studioTopicBodyHint": "One or two sentences that complete the title.",
+  "studioTopicBodyHelper": "Up to 240 characters",
+  "studioTopicUploadTitle": "Upload your own photo",
+  "studioPreviewEmptyTopicSubtitle": "Choose a topic and write a title to get started.",
+  "postSignatureTitle": "Your signature",
+  "postSignatureNote": "Your portrait appears large on the graphic. With a cut-out PNG the background stays transparent.",
+  "postLogoTitle": "AGENCY LOGO",
+  "postLogoUpload": "Upload or replace the logo",
+  "postLogoUploadHint": "PNG recommended: transparency is kept.",
+  "postLogoPlatinum": "Use RE/MAX Platinum logo",
+  "postPortraitTitle": "CONSULTANT PHOTO",
+  "postPortraitHint": "PNG recommended · JPG and WebP accepted · up to 20 MB. The background is not removed automatically.",
+  "postSignatureTextLabel": "Name, title and contacts",
+  "postSignatureTextHint": "Full name\nReal estate consultant\nPhone or website",
+  "postRemovePhoto": "Remove content photo",
+  "postErrSignatureTooLong": "Shorten your signature and contacts to keep them readable on the graphic.",
+  "bozzeFilterAll": "All",
+  "bozzeFilterProperty": "Property graphics",
+  "bozzeFilterTopic": "Social content",
+  "bozzeKindProperty": "Property graphic",
+  "bozzeKindTopic": "Social content",
+  "draftDetailEyebrowProperty": "DRAFT · PROPERTY GRAPHIC",
+  "draftDetailEyebrowTopic": "DRAFT · SOCIAL CONTENT",
+  "draftDetailDateBadge": "Draft · {date}",
+  "@draftDetailDateBadge": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "draftDetailCopyNote": "This is a copy of the graphic at the time of preparation. Later changes in Studio do not update this draft.",
+  "draftDetailDownload": "Download",
+  "draftDetailStep1": "1. Where do you want to publish?",
+  "draftDetailStep2": "2. Check the text",
+  "draftDetailStep3": "3. Keep the draft",
+  "draftDetailSave": "Save draft",
+  "draftDetailDelete": "Delete draft",
+  "draftDetailStoryWarning": "This graphic does not fill the Story screen. Create the vertical version in Studio. You can still save the draft as is.",
+  "bozzeEmptyPropertyTitle": "No property graphics",
+  "bozzeEmptyPropertyMessage": "Drafts created in the property Studio will appear here.",
+  "bozzeEmptyTopicTitle": "No social content",
+  "bozzeEmptyTopicMessage": "Drafts created for social topics will appear here."
 }
