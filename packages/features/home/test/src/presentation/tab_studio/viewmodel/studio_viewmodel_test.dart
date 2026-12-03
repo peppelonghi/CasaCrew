@@ -1322,6 +1322,11 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
       });
       expect(parsed.importUrl, 'https://www.remax.it/immobile/123');
       expect(parsed.draft, isNull);
+
+      final unsupported = args.copyWithQuery(const {
+        'url': 'https://example.com/immobile/123',
+      });
+      expect(unsupported.importUrl, isNull);
     });
 
     test('link condiviso con dati demo importa subito in Studio', () async {

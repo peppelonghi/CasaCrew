@@ -18,26 +18,9 @@ import '../presentation/tab_post/viewmodel/post_viewmodel.dart';
 import '../presentation/tab_studio/viewmodel/studio_viewmodel.dart';
 import '../presentation/tab_team/screen/team_screen.dart';
 import '../presentation/tab_team/viewmodel/team_viewmodel.dart';
+import 'supported_listing_domain.dart';
 
 const String kHomeGraphName = 'home';
-
-/// Estrae il primo URL `http`/`https` da un testo o link condiviso.
-String? extractSharedHttpUrl(String? raw) {
-  if (raw == null) return null;
-  final match = RegExp(r'https?://\S+').firstMatch(raw);
-  if (match == null) return null;
-  var url = match.group(0)!;
-  while (url.isNotEmpty &&
-      (url.endsWith(')') ||
-          url.endsWith(',') ||
-          url.endsWith('.') ||
-          url.endsWith(';'))) {
-    url = url.substring(0, url.length - 1);
-  }
-  final parsed = Uri.tryParse(url);
-  if (parsed == null || !parsed.hasScheme || parsed.host.isEmpty) return null;
-  return url;
-}
 
 /// Argomenti di navigazione per aprire Grafiche o Post con una [Draft]
 /// esistente, con un [importUrl] condiviso da browser, oppure con `null` per

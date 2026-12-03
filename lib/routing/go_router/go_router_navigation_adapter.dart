@@ -15,10 +15,13 @@ class GoRouterNavigationAdapter {
       if (graph.shellBuilder case final shellBuilder?) {
         routes.add(
           StatefulShellRoute.indexedStack(
-            builder: (context, state, shell) => shellBuilder(
-              context,
-              _routeContext(state),
-              _GoRouterNavigationShell(shell),
+            pageBuilder: (context, state, shell) => MaterialPage<void>(
+              key: ValueKey(graph.nodes.first.path),
+              child: shellBuilder(
+                context,
+                _routeContext(state),
+                _GoRouterNavigationShell(shell),
+              ),
             ),
             branches: [
               for (final node in graph.nodes)
