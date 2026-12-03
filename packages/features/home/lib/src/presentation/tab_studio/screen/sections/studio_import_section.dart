@@ -28,6 +28,14 @@ class _StudioImportCardState extends State<StudioImportCard> {
   );
 
   @override
+  void didUpdateWidget(covariant StudioImportCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_urlController.text != widget.data.listingUrl) {
+      _urlController.text = widget.data.listingUrl;
+    }
+  }
+
+  @override
   void dispose() {
     _urlController.dispose();
     super.dispose();

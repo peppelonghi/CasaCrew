@@ -182,7 +182,9 @@ class StudioData {
       !issues.contains(DraftIssue.missingTitle) &&
       !issues.contains(DraftIssue.missingCity);
   bool get isDemoData =>
-      !isEditingExistingDraft && draft.subject == demoPropertySubject;
+      !isEditingExistingDraft &&
+      draft.subject == demoPropertySubject &&
+      listingUrl.trim().isEmpty;
 
   bool get isSqmValid => !issues.contains(DraftIssue.invalidSqm);
   bool get isPriceValid => !issues.contains(DraftIssue.invalidPrice);

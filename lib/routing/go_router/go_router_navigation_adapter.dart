@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show MaterialPage;
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:casacrew_navigation/casacrew_navigation.dart';
@@ -38,16 +39,18 @@ class GoRouterNavigationAdapter {
     return GoRoute(
       path: node.path,
       parentNavigatorKey: node.useRootNavigator ? rootNavigatorKey : null,
-      builder: transition == null
-          ? (context, state) => node.builder(context, _routeContext(state))
-          : null,
-      pageBuilder: transition == null
-          ? null
-          : (context, state) => CustomTransitionPage<void>(
-              key: state.pageKey,
-              child: node.builder(context, _routeContext(state)),
-              transitionsBuilder: transition,
-            ),
+      pageBuilder: (context, state) {
+        final child = node.builder(context, _routeContext(state));
+        final pageKey = ValueKey(state.matchedLocation);
+        if (transition == null) {
+          return MaterialPage<void>(key: pageKey, child: child);
+        }
+        return CustomTransitionPage<void>(
+          key: pageKey,
+          child: child,
+          transitionsBuilder: transition,
+        );
+      },
       routes: node.subRoutes.map(_toGoRoute).toList(),
     );
   }
