@@ -12,6 +12,7 @@ class DraftSignature extends Equatable {
     this.portraitX,
     this.portraitY,
     this.logoUrl,
+    this.logoDarkUrl,
     this.logoOnDark,
   });
 
@@ -29,6 +30,7 @@ class DraftSignature extends Equatable {
   final double? portraitX;
   final double? portraitY;
   final String? logoUrl;
+  final String? logoDarkUrl;
 
   /// Sfondo scuro dietro un logo chiaro.
   final bool? logoOnDark;
@@ -43,6 +45,7 @@ class DraftSignature extends Equatable {
     double? portraitX,
     double? portraitY,
     String? logoUrl,
+    String? logoDarkUrl,
     bool? logoOnDark,
   }) =>
       DraftSignature(
@@ -55,6 +58,7 @@ class DraftSignature extends Equatable {
         portraitX: portraitX ?? this.portraitX,
         portraitY: portraitY ?? this.portraitY,
         logoUrl: logoUrl ?? this.logoUrl,
+        logoDarkUrl: logoDarkUrl ?? this.logoDarkUrl,
         logoOnDark: logoOnDark ?? this.logoOnDark,
       );
 
@@ -69,6 +73,7 @@ class DraftSignature extends Equatable {
         portraitX,
         portraitY,
         logoUrl,
+        logoDarkUrl,
         logoOnDark,
       ];
 }

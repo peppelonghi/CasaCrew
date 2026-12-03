@@ -1,6 +1,8 @@
 import 'package:injectable/injectable.dart';
+import 'package:casacrew_debug/casacrew_debug.dart';
 import 'package:casacrew_home/casacrew_home.dart';
 import 'package:casacrew_navigation/casacrew_navigation.dart';
+import 'package:casacrew_profile/casacrew_profile.dart';
 import 'package:casacrew_signin/casacrew_signin.dart';
 
 @LazySingleton(as: HomeCoordinator)
@@ -9,5 +11,11 @@ class AppHomeCoordinator implements HomeCoordinator {
 
   @override
   GraphNode getSigninDestination() => SigninRoutingModule.signinNode;
+
+  @override
+  GraphNode getProfileDestination() => ProfileRoutingModule.profileNode;
+
+  @override
+  GraphNode getDebugDestination() => DebugRoutingModule.debugNode;
   // MASON: app-coordinator-destinations (home)
 }

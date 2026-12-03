@@ -6,7 +6,7 @@ import 'package:casacrew_network/casacrew_network.dart';
 import 'package:injectable/injectable.dart';
 
 /// Le bozze social su Supabase (`social_drafts`) e le loro grafiche nello
-/// Storage: `media/<org>/personal/<user>/social_drafts/<draftId>.jpg`.
+/// Storage: `media/<org>/personal/<user>/social_drafts/<draftId>_<tag>.jpg`.
 abstract class DraftRemoteClient implements SyncRemoteDataSource<DraftDto> {
   /// Carica la grafica della bozza [draftId] e restituisce il percorso nello
   /// Storage. Ricaricare la stessa bozza sovrascrive lo stesso file.
@@ -61,8 +61,9 @@ class DraftRemoteClientImpl implements DraftRemoteClient {
     final userId = _userId();
     final organizationId = await _organizationId();
     final isPng = image.length > 4 && image[0] == 0x89 && image[1] == 0x50;
-    final path = '$organizationId/personal/$userId/social_drafts/$draftId.${isPng ? 'png' : 'jpg'}';
-    // Stesso percorso a ogni tentativo: si sovrascrive, niente doppioni.
+    final tag = _imageTag(image);
+    final path = '$organizationId/personal/$userId/social_drafts/${draftId}_$tag.${isPng ? 'png' : 'jpg'}';
+    // Stesso contenuto -> stesso percorso (upsert); contenuto diverso -> nuovo tag.
     await _client.storage.from(_mediaBucket).uploadBinary(
           path,
           image,
@@ -81,6 +82,16 @@ class DraftRemoteClientImpl implements DraftRemoteClient {
   Future<void> deleteImage(String path) async {
     _checkAccount();
     await _client.storage.from(_mediaBucket).remove([path]);
+  }
+
+  /// Tag deterministico dei byte (FNV-1a 32-bit + lunghezza, sicuro anche su Web).
+  static String _imageTag(Uint8List bytes) {
+    var hash = 0x811c9dc5;
+    for (final b in bytes) {
+      hash ^= b;
+      hash = (hash * 0x01000193) & 0xffffffff;
+    }
+    return '${hash.toRadixString(16).padLeft(8, '0')}${bytes.length.toRadixString(16)}';
   }
 
   /// Il database aperto deve essere dell'utente collegato a Supabase: se

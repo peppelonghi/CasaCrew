@@ -25,6 +25,7 @@ class SignatureTable extends Table with SyncTableColumns {
   RealColumn get portraitX => real().nullable()();
   RealColumn get portraitY => real().nullable()();
   TextColumn get logoRef => text().nullable()();
+  TextColumn get logoDarkRef => text().nullable()();
   BoolColumn get logoOnDark => boolean().nullable()();
 
   @override
@@ -45,6 +46,7 @@ final class SignatureEntity with SyncableEntity<SignatureEntity> {
     this.portraitX,
     this.portraitY,
     this.logoRef,
+    this.logoDarkRef,
     this.logoOnDark,
     this.deletedAt,
     this.sync = const SyncMeta(),
@@ -62,6 +64,7 @@ final class SignatureEntity with SyncableEntity<SignatureEntity> {
   final double? portraitX;
   final double? portraitY;
   final String? logoRef;
+  final String? logoDarkRef;
   final bool? logoOnDark;
   @override
   final String? deletedAt;
@@ -82,6 +85,7 @@ final class SignatureEntity with SyncableEntity<SignatureEntity> {
     Object? portraitX = _unset,
     Object? portraitY = _unset,
     Object? logoRef = _unset,
+    Object? logoDarkRef = _unset,
     Object? logoOnDark = _unset,
     SyncMeta? sync,
   }) => SignatureEntity(
@@ -106,6 +110,9 @@ final class SignatureEntity with SyncableEntity<SignatureEntity> {
         ? this.portraitY
         : portraitY as double?,
     logoRef: identical(logoRef, _unset) ? this.logoRef : logoRef as String?,
+    logoDarkRef: identical(logoDarkRef, _unset)
+        ? this.logoDarkRef
+        : logoDarkRef as String?,
     logoOnDark: identical(logoOnDark, _unset)
         ? this.logoOnDark
         : logoOnDark as bool?,

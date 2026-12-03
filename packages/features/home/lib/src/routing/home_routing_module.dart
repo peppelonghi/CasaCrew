@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
 import 'package:casacrew_design_system/casacrew_design_system.dart';
@@ -7,8 +8,8 @@ import '../presentation/draft_detail/screen/draft_detail_screen.dart';
 import '../presentation/draft_detail/viewmodel/draft_detail_viewmodel.dart';
 import '../presentation/home_shell/screen/home_shell_screen.dart';
 import '../presentation/home_shell/viewmodel/home_shell_viewmodel.dart';
-import '../presentation/home_view/screen/recenti_screen.dart';
-import '../presentation/home_view/viewmodel/home_viewmodel.dart';
+import '../presentation/tab_recent/screen/recent_screen.dart';
+import '../presentation/tab_recent/viewmodel/recent_viewmodel.dart';
 import '../presentation/tab_draft/screen/draft_screen.dart';
 import '../presentation/tab_draft/viewmodel/draft_viewmodel.dart';
 import '../presentation/tab_studio/screen/studio_screen.dart';
@@ -20,12 +21,42 @@ import '../presentation/tab_team/viewmodel/team_viewmodel.dart';
 
 const String kHomeGraphName = 'home';
 
+/// Estrae il primo URL `http`/`https` da un testo o link condiviso.
+String? extractSharedHttpUrl(String? raw) {
+  if (raw == null) return null;
+  final match = RegExp(r'https?://\S+').firstMatch(raw);
+  if (match == null) return null;
+  var url = match.group(0)!;
+  while (url.isNotEmpty &&
+      (url.endsWith(')') ||
+          url.endsWith(',') ||
+          url.endsWith('.') ||
+          url.endsWith(';'))) {
+    url = url.substring(0, url.length - 1);
+  }
+  final parsed = Uri.tryParse(url);
+  if (parsed == null || !parsed.hasScheme || parsed.host.isEmpty) return null;
+  return url;
+}
+
 /// Argomenti di navigazione per aprire Grafiche o Post con una [Draft]
-/// esistente o con `null` per iniziare con i dati dimostrativi.
+/// esistente, con un [importUrl] condiviso da browser, oppure con `null` per
+/// iniziare con i dati dimostrativi.
 class StudioDraftArgs extends NavigationArgs {
-  const StudioDraftArgs([this.draft]);
+  const StudioDraftArgs([this.draft, this.importUrl]);
 
   final Draft? draft;
+  final String? importUrl;
+
+  @override
+  StudioDraftArgs copyWithQuery(Map<String, String> query) {
+    final shared = extractSharedHttpUrl(query['url'] ?? query['text']);
+    debugPrint(
+      'Casacrew --> [StudioDraftArgs] copyWithQuery query=$query -> importUrl=$shared',
+    );
+    if (shared == null) return this;
+    return StudioDraftArgs(draft, shared);
+  }
 }
 
 @LazySingleton(as: NavigationGraph)
@@ -41,9 +72,9 @@ class HomeRoutingModule implements NavigationGraph {
   static final homeNode = GraphNode(
     path: pathHome,
     builder: (context, routeContext) =>
-        ViewModelProvider<HomeViewModel>.withBuilder(
-          create: () => GetIt.I<HomeViewModel>(),
-          builder: (_, viewModel) => RecentiScreen(viewModel: viewModel),
+        ViewModelProvider<RecentViewModel>.withBuilder(
+          create: () => GetIt.I<RecentViewModel>(),
+          builder: (_, viewModel) => RecentScreen(viewModel: viewModel),
         ),
     isStartDestination: true,
   );
@@ -59,12 +90,23 @@ class HomeRoutingModule implements NavigationGraph {
 
   static final studioNode = GraphNode(
     path: pathStudio,
-    builder: (context, routeContext) =>
-        ViewModelProvider<StudioViewModel>.withBuilder(
-          create: () => GetIt.I<StudioViewModel>(),
-          arguments: routeContext.arguments,
-          builder: (_, viewModel) => StudioScreen(viewModel: viewModel),
-        ),
+    builder: (context, routeContext) {
+      final hasArgs =
+          routeContext.arguments != null ||
+          routeContext.queryParameters.isNotEmpty;
+      final args = hasArgs
+          ? NavigationArgsRegistry.transform<StudioDraftArgs>(
+              routeContext.arguments,
+              queryParameters: routeContext.queryParameters,
+              fallback: () => const StudioDraftArgs(),
+            )
+          : null;
+      return ViewModelProvider<StudioViewModel>.withBuilder(
+        create: () => GetIt.I<StudioViewModel>(),
+        arguments: args,
+        builder: (_, viewModel) => StudioScreen(viewModel: viewModel),
+      );
+    },
   );
 
   /// Tab Contenuti social: i post su un argomento ([DraftKind.topic]).

@@ -29,13 +29,26 @@ const Map<String, String> _demoAssets = {
   demoPlatinumLogoLight: 'assets/demo/platinum-cream.png',
 };
 
+const int _maxDataImageCache = 24;
+final Map<String, MemoryImage> _dataImageCache = {};
+
 /// URL di rete, file locale oppure [demoPropertyPhoto] → immagine.
 ImageProvider graphicImage(String ref) {
   if (_demoAssets[ref] case final asset?) {
     return AssetImage(asset, package: 'casacrew_graphics');
   }
   if (ref.startsWith('data:')) {
-    return MemoryImage(UriData.parse(ref).contentAsBytes());
+    final cached = _dataImageCache.remove(ref);
+    if (cached != null) {
+      _dataImageCache[ref] = cached;
+      return cached;
+    }
+    final image = MemoryImage(UriData.parse(ref).contentAsBytes());
+    if (_dataImageCache.length >= _maxDataImageCache) {
+      _dataImageCache.remove(_dataImageCache.keys.first);
+    }
+    _dataImageCache[ref] = image;
+    return image;
   }
   if (ref.startsWith('http://') ||
       ref.startsWith('https://') ||

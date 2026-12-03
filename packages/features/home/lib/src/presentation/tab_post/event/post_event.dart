@@ -84,8 +84,20 @@ class PostPortraitRemoved extends PostIntent {
   const PostPortraitRemoved();
 }
 
+class PostPortraitRestored extends PostIntent {
+  const PostPortraitRestored();
+}
+
 class PostLogoRemoved extends PostIntent {
   const PostLogoRemoved();
+}
+
+class PostLogoRestored extends PostIntent {
+  const PostLogoRestored();
+}
+
+class PostCreateSignatureRequested extends PostIntent {
+  const PostCreateSignatureRequested();
 }
 
 class PostPortraitPositionReset extends PostIntent {
@@ -93,7 +105,13 @@ class PostPortraitPositionReset extends PostIntent {
 }
 
 class PostPrepareSocialPostRequested extends PostIntent {
-  const PostPrepareSocialPostRequested();
+  final String caption;
+  final GraphicCopy? copy;
+
+  const PostPrepareSocialPostRequested({
+    this.caption = '',
+    this.copy,
+  });
 }
 
 class PostExportRequested extends PostIntent {
@@ -138,10 +156,6 @@ class PostOpenConfirmed extends PostIntent {
 
 sealed class PostEffect implements UiEffect {
   const PostEffect();
-}
-
-class ShowPostComposerEffect extends PostEffect {
-  const ShowPostComposerEffect();
 }
 
 class CopyPostCaptionEffect extends PostEffect {

@@ -6,6 +6,8 @@ import '../particles/crew_glass.dart';
 import '../theme/app_theme.dart';
 import '../tokens/casacrew_border_width.dart';
 import '../tokens/casacrew_radius.dart';
+import '../tokens/casacrew_spacing.dart';
+import '../tokens/casacrew_icon_size.dart';
 
 /// List row item with leading avatar/icon, title, subtitle, and optional status chip or chevron.
 class CrewListRow extends StatelessWidget {
@@ -173,6 +175,8 @@ class CrewKeyValueRow extends StatelessWidget {
 }
 
 /// Media card for recent items, gallery, and templates.
+enum CrewMediaFormat { square, vertical, story }
+
 class CrewMediaCard extends StatelessWidget {
   final Widget? media;
   final String? badgeLabel;
@@ -180,6 +184,9 @@ class CrewMediaCard extends StatelessWidget {
   final String title;
   final String? subtitle;
   final String? priceOrMetric;
+  final Widget? action;
+  final bool detailsOnMedia;
+  final CrewMediaFormat mediaFormat;
   final bool isSelected;
   final VoidCallback? onTap;
 
@@ -191,6 +198,9 @@ class CrewMediaCard extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.priceOrMetric,
+    this.action,
+    this.detailsOnMedia = false,
+    this.mediaFormat = CrewMediaFormat.vertical,
     this.isSelected = false,
     this.onTap,
   });
@@ -204,65 +214,137 @@ class CrewMediaCard extends StatelessWidget {
       borderColor: isSelected ? crew.link : null,
       child: InkWell(
         onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              height: 128,
-              width: double.infinity,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  media ??
-                      Container(
-                        decoration: const BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [Color(0xFF35507F), Color(0xFF1B2438)],
-                          ),
+        child: detailsOnMedia
+            ? AspectRatio(
+                aspectRatio: _mediaAspectRatio,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    media ?? _fallbackMedia(showIcon: true),
+                    if (badgeLabel != null)
+                      Positioned(
+                        top: CasacrewSpacing.kCasacrewSpacingM,
+                        right: CasacrewSpacing.kCasacrewSpacingM,
+                        child: CrewStatusChip(
+                          label: badgeLabel!,
+                          tone: badgeTone,
+                          showDot: false,
+                          backgroundColor: crew.glassOverlay,
                         ),
                       ),
-                  if (badgeLabel != null)
-                    Positioned(
-                      top: 12,
-                      right: 12,
-                      child: CrewStatusChip(
-                        label: badgeLabel!,
-                        tone: badgeTone,
-                        showDot: false,
-                        backgroundColor: crew.glassOverlay,
+                    Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(
+                          CasacrewSpacing.kCasacrewSpacingM,
+                        ),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .scrim
+                            .withValues(alpha: 0.94),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: _details(onMedia: true),
+                        ),
                       ),
                     ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-              child: Column(
+                  ],
+                ),
+              )
+            : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  CrewText.titleMedium(title),
-                  if (subtitle != null) ...[
-                    const SizedBox(height: 3),
-                    CrewText.bodySmall(subtitle!),
-                  ],
-                  if (priceOrMetric != null) ...[
-                    const SizedBox(height: 6),
-                    CrewText.titleMedium(
-                      priceOrMetric!,
-                      tabularFigures: true,
+                  SizedBox(
+                    height: 128,
+                    width: double.infinity,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        media ?? _fallbackMedia(),
+                        if (badgeLabel != null)
+                          Positioned(
+                            top: 12,
+                            right: 12,
+                            child: CrewStatusChip(
+                              label: badgeLabel!,
+                              tone: badgeTone,
+                              showDot: false,
+                              backgroundColor: crew.glassOverlay,
+                            ),
+                          ),
+                      ],
                     ),
-                  ],
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: _details(onMedia: false),
+                    ),
+                  ),
                 ],
               ),
-            ),
-          ],
-        ),
       ),
     );
   }
+
+  double get _mediaAspectRatio => switch (mediaFormat) {
+    CrewMediaFormat.square => 1,
+    CrewMediaFormat.vertical => 4 / 5,
+    CrewMediaFormat.story => 9 / 16,
+  };
+
+  Widget _fallbackMedia({bool showIcon = false}) => Container(
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF35507F), Color(0xFF1B2438)],
+      ),
+    ),
+    child: showIcon
+        ? const Center(
+            child: Icon(
+              Icons.image_outlined,
+              size: CasacrewIconSize.xxl,
+              color: Colors.white,
+            ),
+          )
+        : null,
+  );
+
+  List<Widget> _details({required bool onMedia}) => [
+    CrewText.titleMedium(
+      title,
+      color: onMedia ? Colors.white : null,
+      maxLines: onMedia ? 2 : null,
+      overflow: onMedia ? TextOverflow.ellipsis : null,
+    ),
+    if (subtitle != null) ...[
+      const SizedBox(height: CasacrewSpacing.kCasacrewSpacingXS),
+      CrewText.bodySmall(
+        subtitle!,
+        color: onMedia ? Colors.white : null,
+        maxLines: onMedia ? 2 : null,
+        overflow: onMedia ? TextOverflow.ellipsis : null,
+      ),
+    ],
+    if (priceOrMetric != null) ...[
+      const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
+      CrewText.titleMedium(
+        priceOrMetric!,
+        tabularFigures: true,
+        color: onMedia ? Colors.white : null,
+      ),
+    ],
+    if (action != null) ...[
+      const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
+      action!,
+    ],
+  ];
 }
 
 /// Highlight card showing what matters now with a single next action.

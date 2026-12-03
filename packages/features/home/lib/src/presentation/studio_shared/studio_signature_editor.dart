@@ -5,10 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:casacrew_domain/casacrew_domain.dart';
 
 import 'signature_edit.dart';
-import 'studio_image_kind.dart';
-import 'studio_image_picker.dart';
+import 'signature_media_profile_notice.dart';
 import 'studio_portrait_controls.dart';
-import 'studio_upload_tile.dart';
 
 
 /// "La tua firma" di Studio Grafiche: dati agente, ritratto con controlli e
@@ -17,19 +15,27 @@ class StudioSignatureEditor extends StatefulWidget {
   const StudioSignatureEditor({
     super.key,
     required this.signature,
+    required this.hasProfilePortrait,
+    required this.hasProfileLogo,
     required this.onChanged,
-    required this.onRestoreDemo,
+    required this.onOpenProfile,
     required this.onRemovePortrait,
+    required this.onRestorePortrait,
     required this.onRemoveLogo,
+    required this.onRestoreLogo,
     required this.onResetPortrait,
     required this.onOtherPlatinumLogo,
   });
 
   final DraftSignature signature;
+  final bool hasProfilePortrait;
+  final bool hasProfileLogo;
   final ValueChanged<SignatureEdit> onChanged;
-  final VoidCallback? onRestoreDemo;
+  final VoidCallback onOpenProfile;
   final VoidCallback onRemovePortrait;
+  final VoidCallback onRestorePortrait;
   final VoidCallback onRemoveLogo;
+  final VoidCallback onRestoreLogo;
   final VoidCallback onResetPortrait;
   final VoidCallback onOtherPlatinumLogo;
 
@@ -72,24 +78,6 @@ class _StudioSignatureEditorState extends State<StudioSignatureEditor> {
     super.dispose();
   }
 
-  Future<void> _pickPortrait() async {
-    final ref = await pickValidatedStudioImage(
-      context,
-      kind: StudioImageKind.portrait,
-    );
-    if (ref == null || !mounted) return;
-    widget.onChanged(SignatureEdit(portraitUrl: ref));
-  }
-
-  Future<void> _pickLogo() async {
-    final ref = await pickValidatedStudioImage(
-      context,
-      kind: StudioImageKind.logo,
-    );
-    if (ref == null || !mounted) return;
-    widget.onChanged(SignatureEdit(logoUrl: ref));
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = HomeLocalizations.of(context)!;
@@ -107,15 +95,6 @@ class _StudioSignatureEditorState extends State<StudioSignatureEditor> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (widget.onRestoreDemo != null) ...[
-                CrewButton(
-                  label: l10n.studioSignatureRestoreDemo,
-                  style: CrewButtonStyle.secondary,
-                  expand: true,
-                  onPressed: widget.onRestoreDemo,
-                ),
-                const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
-              ],
               CrewText.bodySmall(l10n.studioSignaturePortraitNote),
               const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
               CrewTextField(
@@ -144,16 +123,17 @@ class _StudioSignatureEditorState extends State<StudioSignatureEditor> {
                     widget.onChanged(SignatureEdit(role: v)),
               ),
               const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
-              StudioUploadTile(
-                title: hasPortrait
-                    ? l10n.studioReplacePortrait
-                    : l10n.studioUploadPortrait,
-                subtitle: hasPortrait
-                    ? l10n.studioPortraitLoaded
-                    : l10n.studioPortraitHint,
-                onTap: _pickPortrait,
-              ),
-              if (hasPortrait) ...[
+              SignatureMediaProfileNotice(onOpenProfile: widget.onOpenProfile),
+              if (widget.hasProfilePortrait) ...[
+                const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
+                CrewSwitchRow(
+                  label: l10n.studioShowPortraitLabel,
+                  value: hasPortrait,
+                  onChanged: (show) => show
+                      ? widget.onRestorePortrait()
+                      : widget.onRemovePortrait(),
+                ),
+              ] else if (hasPortrait) ...[
                 const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
                 Center(
                   child: CrewButton(
@@ -163,29 +143,15 @@ class _StudioSignatureEditorState extends State<StudioSignatureEditor> {
                   ),
                 ),
               ],
-            ],
-          ),
-        ),
-        const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
-        StudioPortraitControls(
-          signature: _s,
-          onChanged: widget.onChanged,
-          onReset: widget.onResetPortrait,
-        ),
-        const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
-        CrewGlass(
-          borderRadius: CasacrewRadius.brPanel,
-          padding: const EdgeInsets.all(CasacrewSpacing.kCasacrewSpacingM),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              StudioUploadTile(
-                title: hasLogo ? l10n.studioReplaceLogo : l10n.studioUploadLogo,
-                subtitle: hasLogo ? l10n.studioLogoLoaded : l10n.studioLogoHint,
-                onTap: _pickLogo,
-              ),
-              if (hasLogo) ...[
+              if (widget.hasProfileLogo) ...[
+                const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
+                CrewSwitchRow(
+                  label: l10n.studioShowLogoLabel,
+                  value: hasLogo,
+                  onChanged: (show) =>
+                      show ? widget.onRestoreLogo() : widget.onRemoveLogo(),
+                ),
+              ] else if (hasLogo) ...[
                 const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
                 Center(
                   child: CrewButton(
@@ -215,6 +181,14 @@ class _StudioSignatureEditorState extends State<StudioSignatureEditor> {
             ],
           ),
         ),
+        if (hasPortrait) ...[
+          const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
+          StudioPortraitControls(
+            signature: _s,
+            onChanged: widget.onChanged,
+            onReset: widget.onResetPortrait,
+          ),
+        ],
       ],
     );
   }

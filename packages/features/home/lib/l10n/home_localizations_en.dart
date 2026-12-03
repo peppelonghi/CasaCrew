@@ -219,7 +219,7 @@ class HomeLocalizationsEn extends HomeLocalizations {
   String get studioExportError => 'Failed to export graphic.';
 
   @override
-  String get studioPreparePost => 'Prepare social post';
+  String get studioPreparePost => 'Save & finish post';
 
   @override
   String get studioSaveDraft => 'Save draft';
@@ -921,4 +921,108 @@ class HomeLocalizationsEn extends HomeLocalizations {
   @override
   String get bozzeEmptyTopicMessage =>
       'Drafts created for social topics will appear here.';
+
+  @override
+  String get sidebarPrivateSpace => 'PRIVATE SPACE';
+
+  @override
+  String get sidebarPersonalSpaceSubtitle => 'Your personal space';
+
+  @override
+  String get studioMissingSignatureTitle => 'No signature configured';
+
+  @override
+  String get studioMissingSignatureMessage =>
+      'Create your signature in your profile to use it automatically in Studio and Social Content.';
+
+  @override
+  String get studioCreateSignatureButton => 'Create your signature';
+
+  @override
+  String get recentEyebrow => 'YOUR SPACE, YOUR PACE';
+
+  @override
+  String get recentHeading => 'Pick up where you left off.';
+
+  @override
+  String get recentSubtitle => 'Your latest work, ready to continue.';
+
+  @override
+  String get recentNewWork => 'New work';
+
+  @override
+  String get recentResume => 'Resume';
+
+  @override
+  String get recentWorkSection => 'Your recent work';
+
+  @override
+  String get recentLoading => 'Loading your work…';
+
+  @override
+  String get recentErrorTitle => 'Work unavailable';
+
+  @override
+  String get recentErrorMessage => 'We couldn\'t load your work. Try again.';
+
+  @override
+  String get recentEmptyTitle => 'Start here';
+
+  @override
+  String get recentEmptyMessage =>
+      'Create a graphic or social content and find it here.';
+
+  @override
+  String get recentShowAll => 'See all drafts';
+
+  @override
+  String get recentPropertyFallback => 'Your next property graphic';
+
+  @override
+  String get recentTopicFallback => 'Your next social post';
+
+  @override
+  String get recentNoCaption => 'Draft to finish';
+
+  @override
+  String get studioSignatureMediaNote =>
+      'Your default signature is managed in Profile. Changes here apply only to this graphic.';
+
+  @override
+  String get studioEditMediaInProfileButton => 'Manage signature in Profile';
+
+  @override
+  String get studioShowPortraitLabel => 'Show portrait';
+
+  @override
+  String get studioShowLogoLabel => 'Show agency logo';
+
+  @override
+  String get studioPreviewExpandAction => 'Expand preview';
+
+  @override
+  String get moreDebug => 'Debug';
+
+  @override
+  String get draftDetailEditGraphic => 'Edit graphic';
+
+  @override
+  String get draftDetailEditTopic => 'Edit content';
+
+  @override
+  String get recentNewWorkModalTitle => 'What are we creating?';
+
+  @override
+  String get recentNewWorkModalSubtitle =>
+      'Start from a graphic or a social post.';
+
+  @override
+  String get recentNewWorkProperty => 'A property graphic';
+
+  @override
+  String get recentNewWorkTopic => 'A social post';
+
+  @override
+  String get recentOfflineNote =>
+      'Saved drafts stay available offline. Studio and Social Content keep your work in progress.';
 }

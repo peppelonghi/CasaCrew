@@ -25,6 +25,7 @@ class SyncScheduler implements SyncRepository {
     this._connectivity,
     this._drafts,
     this._signatures,
+    this._profiles,
   );
 
   final SessionRepository _session;
@@ -32,6 +33,7 @@ class SyncScheduler implements SyncRepository {
   final ConnectivityService _connectivity;
   final DraftRepository _drafts;
   final SignatureRepository _signatures;
+  final ProfileRepository _profiles;
 
   final _subscriptions = <StreamSubscription<Object?>>[];
   AppLifecycleListener? _lifecycle;
@@ -69,6 +71,7 @@ class SyncScheduler implements SyncRepository {
     final results = [
       await _drafts.refresh(),
       await _signatures.refresh(),
+      await _profiles.refresh(),
     ];
     return results.firstWhere((r) => r.isFailure, orElse: () => const Success(null));
   }
@@ -79,7 +82,8 @@ class SyncScheduler implements SyncRepository {
     if (database == null) return 0;
     final drafts = await database.draftDao.pending();
     final signatures = await database.signatureDao.pending();
-    return drafts.length + signatures.length;
+    final profiles = await database.profileDao.pending();
+    return drafts.length + signatures.length + profiles.length;
   }
 
   @override

@@ -5,7 +5,7 @@ import 'package:casacrew_common/casacrew_common.dart';
 import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_local/casacrew_local.dart';
 import 'package:casacrew_network/casacrew_network.dart' show DraftDto;
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/foundation.dart' show debugPrint, listEquals;
 import 'package:injectable/injectable.dart';
 import 'package:uuid/uuid.dart';
 
@@ -76,8 +76,20 @@ class DraftRepositoryImpl implements DraftRepository {
 
   @override
   Future<Result<void>> update(Draft draft) async {
-    if (await _sync.find(draft.id) == null) return Result.failure(const NotFoundError('Bozza non trovata.'));
-    final imagePath = draft.image == null ? null : await _tryUpload(draft.id, draft.image!);
+    final existing = await _sync.find(draft.id);
+    if (existing == null) return Result.failure(const NotFoundError('Bozza non trovata.'));
+    final sameImage = existing.imagePath != null &&
+        existing.image != null &&
+        draft.image != null &&
+        listEquals(existing.image, draft.image);
+    final imagePath = sameImage || draft.image == null
+        ? existing.imagePath
+        : await _tryUpload(draft.id, draft.image!);
+    if (imagePath != null &&
+        existing.imagePath != null &&
+        existing.imagePath != imagePath) {
+      await _tryDeleteImage(existing.imagePath!);
+    }
     return _run(() => _sync.update(
           draft.id,
           // Solo i dati della bozza cambiano: grafica caricata, cancellazione e
@@ -107,7 +119,7 @@ class DraftRepositoryImpl implements DraftRepository {
         await _uploadPendingImages();
         final before = {
           for (final d in await _local.watchAll().first)
-            d.id: (updatedAt: d.sync.updatedAt, pending: d.sync.pending),
+            d.id: (imagePath: d.imagePath, pending: d.sync.pending),
         };
         await _sync.refresh();
         await _downloadMissingImages(before);
@@ -134,20 +146,21 @@ class DraftRepositoryImpl implements DraftRepository {
     }
   }
 
-  /// Bozze arrivate o aggiornate da un altro dispositivo: scarica la grafica dallo Storage.
+  /// Bozze arrivate o aggiornate da un altro dispositivo: scarica la grafica dallo Storage
+  /// solo se manca in locale o se il percorso (`imagePath` con hash contenuto) è cambiato.
   Future<void> _downloadMissingImages(
-    Map<String, ({String? updatedAt, bool pending})> before,
+    Map<String, ({String? imagePath, bool pending})> before,
   ) async {
     for (final draft in await _local.watchAll().first) {
       if (draft.imagePath == null || draft.deletedAt != null) continue;
       final prev = before[draft.id];
-      final updatedRemotely =
-          prev != null && !prev.pending && prev.updatedAt != draft.sync.updatedAt;
-      if (draft.image != null && !updatedRemotely) continue;
+      final imageChanged =
+          prev != null && !prev.pending && prev.imagePath != draft.imagePath;
+      if (draft.image != null && !imageChanged) continue;
       debugPrint(
         'DraftRepository._downloadMissingImages id=${draft.id} '
-        'hasImage=${draft.image != null} prevUpdated=${prev?.updatedAt} '
-        'newUpdated=${draft.sync.updatedAt} path=${draft.imagePath}',
+        'hasImage=${draft.image != null} prevPath=${prev?.imagePath} '
+        'newPath=${draft.imagePath}',
       );
       final bytes = await _tryDownload(draft.imagePath!);
       if (bytes != null) await _local.save(draft.copyWith(image: bytes));

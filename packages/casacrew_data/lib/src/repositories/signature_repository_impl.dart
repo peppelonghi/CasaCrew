@@ -71,6 +71,8 @@ class SignatureRepositoryImpl implements SignatureRepository {
           final domain = entity.toDomain();
           final portraitUrl = await _resolveMediaRefToDisplayRef(domain.portraitUrl);
           final logoUrl = await _resolveMediaRefToDisplayRef(domain.logoUrl);
+          final logoDarkUrl =
+              await _resolveMediaRefToDisplayRef(domain.logoDarkUrl);
           return Success(
             DraftSignature(
               name: domain.name,
@@ -82,6 +84,7 @@ class SignatureRepositoryImpl implements SignatureRepository {
               portraitX: domain.portraitX,
               portraitY: domain.portraitY,
               logoUrl: logoUrl,
+              logoDarkUrl: logoDarkUrl,
               logoOnDark: domain.logoOnDark,
             ),
           );
@@ -99,6 +102,7 @@ class SignatureRepositoryImpl implements SignatureRepository {
 
       String? portraitRef = signature.portraitUrl;
       String? logoRef = signature.logoUrl;
+      String? logoDarkRef = signature.logoDarkUrl;
       try {
         portraitRef = await _ensureUploaded(
           section: kindCode,
@@ -109,6 +113,11 @@ class SignatureRepositoryImpl implements SignatureRepository {
           section: kindCode,
           slot: 'logo',
           ref: signature.logoUrl,
+        );
+        logoDarkRef = await _ensureUploaded(
+          section: kindCode,
+          slot: 'logo_dark',
+          ref: signature.logoDarkUrl,
         );
       } catch (_) {
         // Offline o errore temporaneo: salva il riferimento locale e marca pending;
@@ -121,6 +130,7 @@ class SignatureRepositoryImpl implements SignatureRepository {
           kind: kind,
           portraitRef: portraitRef,
           logoRef: logoRef,
+          logoDarkRef: logoDarkRef,
         ),
       );
       return const Success(null);
@@ -223,11 +233,19 @@ class SignatureRepositoryImpl implements SignatureRepository {
         slot: 'logo',
         ref: entity.logoRef,
       );
-      if (newPortraitRef != entity.portraitRef || newLogoRef != entity.logoRef) {
+      final newLogoDarkRef = await _ensureUploaded(
+        section: entity.kind,
+        slot: 'logo_dark',
+        ref: entity.logoDarkRef,
+      );
+      if (newPortraitRef != entity.portraitRef ||
+          newLogoRef != entity.logoRef ||
+          newLogoDarkRef != entity.logoDarkRef) {
         await _localDataSource.save(
           entity.copyWith(
             portraitRef: newPortraitRef,
             logoRef: newLogoRef,
+            logoDarkRef: newLogoDarkRef,
           ),
         );
       }

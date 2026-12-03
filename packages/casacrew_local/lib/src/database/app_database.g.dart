@@ -2971,6 +2971,17 @@ class $SignatureTableTable extends SignatureTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _logoDarkRefMeta = const VerificationMeta(
+    'logoDarkRef',
+  );
+  @override
+  late final GeneratedColumn<String> logoDarkRef = GeneratedColumn<String>(
+    'logo_dark_ref',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _logoOnDarkMeta = const VerificationMeta(
     'logoOnDark',
   );
@@ -3006,6 +3017,7 @@ class $SignatureTableTable extends SignatureTable
     portraitX,
     portraitY,
     logoRef,
+    logoDarkRef,
     logoOnDark,
   ];
   @override
@@ -3147,6 +3159,15 @@ class $SignatureTableTable extends SignatureTable
         logoRef.isAcceptableOrUnknown(data['logo_ref']!, _logoRefMeta),
       );
     }
+    if (data.containsKey('logo_dark_ref')) {
+      context.handle(
+        _logoDarkRefMeta,
+        logoDarkRef.isAcceptableOrUnknown(
+          data['logo_dark_ref']!,
+          _logoDarkRefMeta,
+        ),
+      );
+    }
     if (data.containsKey('logo_on_dark')) {
       context.handle(
         _logoOnDarkMeta,
@@ -3241,6 +3262,10 @@ class $SignatureTableTable extends SignatureTable
         DriftSqlType.string,
         data['${effectivePrefix}logo_ref'],
       ),
+      logoDarkRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}logo_dark_ref'],
+      ),
       logoOnDark: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}logo_on_dark'],
@@ -3279,6 +3304,7 @@ class SignatureRow extends DataClass implements Insertable<SignatureRow> {
   final double? portraitX;
   final double? portraitY;
   final String? logoRef;
+  final String? logoDarkRef;
   final bool? logoOnDark;
   const SignatureRow({
     this.updatedAt,
@@ -3300,6 +3326,7 @@ class SignatureRow extends DataClass implements Insertable<SignatureRow> {
     this.portraitX,
     this.portraitY,
     this.logoRef,
+    this.logoDarkRef,
     this.logoOnDark,
   });
   @override
@@ -3356,6 +3383,9 @@ class SignatureRow extends DataClass implements Insertable<SignatureRow> {
     if (!nullToAbsent || logoRef != null) {
       map['logo_ref'] = Variable<String>(logoRef);
     }
+    if (!nullToAbsent || logoDarkRef != null) {
+      map['logo_dark_ref'] = Variable<String>(logoDarkRef);
+    }
     if (!nullToAbsent || logoOnDark != null) {
       map['logo_on_dark'] = Variable<bool>(logoOnDark);
     }
@@ -3411,6 +3441,9 @@ class SignatureRow extends DataClass implements Insertable<SignatureRow> {
       logoRef: logoRef == null && nullToAbsent
           ? const Value.absent()
           : Value(logoRef),
+      logoDarkRef: logoDarkRef == null && nullToAbsent
+          ? const Value.absent()
+          : Value(logoDarkRef),
       logoOnDark: logoOnDark == null && nullToAbsent
           ? const Value.absent()
           : Value(logoOnDark),
@@ -3442,6 +3475,7 @@ class SignatureRow extends DataClass implements Insertable<SignatureRow> {
       portraitX: serializer.fromJson<double?>(json['portraitX']),
       portraitY: serializer.fromJson<double?>(json['portraitY']),
       logoRef: serializer.fromJson<String?>(json['logoRef']),
+      logoDarkRef: serializer.fromJson<String?>(json['logoDarkRef']),
       logoOnDark: serializer.fromJson<bool?>(json['logoOnDark']),
     );
   }
@@ -3468,6 +3502,7 @@ class SignatureRow extends DataClass implements Insertable<SignatureRow> {
       'portraitX': serializer.toJson<double?>(portraitX),
       'portraitY': serializer.toJson<double?>(portraitY),
       'logoRef': serializer.toJson<String?>(logoRef),
+      'logoDarkRef': serializer.toJson<String?>(logoDarkRef),
       'logoOnDark': serializer.toJson<bool?>(logoOnDark),
     };
   }
@@ -3492,6 +3527,7 @@ class SignatureRow extends DataClass implements Insertable<SignatureRow> {
     Value<double?> portraitX = const Value.absent(),
     Value<double?> portraitY = const Value.absent(),
     Value<String?> logoRef = const Value.absent(),
+    Value<String?> logoDarkRef = const Value.absent(),
     Value<bool?> logoOnDark = const Value.absent(),
   }) => SignatureRow(
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
@@ -3519,6 +3555,7 @@ class SignatureRow extends DataClass implements Insertable<SignatureRow> {
     portraitX: portraitX.present ? portraitX.value : this.portraitX,
     portraitY: portraitY.present ? portraitY.value : this.portraitY,
     logoRef: logoRef.present ? logoRef.value : this.logoRef,
+    logoDarkRef: logoDarkRef.present ? logoDarkRef.value : this.logoDarkRef,
     logoOnDark: logoOnDark.present ? logoOnDark.value : this.logoOnDark,
   );
   SignatureRow copyWithCompanion(SignatureTableCompanion data) {
@@ -3552,6 +3589,9 @@ class SignatureRow extends DataClass implements Insertable<SignatureRow> {
       portraitX: data.portraitX.present ? data.portraitX.value : this.portraitX,
       portraitY: data.portraitY.present ? data.portraitY.value : this.portraitY,
       logoRef: data.logoRef.present ? data.logoRef.value : this.logoRef,
+      logoDarkRef: data.logoDarkRef.present
+          ? data.logoDarkRef.value
+          : this.logoDarkRef,
       logoOnDark: data.logoOnDark.present
           ? data.logoOnDark.value
           : this.logoOnDark,
@@ -3580,13 +3620,14 @@ class SignatureRow extends DataClass implements Insertable<SignatureRow> {
           ..write('portraitX: $portraitX, ')
           ..write('portraitY: $portraitY, ')
           ..write('logoRef: $logoRef, ')
+          ..write('logoDarkRef: $logoDarkRef, ')
           ..write('logoOnDark: $logoOnDark')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     updatedAt,
     updatedBy,
     deletedAt,
@@ -3606,8 +3647,9 @@ class SignatureRow extends DataClass implements Insertable<SignatureRow> {
     portraitX,
     portraitY,
     logoRef,
+    logoDarkRef,
     logoOnDark,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3631,6 +3673,7 @@ class SignatureRow extends DataClass implements Insertable<SignatureRow> {
           other.portraitX == this.portraitX &&
           other.portraitY == this.portraitY &&
           other.logoRef == this.logoRef &&
+          other.logoDarkRef == this.logoDarkRef &&
           other.logoOnDark == this.logoOnDark);
 }
 
@@ -3654,6 +3697,7 @@ class SignatureTableCompanion extends UpdateCompanion<SignatureRow> {
   final Value<double?> portraitX;
   final Value<double?> portraitY;
   final Value<String?> logoRef;
+  final Value<String?> logoDarkRef;
   final Value<bool?> logoOnDark;
   final Value<int> rowid;
   const SignatureTableCompanion({
@@ -3676,6 +3720,7 @@ class SignatureTableCompanion extends UpdateCompanion<SignatureRow> {
     this.portraitX = const Value.absent(),
     this.portraitY = const Value.absent(),
     this.logoRef = const Value.absent(),
+    this.logoDarkRef = const Value.absent(),
     this.logoOnDark = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3699,6 +3744,7 @@ class SignatureTableCompanion extends UpdateCompanion<SignatureRow> {
     this.portraitX = const Value.absent(),
     this.portraitY = const Value.absent(),
     this.logoRef = const Value.absent(),
+    this.logoDarkRef = const Value.absent(),
     this.logoOnDark = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -3723,6 +3769,7 @@ class SignatureTableCompanion extends UpdateCompanion<SignatureRow> {
     Expression<double>? portraitX,
     Expression<double>? portraitY,
     Expression<String>? logoRef,
+    Expression<String>? logoDarkRef,
     Expression<bool>? logoOnDark,
     Expression<int>? rowid,
   }) {
@@ -3746,6 +3793,7 @@ class SignatureTableCompanion extends UpdateCompanion<SignatureRow> {
       if (portraitX != null) 'portrait_x': portraitX,
       if (portraitY != null) 'portrait_y': portraitY,
       if (logoRef != null) 'logo_ref': logoRef,
+      if (logoDarkRef != null) 'logo_dark_ref': logoDarkRef,
       if (logoOnDark != null) 'logo_on_dark': logoOnDark,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3771,6 +3819,7 @@ class SignatureTableCompanion extends UpdateCompanion<SignatureRow> {
     Value<double?>? portraitX,
     Value<double?>? portraitY,
     Value<String?>? logoRef,
+    Value<String?>? logoDarkRef,
     Value<bool?>? logoOnDark,
     Value<int>? rowid,
   }) {
@@ -3794,6 +3843,7 @@ class SignatureTableCompanion extends UpdateCompanion<SignatureRow> {
       portraitX: portraitX ?? this.portraitX,
       portraitY: portraitY ?? this.portraitY,
       logoRef: logoRef ?? this.logoRef,
+      logoDarkRef: logoDarkRef ?? this.logoDarkRef,
       logoOnDark: logoOnDark ?? this.logoOnDark,
       rowid: rowid ?? this.rowid,
     );
@@ -3859,6 +3909,9 @@ class SignatureTableCompanion extends UpdateCompanion<SignatureRow> {
     if (logoRef.present) {
       map['logo_ref'] = Variable<String>(logoRef.value);
     }
+    if (logoDarkRef.present) {
+      map['logo_dark_ref'] = Variable<String>(logoDarkRef.value);
+    }
     if (logoOnDark.present) {
       map['logo_on_dark'] = Variable<bool>(logoOnDark.value);
     }
@@ -3890,7 +3943,1028 @@ class SignatureTableCompanion extends UpdateCompanion<SignatureRow> {
           ..write('portraitX: $portraitX, ')
           ..write('portraitY: $portraitY, ')
           ..write('logoRef: $logoRef, ')
+          ..write('logoDarkRef: $logoDarkRef, ')
           ..write('logoOnDark: $logoOnDark, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProfileTableTable extends ProfileTable
+    with TableInfo<$ProfileTableTable, ProfileRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProfileTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _updatedByMeta = const VerificationMeta(
+    'updatedBy',
+  );
+  @override
+  late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
+    'updated_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<String> deletedAt = GeneratedColumn<String>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pendingMeta = const VerificationMeta(
+    'pending',
+  );
+  @override
+  late final GeneratedColumn<bool> pending = GeneratedColumn<bool>(
+    'pending',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pending" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _syncBaseMeta = const VerificationMeta(
+    'syncBase',
+  );
+  @override
+  late final GeneratedColumn<String> syncBase = GeneratedColumn<String>(
+    'sync_base',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncIssueMeta = const VerificationMeta(
+    'syncIssue',
+  );
+  @override
+  late final GeneratedColumn<String> syncIssue = GeneratedColumn<String>(
+    'sync_issue',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncIssueReasonMeta = const VerificationMeta(
+    'syncIssueReason',
+  );
+  @override
+  late final GeneratedColumn<String> syncIssueReason = GeneratedColumn<String>(
+    'sync_issue_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncTheirsMeta = const VerificationMeta(
+    'syncTheirs',
+  );
+  @override
+  late final GeneratedColumn<String> syncTheirs = GeneratedColumn<String>(
+    'sync_theirs',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fullNameMeta = const VerificationMeta(
+    'fullName',
+  );
+  @override
+  late final GeneratedColumn<String> fullName = GeneratedColumn<String>(
+    'full_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _roleTitleMeta = const VerificationMeta(
+    'roleTitle',
+  );
+  @override
+  late final GeneratedColumn<String> roleTitle = GeneratedColumn<String>(
+    'role_title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
+  @override
+  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
+    'phone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _contactLineMeta = const VerificationMeta(
+    'contactLine',
+  );
+  @override
+  late final GeneratedColumn<String> contactLine = GeneratedColumn<String>(
+    'contact_line',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _defaultOrganizationIdMeta =
+      const VerificationMeta('defaultOrganizationId');
+  @override
+  late final GeneratedColumn<String> defaultOrganizationId =
+      GeneratedColumn<String>(
+        'default_organization_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _organizationNameMeta = const VerificationMeta(
+    'organizationName',
+  );
+  @override
+  late final GeneratedColumn<String> organizationName = GeneratedColumn<String>(
+    'organization_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _organizationSlugMeta = const VerificationMeta(
+    'organizationSlug',
+  );
+  @override
+  late final GeneratedColumn<String> organizationSlug = GeneratedColumn<String>(
+    'organization_slug',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _organizationAccentColorMeta =
+      const VerificationMeta('organizationAccentColor');
+  @override
+  late final GeneratedColumn<String> organizationAccentColor =
+      GeneratedColumn<String>(
+        'organization_accent_color',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    updatedAt,
+    updatedBy,
+    deletedAt,
+    pending,
+    syncBase,
+    syncIssue,
+    syncIssueReason,
+    syncTheirs,
+    id,
+    fullName,
+    roleTitle,
+    phone,
+    contactLine,
+    defaultOrganizationId,
+    organizationName,
+    organizationSlug,
+    organizationAccentColor,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'profile_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProfileRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('updated_by')) {
+      context.handle(
+        _updatedByMeta,
+        updatedBy.isAcceptableOrUnknown(data['updated_by']!, _updatedByMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('pending')) {
+      context.handle(
+        _pendingMeta,
+        pending.isAcceptableOrUnknown(data['pending']!, _pendingMeta),
+      );
+    }
+    if (data.containsKey('sync_base')) {
+      context.handle(
+        _syncBaseMeta,
+        syncBase.isAcceptableOrUnknown(data['sync_base']!, _syncBaseMeta),
+      );
+    }
+    if (data.containsKey('sync_issue')) {
+      context.handle(
+        _syncIssueMeta,
+        syncIssue.isAcceptableOrUnknown(data['sync_issue']!, _syncIssueMeta),
+      );
+    }
+    if (data.containsKey('sync_issue_reason')) {
+      context.handle(
+        _syncIssueReasonMeta,
+        syncIssueReason.isAcceptableOrUnknown(
+          data['sync_issue_reason']!,
+          _syncIssueReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_theirs')) {
+      context.handle(
+        _syncTheirsMeta,
+        syncTheirs.isAcceptableOrUnknown(data['sync_theirs']!, _syncTheirsMeta),
+      );
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('full_name')) {
+      context.handle(
+        _fullNameMeta,
+        fullName.isAcceptableOrUnknown(data['full_name']!, _fullNameMeta),
+      );
+    }
+    if (data.containsKey('role_title')) {
+      context.handle(
+        _roleTitleMeta,
+        roleTitle.isAcceptableOrUnknown(data['role_title']!, _roleTitleMeta),
+      );
+    }
+    if (data.containsKey('phone')) {
+      context.handle(
+        _phoneMeta,
+        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
+      );
+    }
+    if (data.containsKey('contact_line')) {
+      context.handle(
+        _contactLineMeta,
+        contactLine.isAcceptableOrUnknown(
+          data['contact_line']!,
+          _contactLineMeta,
+        ),
+      );
+    }
+    if (data.containsKey('default_organization_id')) {
+      context.handle(
+        _defaultOrganizationIdMeta,
+        defaultOrganizationId.isAcceptableOrUnknown(
+          data['default_organization_id']!,
+          _defaultOrganizationIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('organization_name')) {
+      context.handle(
+        _organizationNameMeta,
+        organizationName.isAcceptableOrUnknown(
+          data['organization_name']!,
+          _organizationNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('organization_slug')) {
+      context.handle(
+        _organizationSlugMeta,
+        organizationSlug.isAcceptableOrUnknown(
+          data['organization_slug']!,
+          _organizationSlugMeta,
+        ),
+      );
+    }
+    if (data.containsKey('organization_accent_color')) {
+      context.handle(
+        _organizationAccentColorMeta,
+        organizationAccentColor.isAcceptableOrUnknown(
+          data['organization_accent_color']!,
+          _organizationAccentColorMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProfileRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProfileRow(
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_at'],
+      ),
+      updatedBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_by'],
+      ),
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      pending: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pending'],
+      )!,
+      syncBase: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_base'],
+      ),
+      syncIssue: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_issue'],
+      ),
+      syncIssueReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_issue_reason'],
+      ),
+      syncTheirs: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_theirs'],
+      ),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      fullName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}full_name'],
+      ),
+      roleTitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}role_title'],
+      ),
+      phone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone'],
+      ),
+      contactLine: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}contact_line'],
+      ),
+      defaultOrganizationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}default_organization_id'],
+      ),
+      organizationName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}organization_name'],
+      ),
+      organizationSlug: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}organization_slug'],
+      ),
+      organizationAccentColor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}organization_accent_color'],
+      ),
+    );
+  }
+
+  @override
+  $ProfileTableTable createAlias(String alias) {
+    return $ProfileTableTable(attachedDatabase, alias);
+  }
+}
+
+class ProfileRow extends DataClass implements Insertable<ProfileRow> {
+  final String? updatedAt;
+  final String? updatedBy;
+  final String? deletedAt;
+  final bool pending;
+  final String? syncBase;
+  final String? syncIssue;
+  final String? syncIssueReason;
+  final String? syncTheirs;
+
+  /// Coincide con `profiles.user_id`.
+  final String id;
+  final String? fullName;
+  final String? roleTitle;
+  final String? phone;
+  final String? contactLine;
+  final String? defaultOrganizationId;
+  final String? organizationName;
+  final String? organizationSlug;
+  final String? organizationAccentColor;
+  const ProfileRow({
+    this.updatedAt,
+    this.updatedBy,
+    this.deletedAt,
+    required this.pending,
+    this.syncBase,
+    this.syncIssue,
+    this.syncIssueReason,
+    this.syncTheirs,
+    required this.id,
+    this.fullName,
+    this.roleTitle,
+    this.phone,
+    this.contactLine,
+    this.defaultOrganizationId,
+    this.organizationName,
+    this.organizationSlug,
+    this.organizationAccentColor,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<String>(updatedAt);
+    }
+    if (!nullToAbsent || updatedBy != null) {
+      map['updated_by'] = Variable<String>(updatedBy);
+    }
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<String>(deletedAt);
+    }
+    map['pending'] = Variable<bool>(pending);
+    if (!nullToAbsent || syncBase != null) {
+      map['sync_base'] = Variable<String>(syncBase);
+    }
+    if (!nullToAbsent || syncIssue != null) {
+      map['sync_issue'] = Variable<String>(syncIssue);
+    }
+    if (!nullToAbsent || syncIssueReason != null) {
+      map['sync_issue_reason'] = Variable<String>(syncIssueReason);
+    }
+    if (!nullToAbsent || syncTheirs != null) {
+      map['sync_theirs'] = Variable<String>(syncTheirs);
+    }
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || fullName != null) {
+      map['full_name'] = Variable<String>(fullName);
+    }
+    if (!nullToAbsent || roleTitle != null) {
+      map['role_title'] = Variable<String>(roleTitle);
+    }
+    if (!nullToAbsent || phone != null) {
+      map['phone'] = Variable<String>(phone);
+    }
+    if (!nullToAbsent || contactLine != null) {
+      map['contact_line'] = Variable<String>(contactLine);
+    }
+    if (!nullToAbsent || defaultOrganizationId != null) {
+      map['default_organization_id'] = Variable<String>(defaultOrganizationId);
+    }
+    if (!nullToAbsent || organizationName != null) {
+      map['organization_name'] = Variable<String>(organizationName);
+    }
+    if (!nullToAbsent || organizationSlug != null) {
+      map['organization_slug'] = Variable<String>(organizationSlug);
+    }
+    if (!nullToAbsent || organizationAccentColor != null) {
+      map['organization_accent_color'] = Variable<String>(
+        organizationAccentColor,
+      );
+    }
+    return map;
+  }
+
+  ProfileTableCompanion toCompanion(bool nullToAbsent) {
+    return ProfileTableCompanion(
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      updatedBy: updatedBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedBy),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      pending: Value(pending),
+      syncBase: syncBase == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncBase),
+      syncIssue: syncIssue == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncIssue),
+      syncIssueReason: syncIssueReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncIssueReason),
+      syncTheirs: syncTheirs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncTheirs),
+      id: Value(id),
+      fullName: fullName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fullName),
+      roleTitle: roleTitle == null && nullToAbsent
+          ? const Value.absent()
+          : Value(roleTitle),
+      phone: phone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(phone),
+      contactLine: contactLine == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contactLine),
+      defaultOrganizationId: defaultOrganizationId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(defaultOrganizationId),
+      organizationName: organizationName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(organizationName),
+      organizationSlug: organizationSlug == null && nullToAbsent
+          ? const Value.absent()
+          : Value(organizationSlug),
+      organizationAccentColor: organizationAccentColor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(organizationAccentColor),
+    );
+  }
+
+  factory ProfileRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProfileRow(
+      updatedAt: serializer.fromJson<String?>(json['updatedAt']),
+      updatedBy: serializer.fromJson<String?>(json['updatedBy']),
+      deletedAt: serializer.fromJson<String?>(json['deletedAt']),
+      pending: serializer.fromJson<bool>(json['pending']),
+      syncBase: serializer.fromJson<String?>(json['syncBase']),
+      syncIssue: serializer.fromJson<String?>(json['syncIssue']),
+      syncIssueReason: serializer.fromJson<String?>(json['syncIssueReason']),
+      syncTheirs: serializer.fromJson<String?>(json['syncTheirs']),
+      id: serializer.fromJson<String>(json['id']),
+      fullName: serializer.fromJson<String?>(json['fullName']),
+      roleTitle: serializer.fromJson<String?>(json['roleTitle']),
+      phone: serializer.fromJson<String?>(json['phone']),
+      contactLine: serializer.fromJson<String?>(json['contactLine']),
+      defaultOrganizationId: serializer.fromJson<String?>(
+        json['defaultOrganizationId'],
+      ),
+      organizationName: serializer.fromJson<String?>(json['organizationName']),
+      organizationSlug: serializer.fromJson<String?>(json['organizationSlug']),
+      organizationAccentColor: serializer.fromJson<String?>(
+        json['organizationAccentColor'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'updatedAt': serializer.toJson<String?>(updatedAt),
+      'updatedBy': serializer.toJson<String?>(updatedBy),
+      'deletedAt': serializer.toJson<String?>(deletedAt),
+      'pending': serializer.toJson<bool>(pending),
+      'syncBase': serializer.toJson<String?>(syncBase),
+      'syncIssue': serializer.toJson<String?>(syncIssue),
+      'syncIssueReason': serializer.toJson<String?>(syncIssueReason),
+      'syncTheirs': serializer.toJson<String?>(syncTheirs),
+      'id': serializer.toJson<String>(id),
+      'fullName': serializer.toJson<String?>(fullName),
+      'roleTitle': serializer.toJson<String?>(roleTitle),
+      'phone': serializer.toJson<String?>(phone),
+      'contactLine': serializer.toJson<String?>(contactLine),
+      'defaultOrganizationId': serializer.toJson<String?>(
+        defaultOrganizationId,
+      ),
+      'organizationName': serializer.toJson<String?>(organizationName),
+      'organizationSlug': serializer.toJson<String?>(organizationSlug),
+      'organizationAccentColor': serializer.toJson<String?>(
+        organizationAccentColor,
+      ),
+    };
+  }
+
+  ProfileRow copyWith({
+    Value<String?> updatedAt = const Value.absent(),
+    Value<String?> updatedBy = const Value.absent(),
+    Value<String?> deletedAt = const Value.absent(),
+    bool? pending,
+    Value<String?> syncBase = const Value.absent(),
+    Value<String?> syncIssue = const Value.absent(),
+    Value<String?> syncIssueReason = const Value.absent(),
+    Value<String?> syncTheirs = const Value.absent(),
+    String? id,
+    Value<String?> fullName = const Value.absent(),
+    Value<String?> roleTitle = const Value.absent(),
+    Value<String?> phone = const Value.absent(),
+    Value<String?> contactLine = const Value.absent(),
+    Value<String?> defaultOrganizationId = const Value.absent(),
+    Value<String?> organizationName = const Value.absent(),
+    Value<String?> organizationSlug = const Value.absent(),
+    Value<String?> organizationAccentColor = const Value.absent(),
+  }) => ProfileRow(
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    updatedBy: updatedBy.present ? updatedBy.value : this.updatedBy,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    pending: pending ?? this.pending,
+    syncBase: syncBase.present ? syncBase.value : this.syncBase,
+    syncIssue: syncIssue.present ? syncIssue.value : this.syncIssue,
+    syncIssueReason: syncIssueReason.present
+        ? syncIssueReason.value
+        : this.syncIssueReason,
+    syncTheirs: syncTheirs.present ? syncTheirs.value : this.syncTheirs,
+    id: id ?? this.id,
+    fullName: fullName.present ? fullName.value : this.fullName,
+    roleTitle: roleTitle.present ? roleTitle.value : this.roleTitle,
+    phone: phone.present ? phone.value : this.phone,
+    contactLine: contactLine.present ? contactLine.value : this.contactLine,
+    defaultOrganizationId: defaultOrganizationId.present
+        ? defaultOrganizationId.value
+        : this.defaultOrganizationId,
+    organizationName: organizationName.present
+        ? organizationName.value
+        : this.organizationName,
+    organizationSlug: organizationSlug.present
+        ? organizationSlug.value
+        : this.organizationSlug,
+    organizationAccentColor: organizationAccentColor.present
+        ? organizationAccentColor.value
+        : this.organizationAccentColor,
+  );
+  ProfileRow copyWithCompanion(ProfileTableCompanion data) {
+    return ProfileRow(
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      updatedBy: data.updatedBy.present ? data.updatedBy.value : this.updatedBy,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      pending: data.pending.present ? data.pending.value : this.pending,
+      syncBase: data.syncBase.present ? data.syncBase.value : this.syncBase,
+      syncIssue: data.syncIssue.present ? data.syncIssue.value : this.syncIssue,
+      syncIssueReason: data.syncIssueReason.present
+          ? data.syncIssueReason.value
+          : this.syncIssueReason,
+      syncTheirs: data.syncTheirs.present
+          ? data.syncTheirs.value
+          : this.syncTheirs,
+      id: data.id.present ? data.id.value : this.id,
+      fullName: data.fullName.present ? data.fullName.value : this.fullName,
+      roleTitle: data.roleTitle.present ? data.roleTitle.value : this.roleTitle,
+      phone: data.phone.present ? data.phone.value : this.phone,
+      contactLine: data.contactLine.present
+          ? data.contactLine.value
+          : this.contactLine,
+      defaultOrganizationId: data.defaultOrganizationId.present
+          ? data.defaultOrganizationId.value
+          : this.defaultOrganizationId,
+      organizationName: data.organizationName.present
+          ? data.organizationName.value
+          : this.organizationName,
+      organizationSlug: data.organizationSlug.present
+          ? data.organizationSlug.value
+          : this.organizationSlug,
+      organizationAccentColor: data.organizationAccentColor.present
+          ? data.organizationAccentColor.value
+          : this.organizationAccentColor,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProfileRow(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('updatedBy: $updatedBy, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('pending: $pending, ')
+          ..write('syncBase: $syncBase, ')
+          ..write('syncIssue: $syncIssue, ')
+          ..write('syncIssueReason: $syncIssueReason, ')
+          ..write('syncTheirs: $syncTheirs, ')
+          ..write('id: $id, ')
+          ..write('fullName: $fullName, ')
+          ..write('roleTitle: $roleTitle, ')
+          ..write('phone: $phone, ')
+          ..write('contactLine: $contactLine, ')
+          ..write('defaultOrganizationId: $defaultOrganizationId, ')
+          ..write('organizationName: $organizationName, ')
+          ..write('organizationSlug: $organizationSlug, ')
+          ..write('organizationAccentColor: $organizationAccentColor')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    updatedAt,
+    updatedBy,
+    deletedAt,
+    pending,
+    syncBase,
+    syncIssue,
+    syncIssueReason,
+    syncTheirs,
+    id,
+    fullName,
+    roleTitle,
+    phone,
+    contactLine,
+    defaultOrganizationId,
+    organizationName,
+    organizationSlug,
+    organizationAccentColor,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProfileRow &&
+          other.updatedAt == this.updatedAt &&
+          other.updatedBy == this.updatedBy &&
+          other.deletedAt == this.deletedAt &&
+          other.pending == this.pending &&
+          other.syncBase == this.syncBase &&
+          other.syncIssue == this.syncIssue &&
+          other.syncIssueReason == this.syncIssueReason &&
+          other.syncTheirs == this.syncTheirs &&
+          other.id == this.id &&
+          other.fullName == this.fullName &&
+          other.roleTitle == this.roleTitle &&
+          other.phone == this.phone &&
+          other.contactLine == this.contactLine &&
+          other.defaultOrganizationId == this.defaultOrganizationId &&
+          other.organizationName == this.organizationName &&
+          other.organizationSlug == this.organizationSlug &&
+          other.organizationAccentColor == this.organizationAccentColor);
+}
+
+class ProfileTableCompanion extends UpdateCompanion<ProfileRow> {
+  final Value<String?> updatedAt;
+  final Value<String?> updatedBy;
+  final Value<String?> deletedAt;
+  final Value<bool> pending;
+  final Value<String?> syncBase;
+  final Value<String?> syncIssue;
+  final Value<String?> syncIssueReason;
+  final Value<String?> syncTheirs;
+  final Value<String> id;
+  final Value<String?> fullName;
+  final Value<String?> roleTitle;
+  final Value<String?> phone;
+  final Value<String?> contactLine;
+  final Value<String?> defaultOrganizationId;
+  final Value<String?> organizationName;
+  final Value<String?> organizationSlug;
+  final Value<String?> organizationAccentColor;
+  final Value<int> rowid;
+  const ProfileTableCompanion({
+    this.updatedAt = const Value.absent(),
+    this.updatedBy = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.pending = const Value.absent(),
+    this.syncBase = const Value.absent(),
+    this.syncIssue = const Value.absent(),
+    this.syncIssueReason = const Value.absent(),
+    this.syncTheirs = const Value.absent(),
+    this.id = const Value.absent(),
+    this.fullName = const Value.absent(),
+    this.roleTitle = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.contactLine = const Value.absent(),
+    this.defaultOrganizationId = const Value.absent(),
+    this.organizationName = const Value.absent(),
+    this.organizationSlug = const Value.absent(),
+    this.organizationAccentColor = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProfileTableCompanion.insert({
+    this.updatedAt = const Value.absent(),
+    this.updatedBy = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.pending = const Value.absent(),
+    this.syncBase = const Value.absent(),
+    this.syncIssue = const Value.absent(),
+    this.syncIssueReason = const Value.absent(),
+    this.syncTheirs = const Value.absent(),
+    required String id,
+    this.fullName = const Value.absent(),
+    this.roleTitle = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.contactLine = const Value.absent(),
+    this.defaultOrganizationId = const Value.absent(),
+    this.organizationName = const Value.absent(),
+    this.organizationSlug = const Value.absent(),
+    this.organizationAccentColor = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id);
+  static Insertable<ProfileRow> custom({
+    Expression<String>? updatedAt,
+    Expression<String>? updatedBy,
+    Expression<String>? deletedAt,
+    Expression<bool>? pending,
+    Expression<String>? syncBase,
+    Expression<String>? syncIssue,
+    Expression<String>? syncIssueReason,
+    Expression<String>? syncTheirs,
+    Expression<String>? id,
+    Expression<String>? fullName,
+    Expression<String>? roleTitle,
+    Expression<String>? phone,
+    Expression<String>? contactLine,
+    Expression<String>? defaultOrganizationId,
+    Expression<String>? organizationName,
+    Expression<String>? organizationSlug,
+    Expression<String>? organizationAccentColor,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (updatedBy != null) 'updated_by': updatedBy,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (pending != null) 'pending': pending,
+      if (syncBase != null) 'sync_base': syncBase,
+      if (syncIssue != null) 'sync_issue': syncIssue,
+      if (syncIssueReason != null) 'sync_issue_reason': syncIssueReason,
+      if (syncTheirs != null) 'sync_theirs': syncTheirs,
+      if (id != null) 'id': id,
+      if (fullName != null) 'full_name': fullName,
+      if (roleTitle != null) 'role_title': roleTitle,
+      if (phone != null) 'phone': phone,
+      if (contactLine != null) 'contact_line': contactLine,
+      if (defaultOrganizationId != null)
+        'default_organization_id': defaultOrganizationId,
+      if (organizationName != null) 'organization_name': organizationName,
+      if (organizationSlug != null) 'organization_slug': organizationSlug,
+      if (organizationAccentColor != null)
+        'organization_accent_color': organizationAccentColor,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProfileTableCompanion copyWith({
+    Value<String?>? updatedAt,
+    Value<String?>? updatedBy,
+    Value<String?>? deletedAt,
+    Value<bool>? pending,
+    Value<String?>? syncBase,
+    Value<String?>? syncIssue,
+    Value<String?>? syncIssueReason,
+    Value<String?>? syncTheirs,
+    Value<String>? id,
+    Value<String?>? fullName,
+    Value<String?>? roleTitle,
+    Value<String?>? phone,
+    Value<String?>? contactLine,
+    Value<String?>? defaultOrganizationId,
+    Value<String?>? organizationName,
+    Value<String?>? organizationSlug,
+    Value<String?>? organizationAccentColor,
+    Value<int>? rowid,
+  }) {
+    return ProfileTableCompanion(
+      updatedAt: updatedAt ?? this.updatedAt,
+      updatedBy: updatedBy ?? this.updatedBy,
+      deletedAt: deletedAt ?? this.deletedAt,
+      pending: pending ?? this.pending,
+      syncBase: syncBase ?? this.syncBase,
+      syncIssue: syncIssue ?? this.syncIssue,
+      syncIssueReason: syncIssueReason ?? this.syncIssueReason,
+      syncTheirs: syncTheirs ?? this.syncTheirs,
+      id: id ?? this.id,
+      fullName: fullName ?? this.fullName,
+      roleTitle: roleTitle ?? this.roleTitle,
+      phone: phone ?? this.phone,
+      contactLine: contactLine ?? this.contactLine,
+      defaultOrganizationId:
+          defaultOrganizationId ?? this.defaultOrganizationId,
+      organizationName: organizationName ?? this.organizationName,
+      organizationSlug: organizationSlug ?? this.organizationSlug,
+      organizationAccentColor:
+          organizationAccentColor ?? this.organizationAccentColor,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<String>(updatedAt.value);
+    }
+    if (updatedBy.present) {
+      map['updated_by'] = Variable<String>(updatedBy.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<String>(deletedAt.value);
+    }
+    if (pending.present) {
+      map['pending'] = Variable<bool>(pending.value);
+    }
+    if (syncBase.present) {
+      map['sync_base'] = Variable<String>(syncBase.value);
+    }
+    if (syncIssue.present) {
+      map['sync_issue'] = Variable<String>(syncIssue.value);
+    }
+    if (syncIssueReason.present) {
+      map['sync_issue_reason'] = Variable<String>(syncIssueReason.value);
+    }
+    if (syncTheirs.present) {
+      map['sync_theirs'] = Variable<String>(syncTheirs.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (fullName.present) {
+      map['full_name'] = Variable<String>(fullName.value);
+    }
+    if (roleTitle.present) {
+      map['role_title'] = Variable<String>(roleTitle.value);
+    }
+    if (phone.present) {
+      map['phone'] = Variable<String>(phone.value);
+    }
+    if (contactLine.present) {
+      map['contact_line'] = Variable<String>(contactLine.value);
+    }
+    if (defaultOrganizationId.present) {
+      map['default_organization_id'] = Variable<String>(
+        defaultOrganizationId.value,
+      );
+    }
+    if (organizationName.present) {
+      map['organization_name'] = Variable<String>(organizationName.value);
+    }
+    if (organizationSlug.present) {
+      map['organization_slug'] = Variable<String>(organizationSlug.value);
+    }
+    if (organizationAccentColor.present) {
+      map['organization_accent_color'] = Variable<String>(
+        organizationAccentColor.value,
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProfileTableCompanion(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('updatedBy: $updatedBy, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('pending: $pending, ')
+          ..write('syncBase: $syncBase, ')
+          ..write('syncIssue: $syncIssue, ')
+          ..write('syncIssueReason: $syncIssueReason, ')
+          ..write('syncTheirs: $syncTheirs, ')
+          ..write('id: $id, ')
+          ..write('fullName: $fullName, ')
+          ..write('roleTitle: $roleTitle, ')
+          ..write('phone: $phone, ')
+          ..write('contactLine: $contactLine, ')
+          ..write('defaultOrganizationId: $defaultOrganizationId, ')
+          ..write('organizationName: $organizationName, ')
+          ..write('organizationSlug: $organizationSlug, ')
+          ..write('organizationAccentColor: $organizationAccentColor, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3902,8 +4976,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $DraftTableTable draftTable = $DraftTableTable(this);
   late final $SignatureTableTable signatureTable = $SignatureTableTable(this);
+  late final $ProfileTableTable profileTable = $ProfileTableTable(this);
   late final DraftDao draftDao = DraftDao(this as AppDatabase);
   late final SignatureDao signatureDao = SignatureDao(this as AppDatabase);
+  late final ProfileDao profileDao = ProfileDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3911,6 +4987,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     draftTable,
     signatureTable,
+    profileTable,
   ];
 }
 
@@ -5056,6 +6133,7 @@ typedef $$SignatureTableTableCreateCompanionBuilder =
       Value<double?> portraitX,
       Value<double?> portraitY,
       Value<String?> logoRef,
+      Value<String?> logoDarkRef,
       Value<bool?> logoOnDark,
       Value<int> rowid,
     });
@@ -5080,6 +6158,7 @@ typedef $$SignatureTableTableUpdateCompanionBuilder =
       Value<double?> portraitX,
       Value<double?> portraitY,
       Value<String?> logoRef,
+      Value<String?> logoDarkRef,
       Value<bool?> logoOnDark,
       Value<int> rowid,
     });
@@ -5185,6 +6264,11 @@ class $$SignatureTableTableFilterComposer
 
   ColumnFilters<String> get logoRef => $composableBuilder(
     column: $table.logoRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get logoDarkRef => $composableBuilder(
+    column: $table.logoDarkRef,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5298,6 +6382,11 @@ class $$SignatureTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get logoDarkRef => $composableBuilder(
+    column: $table.logoDarkRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get logoOnDark => $composableBuilder(
     column: $table.logoOnDark,
     builder: (column) => ColumnOrderings(column),
@@ -5380,6 +6469,11 @@ class $$SignatureTableTableAnnotationComposer
   GeneratedColumn<String> get logoRef =>
       $composableBuilder(column: $table.logoRef, builder: (column) => column);
 
+  GeneratedColumn<String> get logoDarkRef => $composableBuilder(
+    column: $table.logoDarkRef,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get logoOnDark => $composableBuilder(
     column: $table.logoOnDark,
     builder: (column) => column,
@@ -5438,6 +6532,7 @@ class $$SignatureTableTableTableManager
                 Value<double?> portraitX = const Value.absent(),
                 Value<double?> portraitY = const Value.absent(),
                 Value<String?> logoRef = const Value.absent(),
+                Value<String?> logoDarkRef = const Value.absent(),
                 Value<bool?> logoOnDark = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SignatureTableCompanion(
@@ -5460,6 +6555,7 @@ class $$SignatureTableTableTableManager
                 portraitX: portraitX,
                 portraitY: portraitY,
                 logoRef: logoRef,
+                logoDarkRef: logoDarkRef,
                 logoOnDark: logoOnDark,
                 rowid: rowid,
               ),
@@ -5484,6 +6580,7 @@ class $$SignatureTableTableTableManager
                 Value<double?> portraitX = const Value.absent(),
                 Value<double?> portraitY = const Value.absent(),
                 Value<String?> logoRef = const Value.absent(),
+                Value<String?> logoDarkRef = const Value.absent(),
                 Value<bool?> logoOnDark = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SignatureTableCompanion.insert(
@@ -5506,6 +6603,7 @@ class $$SignatureTableTableTableManager
                 portraitX: portraitX,
                 portraitY: portraitY,
                 logoRef: logoRef,
+                logoDarkRef: logoDarkRef,
                 logoOnDark: logoOnDark,
                 rowid: rowid,
               ),
@@ -5534,6 +6632,448 @@ typedef $$SignatureTableTableProcessedTableManager =
       SignatureRow,
       PrefetchHooks Function()
     >;
+typedef $$ProfileTableTableCreateCompanionBuilder =
+    ProfileTableCompanion Function({
+      Value<String?> updatedAt,
+      Value<String?> updatedBy,
+      Value<String?> deletedAt,
+      Value<bool> pending,
+      Value<String?> syncBase,
+      Value<String?> syncIssue,
+      Value<String?> syncIssueReason,
+      Value<String?> syncTheirs,
+      required String id,
+      Value<String?> fullName,
+      Value<String?> roleTitle,
+      Value<String?> phone,
+      Value<String?> contactLine,
+      Value<String?> defaultOrganizationId,
+      Value<String?> organizationName,
+      Value<String?> organizationSlug,
+      Value<String?> organizationAccentColor,
+      Value<int> rowid,
+    });
+typedef $$ProfileTableTableUpdateCompanionBuilder =
+    ProfileTableCompanion Function({
+      Value<String?> updatedAt,
+      Value<String?> updatedBy,
+      Value<String?> deletedAt,
+      Value<bool> pending,
+      Value<String?> syncBase,
+      Value<String?> syncIssue,
+      Value<String?> syncIssueReason,
+      Value<String?> syncTheirs,
+      Value<String> id,
+      Value<String?> fullName,
+      Value<String?> roleTitle,
+      Value<String?> phone,
+      Value<String?> contactLine,
+      Value<String?> defaultOrganizationId,
+      Value<String?> organizationName,
+      Value<String?> organizationSlug,
+      Value<String?> organizationAccentColor,
+      Value<int> rowid,
+    });
+
+class $$ProfileTableTableFilterComposer
+    extends Composer<_$AppDatabase, $ProfileTableTable> {
+  $$ProfileTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get updatedBy => $composableBuilder(
+    column: $table.updatedBy,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pending => $composableBuilder(
+    column: $table.pending,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncBase => $composableBuilder(
+    column: $table.syncBase,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncIssue => $composableBuilder(
+    column: $table.syncIssue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncIssueReason => $composableBuilder(
+    column: $table.syncIssueReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncTheirs => $composableBuilder(
+    column: $table.syncTheirs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fullName => $composableBuilder(
+    column: $table.fullName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get roleTitle => $composableBuilder(
+    column: $table.roleTitle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contactLine => $composableBuilder(
+    column: $table.contactLine,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get defaultOrganizationId => $composableBuilder(
+    column: $table.defaultOrganizationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get organizationName => $composableBuilder(
+    column: $table.organizationName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get organizationSlug => $composableBuilder(
+    column: $table.organizationSlug,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get organizationAccentColor => $composableBuilder(
+    column: $table.organizationAccentColor,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ProfileTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProfileTableTable> {
+  $$ProfileTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updatedBy => $composableBuilder(
+    column: $table.updatedBy,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get pending => $composableBuilder(
+    column: $table.pending,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncBase => $composableBuilder(
+    column: $table.syncBase,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncIssue => $composableBuilder(
+    column: $table.syncIssue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncIssueReason => $composableBuilder(
+    column: $table.syncIssueReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncTheirs => $composableBuilder(
+    column: $table.syncTheirs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fullName => $composableBuilder(
+    column: $table.fullName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get roleTitle => $composableBuilder(
+    column: $table.roleTitle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contactLine => $composableBuilder(
+    column: $table.contactLine,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get defaultOrganizationId => $composableBuilder(
+    column: $table.defaultOrganizationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get organizationName => $composableBuilder(
+    column: $table.organizationName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get organizationSlug => $composableBuilder(
+    column: $table.organizationSlug,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get organizationAccentColor => $composableBuilder(
+    column: $table.organizationAccentColor,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ProfileTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProfileTableTable> {
+  $$ProfileTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get updatedBy =>
+      $composableBuilder(column: $table.updatedBy, builder: (column) => column);
+
+  GeneratedColumn<String> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get pending =>
+      $composableBuilder(column: $table.pending, builder: (column) => column);
+
+  GeneratedColumn<String> get syncBase =>
+      $composableBuilder(column: $table.syncBase, builder: (column) => column);
+
+  GeneratedColumn<String> get syncIssue =>
+      $composableBuilder(column: $table.syncIssue, builder: (column) => column);
+
+  GeneratedColumn<String> get syncIssueReason => $composableBuilder(
+    column: $table.syncIssueReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncTheirs => $composableBuilder(
+    column: $table.syncTheirs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get fullName =>
+      $composableBuilder(column: $table.fullName, builder: (column) => column);
+
+  GeneratedColumn<String> get roleTitle =>
+      $composableBuilder(column: $table.roleTitle, builder: (column) => column);
+
+  GeneratedColumn<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => column);
+
+  GeneratedColumn<String> get contactLine => $composableBuilder(
+    column: $table.contactLine,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get defaultOrganizationId => $composableBuilder(
+    column: $table.defaultOrganizationId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get organizationName => $composableBuilder(
+    column: $table.organizationName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get organizationSlug => $composableBuilder(
+    column: $table.organizationSlug,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get organizationAccentColor => $composableBuilder(
+    column: $table.organizationAccentColor,
+    builder: (column) => column,
+  );
+}
+
+class $$ProfileTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProfileTableTable,
+          ProfileRow,
+          $$ProfileTableTableFilterComposer,
+          $$ProfileTableTableOrderingComposer,
+          $$ProfileTableTableAnnotationComposer,
+          $$ProfileTableTableCreateCompanionBuilder,
+          $$ProfileTableTableUpdateCompanionBuilder,
+          (
+            ProfileRow,
+            BaseReferences<_$AppDatabase, $ProfileTableTable, ProfileRow>,
+          ),
+          ProfileRow,
+          PrefetchHooks Function()
+        > {
+  $$ProfileTableTableTableManager(_$AppDatabase db, $ProfileTableTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProfileTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProfileTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProfileTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String?> updatedAt = const Value.absent(),
+                Value<String?> updatedBy = const Value.absent(),
+                Value<String?> deletedAt = const Value.absent(),
+                Value<bool> pending = const Value.absent(),
+                Value<String?> syncBase = const Value.absent(),
+                Value<String?> syncIssue = const Value.absent(),
+                Value<String?> syncIssueReason = const Value.absent(),
+                Value<String?> syncTheirs = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String?> fullName = const Value.absent(),
+                Value<String?> roleTitle = const Value.absent(),
+                Value<String?> phone = const Value.absent(),
+                Value<String?> contactLine = const Value.absent(),
+                Value<String?> defaultOrganizationId = const Value.absent(),
+                Value<String?> organizationName = const Value.absent(),
+                Value<String?> organizationSlug = const Value.absent(),
+                Value<String?> organizationAccentColor = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProfileTableCompanion(
+                updatedAt: updatedAt,
+                updatedBy: updatedBy,
+                deletedAt: deletedAt,
+                pending: pending,
+                syncBase: syncBase,
+                syncIssue: syncIssue,
+                syncIssueReason: syncIssueReason,
+                syncTheirs: syncTheirs,
+                id: id,
+                fullName: fullName,
+                roleTitle: roleTitle,
+                phone: phone,
+                contactLine: contactLine,
+                defaultOrganizationId: defaultOrganizationId,
+                organizationName: organizationName,
+                organizationSlug: organizationSlug,
+                organizationAccentColor: organizationAccentColor,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<String?> updatedAt = const Value.absent(),
+                Value<String?> updatedBy = const Value.absent(),
+                Value<String?> deletedAt = const Value.absent(),
+                Value<bool> pending = const Value.absent(),
+                Value<String?> syncBase = const Value.absent(),
+                Value<String?> syncIssue = const Value.absent(),
+                Value<String?> syncIssueReason = const Value.absent(),
+                Value<String?> syncTheirs = const Value.absent(),
+                required String id,
+                Value<String?> fullName = const Value.absent(),
+                Value<String?> roleTitle = const Value.absent(),
+                Value<String?> phone = const Value.absent(),
+                Value<String?> contactLine = const Value.absent(),
+                Value<String?> defaultOrganizationId = const Value.absent(),
+                Value<String?> organizationName = const Value.absent(),
+                Value<String?> organizationSlug = const Value.absent(),
+                Value<String?> organizationAccentColor = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProfileTableCompanion.insert(
+                updatedAt: updatedAt,
+                updatedBy: updatedBy,
+                deletedAt: deletedAt,
+                pending: pending,
+                syncBase: syncBase,
+                syncIssue: syncIssue,
+                syncIssueReason: syncIssueReason,
+                syncTheirs: syncTheirs,
+                id: id,
+                fullName: fullName,
+                roleTitle: roleTitle,
+                phone: phone,
+                contactLine: contactLine,
+                defaultOrganizationId: defaultOrganizationId,
+                organizationName: organizationName,
+                organizationSlug: organizationSlug,
+                organizationAccentColor: organizationAccentColor,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ProfileTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProfileTableTable,
+      ProfileRow,
+      $$ProfileTableTableFilterComposer,
+      $$ProfileTableTableOrderingComposer,
+      $$ProfileTableTableAnnotationComposer,
+      $$ProfileTableTableCreateCompanionBuilder,
+      $$ProfileTableTableUpdateCompanionBuilder,
+      (
+        ProfileRow,
+        BaseReferences<_$AppDatabase, $ProfileTableTable, ProfileRow>,
+      ),
+      ProfileRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5542,4 +7082,6 @@ class $AppDatabaseManager {
       $$DraftTableTableTableManager(_db, _db.draftTable);
   $$SignatureTableTableTableManager get signatureTable =>
       $$SignatureTableTableTableManager(_db, _db.signatureTable);
+  $$ProfileTableTableTableManager get profileTable =>
+      $$ProfileTableTableTableManager(_db, _db.profileTable);
 }

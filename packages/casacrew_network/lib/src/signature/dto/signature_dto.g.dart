@@ -15,6 +15,7 @@ SignatureDto _$SignatureDtoFromJson(Map<String, dynamic> json) => SignatureDto(
   signatureText: json['signature_text'] as String?,
   portraitRef: json['portrait_ref'] as String?,
   logoRef: json['logo_ref'] as String?,
+  logoDarkRef: json['logo_dark_ref'] as String?,
   logoOnDark: json['logo_on_dark'] as bool?,
   revision: (json['revision'] as num?)?.toInt(),
 );
@@ -28,5 +29,6 @@ Map<String, dynamic> _$SignatureDtoToJson(SignatureDto instance) =>
       'signature_text': instance.signatureText,
       'portrait_ref': instance.portraitRef,
       'logo_ref': instance.logoRef,
+      'logo_dark_ref': instance.logoDarkRef,
       'logo_on_dark': instance.logoOnDark,
     };

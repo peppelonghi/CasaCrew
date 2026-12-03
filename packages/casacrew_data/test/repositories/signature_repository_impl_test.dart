@@ -42,6 +42,7 @@ class SignatureRepositoryImplTest extends BaseTest {
           signatureText: dto.signatureText,
           portraitRef: dto.portraitRef,
           logoRef: dto.logoRef,
+          logoDarkRef: dto.logoDarkRef,
           logoOnDark: dto.logoOnDark,
           revision: (dto.revision ?? 0) + 1,
         ),

@@ -14,6 +14,7 @@ import 'package:casacrew_core/casacrew_core.dart' as _i668;
 import 'package:casacrew_data/casacrew_data.dart' as _i19;
 import 'package:casacrew_debug/casacrew_debug.dart' as _i98;
 import 'package:casacrew_debug/src/di/injection.module.dart' as _i974;
+import 'package:casacrew_domain/casacrew_domain.dart' as _i409;
 import 'package:casacrew_home/casacrew_home.dart' as _i203;
 import 'package:casacrew_home/src/di/injection.module.dart' as _i847;
 import 'package:casacrew_local/casacrew_local.dart' as _i80;
@@ -28,6 +29,7 @@ import 'package:casacrew_splash/src/di/injection.module.dart' as _i997;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 
+import '../app/share_link_service.dart' as _i512;
 import '../routing/app_router.dart' as _i282;
 import '../routing/coordinators/app_debug_coordinator.dart' as _i1015;
 import '../routing/coordinators/app_home_coordinator.dart' as _i618;
@@ -73,6 +75,13 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i119.RouteVisibility>(
       () => _i368.GoRouterRouteVisibility(gh<_i282.AppRouter>()),
+    );
+    gh.lazySingleton<_i512.ShareLinkService>(
+      () => _i512.ShareLinkService(
+        gh<_i282.AppRouter>(),
+        gh<_i409.SessionRepository>(),
+      ),
+      dispose: (i) => i.dispose(),
     );
     return this;
   }

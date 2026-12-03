@@ -5,7 +5,7 @@ Feature `casacrew_home`: lo shell dopo il login con la navigazione principale
 
 | Tab | Cartella | Stato |
 | --- | --- | --- |
-| Recenti | `presentation/home_view/` | TODO |
+| Recenti | `presentation/tab_recent/` | Bozze recenti collegate; Agenda, Team e Materiali da integrare |
 | Team | `presentation/tab_team/` | TODO |
 | Studio | `presentation/tab_studio/` | In corso, vedi sotto |
 | Bozze | `presentation/tab_draft/` | Fatto, vedi sotto |
@@ -21,7 +21,7 @@ lib/src/
 ├── routing/               # HomeCoordinator, rami della bottom bar
 └── presentation/
     ├── home_shell/        # shell, navigazione, menu Altro
-    ├── home_view/         # tab Recenti
+    ├── tab_recent/         # tab Recenti
     ├── tab_team/
     ├── tab_studio/        # Studio grafiche
     └── tab_draft/         # Bozze social local-first

@@ -14,7 +14,7 @@ import 'package:casacrew_home/src/presentation/draft_detail/viewmodel/draft_deta
     as _i356;
 import 'package:casacrew_home/src/presentation/home_shell/viewmodel/home_shell_viewmodel.dart'
     as _i782;
-import 'package:casacrew_home/src/presentation/home_view/viewmodel/home_viewmodel.dart'
+import 'package:casacrew_home/src/presentation/tab_recent/viewmodel/recent_viewmodel.dart'
     as _i461;
 import 'package:casacrew_home/src/presentation/tab_draft/viewmodel/draft_viewmodel.dart'
     as _i465;
@@ -43,11 +43,13 @@ class CasacrewHomePackageModule extends _i526.MicroPackageModule {
           gh<_i139.GraphicTemplateRepository>(),
           gh<_i139.DraftRepository>(),
           gh<_i139.SignatureRepository>(),
+          gh<_i73.HomeCoordinator>(),
         ));
     gh.factory<_i782.HomeShellViewModel>(
         () => homeInjectionModule.homeShellViewModel(
               gh<_i668.ConnectivityService>(),
               gh<_i139.SessionRepository>(),
+              gh<_i139.ProfileRepository>(),
               gh<_i73.HomeCoordinator>(),
             ));
     gh.factory<_i971.TeamViewModel>(() =>
@@ -58,8 +60,9 @@ class CasacrewHomePackageModule extends _i526.MicroPackageModule {
           gh<_i139.GraphicTemplateRepository>(),
           gh<_i139.DraftRepository>(),
           gh<_i139.SignatureRepository>(),
+          gh<_i73.HomeCoordinator>(),
         ));
-    gh.factory<_i461.HomeViewModel>(() => homeInjectionModule.homeViewModel(
+    gh.factory<_i461.RecentViewModel>(() => homeInjectionModule.recentViewModel(
           gh<_i668.ConnectivityService>(),
           gh<_i139.DraftRepository>(),
         ));

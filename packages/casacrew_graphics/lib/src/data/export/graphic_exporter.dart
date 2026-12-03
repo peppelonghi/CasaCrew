@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:image/image.dart' as img;
 import 'package:screenshot/screenshot.dart';
@@ -50,16 +50,10 @@ class GraphicExporter {
     );
   }
 
-  /// Esporta la grafica in JPEG a piena risoluzione.
+  /// Esporta la grafica in JPEG a piena risoluzione (conversione in background).
   Future<Uint8List> exportJpg(GraphicSpec spec, {int quality = 92}) async {
     final png = await exportPng(spec);
-    final decoded = img.decodePng(png);
-    if (decoded == null) {
-      throw StateError(
-        'Impossibile decodificare il PNG per la conversione JPG.',
-      );
-    }
-    return Uint8List.fromList(img.encodeJpg(decoded, quality: quality));
+    return compute(_encodePngBytesAsJpg, (png: png, quality: quality));
   }
 
   Future<void> _precache(ImageProvider provider) {
@@ -92,4 +86,14 @@ class GraphicExporter {
         .replaceAll(RegExp(r'^-+|-+$'), '');
     return 'casa-crew-${slug.isEmpty ? 'grafica' : slug}-${spec.settings.format.name}.${format.extension}';
   }
+}
+
+Uint8List _encodePngBytesAsJpg(({Uint8List png, int quality}) args) {
+  final decoded = img.decodePng(args.png);
+  if (decoded == null) {
+    throw StateError(
+      'Impossibile decodificare il PNG per la conversione JPG.',
+    );
+  }
+  return Uint8List.fromList(img.encodeJpg(decoded, quality: args.quality));
 }

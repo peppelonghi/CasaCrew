@@ -27,6 +27,8 @@ class DraftUiModel {
   final String meta;
   final String date;
   final ImageProvider? thumbnail;
+
+  bool get isProperty => kind == DraftKind.property;
 }
 
 /// Account social collegati: `null` vuol dire non collegato.

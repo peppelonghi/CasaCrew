@@ -1,4 +1,9 @@
 import 'package:casacrew_domain/casacrew_domain.dart';
+import 'package:casacrew_home/l10n/home_localizations.dart';
+import 'package:flutter/painting.dart';
+
+import '../../tab_studio/uimodel/studio_enum_l10n.dart';
+import '../event/draft_detail_event.dart';
 
 abstract final class DraftDetailLimits {
   static const int captionMax = 2200;
@@ -28,6 +33,8 @@ class DraftDetailData {
   final bool isSaving;
   final bool isExporting;
 
+  bool get hasDraft => draft != null;
+
   bool get showStoryWarning =>
       placement == SocialPublishType.story &&
       draft?.format != DraftFormat.story;
@@ -39,6 +46,48 @@ class DraftDetailData {
       !isSaving;
 
   bool get canDownload => draft?.image != null && !isExporting;
+
+  String headerEyebrow(HomeLocalizations l10n) =>
+      draft?.kind == DraftKind.property
+          ? l10n.draftDetailEyebrowProperty
+          : l10n.draftDetailEyebrowTopic;
+
+  ImageProvider? get previewImage {
+    final d = draft;
+    if (d == null) return null;
+    if (d.image != null) return MemoryImage(d.image!);
+    final cover = d.coverImageUrl;
+    if (cover != null &&
+        (cover.startsWith('http://') || cover.startsWith('https://'))) {
+      return NetworkImage(cover);
+    }
+    return null;
+  }
+
+  double get previewAspectRatio => switch (draft?.format) {
+    DraftFormat.square => 1.0,
+    DraftFormat.story => 9 / 16,
+    DraftFormat.vertical || null => 4 / 5,
+  };
+
+  bool get isInstagramSelected => channels.contains(DraftChannel.instagram);
+
+  bool get isFacebookSelected => channels.contains(DraftChannel.facebook);
+
+  DraftDetailIntent get toggleInstagramIntent =>
+      const DraftDetailChannelToggled(DraftChannel.instagram);
+
+  DraftDetailIntent get toggleFacebookIntent =>
+      const DraftDetailChannelToggled(DraftChannel.facebook);
+
+  int get selectedPlacementIndex => SocialPublishType.values.indexOf(placement);
+
+  List<String> placementLabels(HomeLocalizations l10n) => [
+    for (final type in SocialPublishType.values) type.label(l10n),
+  ];
+
+  DraftDetailIntent placementIntentAt(int index) =>
+      DraftDetailPlacementChanged(SocialPublishType.values[index]);
 
   DraftDetailData copyWith({
     Draft? draft,

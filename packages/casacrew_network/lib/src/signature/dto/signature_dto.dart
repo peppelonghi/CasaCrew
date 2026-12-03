@@ -19,6 +19,7 @@ class SignatureDto implements RemoteRow {
     this.signatureText,
     this.portraitRef,
     this.logoRef,
+    this.logoDarkRef,
     this.logoOnDark,
     this.revision,
   });
@@ -43,6 +44,8 @@ class SignatureDto implements RemoteRow {
   final String? portraitRef;
   @JsonKey(name: 'logo_ref')
   final String? logoRef;
+  @JsonKey(name: 'logo_dark_ref')
+  final String? logoDarkRef;
   @JsonKey(name: 'logo_on_dark')
   final bool? logoOnDark;
 

@@ -4,8 +4,6 @@ import 'package:casacrew_graphics/casacrew_graphics.dart';
 import '../../studio_shared/graphic_draft_saver.dart';
 import '../../studio_shared/signature_edit.dart';
 
-export '../../studio_shared/signature_edit.dart' show demoSignature;
-
 enum StudioSection { template, signature }
 
 /// UI chip options for [PropertyPost].
@@ -50,7 +48,7 @@ const Draft _defaultStudioDraft = Draft(
     cropX: 50,
     cropY: 50,
   ),
-  signature: demoSignature,
+  signature: DraftSignature(),
 );
 
 class StudioData {
@@ -67,6 +65,8 @@ class StudioData {
   final bool isExporting;
   final bool isSavingDraft;
   final bool hasSavedSignature;
+  final bool hasProfilePortrait;
+  final bool hasProfileLogo;
 
   const StudioData({
     this.draft = _defaultStudioDraft,
@@ -82,6 +82,8 @@ class StudioData {
     this.isExporting = false,
     this.isSavingDraft = false,
     this.hasSavedSignature = false,
+    this.hasProfilePortrait = false,
+    this.hasProfileLogo = false,
   });
 
   factory StudioData.fromDraft(
@@ -89,6 +91,8 @@ class StudioData {
     List<GraphicTemplate> templates = const [],
     bool templatesFailed = false,
     bool hasSavedSignature = false,
+    bool hasProfilePortrait = false,
+    bool hasProfileLogo = false,
   }) {
     final templateId = draft.layout.templateId ?? '';
     final resolvedTemplateId = templateId.isNotEmpty
@@ -101,6 +105,8 @@ class StudioData {
       templates: templates,
       templatesFailed: templatesFailed,
       hasSavedSignature: hasSavedSignature,
+      hasProfilePortrait: hasProfilePortrait,
+      hasProfileLogo: hasProfileLogo,
     );
   }
 
@@ -176,9 +182,7 @@ class StudioData {
       !issues.contains(DraftIssue.missingTitle) &&
       !issues.contains(DraftIssue.missingCity);
   bool get isDemoData =>
-      !isEditingExistingDraft &&
-      draft.subject == demoPropertySubject &&
-      draft.signature == demoSignature;
+      !isEditingExistingDraft && draft.subject == demoPropertySubject;
 
   bool get isSqmValid => !issues.contains(DraftIssue.invalidSqm);
   bool get isPriceValid => !issues.contains(DraftIssue.invalidPrice);
@@ -256,6 +260,8 @@ class StudioData {
     bool? isExporting,
     bool? isSavingDraft,
     bool? hasSavedSignature,
+    bool? hasProfilePortrait,
+    bool? hasProfileLogo,
   }) {
     final baseDraft = draft ?? this.draft;
     final nextFormat = graphicFormat == null
@@ -339,6 +345,8 @@ class StudioData {
       isExporting: isExporting ?? this.isExporting,
       isSavingDraft: isSavingDraft ?? this.isSavingDraft,
       hasSavedSignature: hasSavedSignature ?? this.hasSavedSignature,
+      hasProfilePortrait: hasProfilePortrait ?? this.hasProfilePortrait,
+      hasProfileLogo: hasProfileLogo ?? this.hasProfileLogo,
     );
   }
 }
@@ -387,11 +395,7 @@ extension StudioDataDemoExtension on StudioData {
   /// Dati di prova ("Prova con Carla"). Finché c'è la foto demo la bozza
   /// non si salva ([StudioData.isDemoData]).
   StudioData copyWithDemoData() => copyWith(
-    // Come la vecchia app: anche la firma torna quella di esempio.
-    draft: draft.copyWith(
-      subject: demoPropertySubject,
-      signature: demoSignature,
-    ),
+    draft: draft.copyWith(subject: demoPropertySubject),
     cropX: 50,
     cropY: 50,
     resetDraftId: true,
@@ -406,10 +410,4 @@ extension StudioDataDemoExtension on StudioData {
   StudioData copyWithOtherPlatinumLogo() => copyWith(
     draft: draft.copyWith(signature: draft.signature.withOtherPlatinumLogo()),
   );
-
-  /// "Ripristina firma di esempio": rimette la firma demo completa, ritratto
-  /// e logo compresi (come la vecchia app).
-  StudioData copyWithDemoSignature() =>
-      copyWith(draft: draft.copyWith(signature: demoSignature));
-
 }

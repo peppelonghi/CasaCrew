@@ -170,21 +170,69 @@ class _BottomNavButton extends StatelessWidget {
 /// Floating glass sidebar (width 232) for medium/expanded layouts (>= 600 dp).
 class CrewSidebar extends StatelessWidget {
   final String brandTitle;
+  final Widget? header;
   final List<CrewNavItem> items;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
+  final List<CrewNavItem> secondaryItems;
   final String? moreLabel;
   final VoidCallback? onMorePressed;
+  final Widget? footer;
 
   const CrewSidebar({
     super.key,
     this.brandTitle = 'Casa Crew',
+    this.header,
     required this.items,
     required this.selectedIndex,
     required this.onSelected,
+    this.secondaryItems = const [],
     this.moreLabel,
     this.onMorePressed,
+    this.footer,
   });
+
+  Widget _buildNavList(CrewColors crew) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (var i = 0; i < items.length; i++) ...[
+        if (i > 0) const SizedBox(height: 3),
+        _SidebarItem(
+          item: items[i],
+          isSelected: i == selectedIndex,
+          onTap: () => onSelected(i),
+        ),
+      ],
+      if (secondaryItems.isNotEmpty) ...[
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+          child: Divider(height: 1, color: crew.glassPanelBorder),
+        ),
+        for (var i = 0; i < secondaryItems.length; i++) ...[
+          if (i > 0) const SizedBox(height: 3),
+          _SidebarItem(
+            item: secondaryItems[i],
+            isSelected: false,
+            onTap: secondaryItems[i].onTap ?? () {},
+          ),
+        ],
+      ] else if (onMorePressed != null) ...[
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+          child: Divider(height: 1, color: crew.glassPanelBorder),
+        ),
+        _SidebarItem(
+          item: CrewNavItem(
+            label: moreLabel ?? 'Altro',
+            icon: Icons.more_horiz_rounded,
+          ),
+          isSelected: false,
+          onTap: onMorePressed!,
+        ),
+      ],
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -194,40 +242,217 @@ class CrewSidebar extends StatelessWidget {
       width: CrewBreakpoints.sidebarWidth,
       borderRadius: CasacrewRadius.brDialog,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 18),
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: footer != null ? MainAxisSize.max : MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+            child: CrewText.titleLarge(brandTitle),
+          ),
+          if (header != null) ...[
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-              child: CrewText.titleLarge(brandTitle),
+              padding: const EdgeInsets.fromLTRB(6, 0, 6, 12),
+              child: header!,
             ),
-            for (var i = 0; i < items.length; i++) ...[
-              if (i > 0) const SizedBox(height: 3),
-              _SidebarItem(
-                item: items[i],
-                isSelected: i == selectedIndex,
-                onTap: () => onSelected(i),
-              ),
-            ],
-            if (onMorePressed != null) ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-                child: Divider(height: 1, color: crew.glassPanelBorder),
-              ),
-              _SidebarItem(
-                item: CrewNavItem(
-                  label: moreLabel ?? 'Altro',
-                  icon: Icons.more_horiz_rounded,
+          ],
+          if (footer != null)
+            Expanded(
+              child: SingleChildScrollView(child: _buildNavList(crew)),
+            )
+          else
+            Flexible(
+              child: SingleChildScrollView(child: _buildNavList(crew)),
+            ),
+          if (footer != null) ...[
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: footer!,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Blocco profilo per header o footer della [CrewSidebar].
+class CrewSidebarProfileTile extends StatelessWidget {
+  final String initials;
+  final String name;
+  final String? subtitle;
+  final String? eyebrow;
+  final VoidCallback? onTap;
+  final bool isLoading;
+
+  const CrewSidebarProfileTile({
+    super.key,
+    required this.initials,
+    required this.name,
+    this.subtitle,
+    this.eyebrow,
+    this.onTap,
+    this.isLoading = false,
+  });
+
+  const CrewSidebarProfileTile.loading({super.key})
+    : initials = '',
+      name = '',
+      subtitle = null,
+      eyebrow = null,
+      onTap = null,
+      isLoading = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final crew = Theme.of(context).extension<CrewColors>() ?? CrewColors.dark;
+
+    if (isLoading) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: crew.fieldFill,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: crew.glassPanelBorder,
+                  width: CasacrewBorderWidth.kCasacrewBorderWidthThin,
                 ),
-                isSelected: false,
-                onTap: onMorePressed!,
               ),
-            ],
+              alignment: Alignment.center,
+              child: const SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    height: 12,
+                    width: 110,
+                    decoration: BoxDecoration(
+                      color: crew.fieldFill,
+                      borderRadius: CasacrewRadius.brPill,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Container(
+                    height: 10,
+                    width: 80,
+                    decoration: BoxDecoration(
+                      color: crew.fieldFill,
+                      borderRadius: CasacrewRadius.brPill,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
-      ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (eyebrow != null && eyebrow!.isNotEmpty) ...[
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              children: [
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    color: crew.warning.fg,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: CrewText.labelSmall(
+                    eyebrow!,
+                    color: crew.warning.fg,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+            child: Divider(height: 1, color: crew.glassPanelBorder),
+          ),
+        ],
+        Material(
+          color: Colors.transparent,
+          borderRadius: CasacrewRadius.brField,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: CasacrewRadius.brField,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              child: Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: crew.fieldFill,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: crew.glassPanelBorder,
+                        width: CasacrewBorderWidth.kCasacrewBorderWidthThin,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: CrewText.titleSmall(
+                      initials,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CrewText.titleSmall(
+                          name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        if (subtitle != null && subtitle!.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          CrewText.bodySmall(
+                            subtitle!,
+                            color: crew.textSecondary,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -301,11 +526,13 @@ class _SidebarItem extends StatelessWidget {
 
 /// Overlay popover menu for secondary navigation items anchored to "Altro".
 class CrewMoreMenu extends StatelessWidget {
+  final Widget? header;
   final List<CrewNavItem> items;
   final int? selectedIndex;
 
   const CrewMoreMenu({
     super.key,
+    this.header,
     required this.items,
     this.selectedIndex,
   });
@@ -319,9 +546,21 @@ class CrewMoreMenu extends StatelessWidget {
       level: CrewGlassLevel.overlay,
       borderRadius: CasacrewRadius.brDialog,
       padding: const EdgeInsets.all(8),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
         children: [
+          if (header != null) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(6, 6, 6, 8),
+              child: header!,
+            ),
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: scheme.outlineVariant,
+            ),
+          ],
           for (var i = 0; i < items.length; i++) ...[
             if (i > 0)
               Divider(
@@ -368,6 +607,7 @@ class CrewMoreMenu extends StatelessWidget {
             ),
           ],
         ],
+        ),
       ),
     );
   }

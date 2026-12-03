@@ -8,6 +8,7 @@
 import 'dart:async' as _i687;
 
 import 'package:casacrew_core/casacrew_core.dart' as _i668;
+import 'package:casacrew_domain/casacrew_domain.dart' as _i139;
 import 'package:casacrew_navigation/casacrew_navigation.dart' as _i119;
 import 'package:casacrew_profile/src/di/injection.dart' as _i880;
 import 'package:casacrew_profile/src/presentation/profile_view/viewmodel/profile_viewmodel.dart'
@@ -21,12 +22,16 @@ class CasacrewProfilePackageModule extends _i526.MicroPackageModule {
   @override
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
     final profileInjectionModule = _$ProfileInjectionModule();
+    gh.factory<_i213.ProfileViewModel>(
+        () => profileInjectionModule.profileViewModel(
+              gh<_i668.ConnectivityService>(),
+              gh<_i139.ProfileRepository>(),
+              gh<_i139.SignatureRepository>(),
+            ));
     gh.lazySingleton<_i119.NavigationGraph>(
       () => _i285.ProfileRoutingModule(),
       instanceName: 'profile',
     );
-    gh.factory<_i213.ProfileViewModel>(() => profileInjectionModule
-        .profileViewModel(gh<_i668.ConnectivityService>()));
   }
 }
 

@@ -184,8 +184,7 @@ class CrewAppBar extends StatelessWidget implements PreferredSizeWidget {
 
     return SafeArea(
       bottom: false,
-      child: CrewGlass(
-        borderRadius: CasacrewRadius.brPanel,
+      child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

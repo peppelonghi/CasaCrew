@@ -15,24 +15,13 @@ const TopicSubject demoTopicSubject = TopicSubject(
   coverImageUrl: demoPropertyPhoto,
 );
 
-/// Firma di partenza, come `editorialDefault` della vecchia app: testo e
-/// ritratto vuoti, logo Platinum chiaro su sfondo scuro.
-const DraftSignature defaultPostSignature = DraftSignature(
-  text: '',
-  portraitScale: 100,
-  portraitX: 0,
-  portraitY: 0,
-  logoUrl: demoPlatinumLogoLight,
-  logoOnDark: true,
-);
-
 const Draft _defaultPostDraft = Draft(
   id: '',
   caption: '',
   format: DraftFormat.vertical,
   subject: demoTopicSubject,
   layout: DraftLayout(templateId: '', cropX: 50, cropY: 50),
-  signature: defaultPostSignature,
+  signature: DraftSignature(),
 );
 
 /// Stato del tab Contenuti social: un post su un argomento.
@@ -43,6 +32,9 @@ class PostData {
   final bool templatesFailed;
   final bool isExporting;
   final bool isSavingDraft;
+  final bool hasSavedSignature;
+  final bool hasProfilePortrait;
+  final bool hasProfileLogo;
 
   const PostData({
     this.draft = _defaultPostDraft,
@@ -51,6 +43,9 @@ class PostData {
     this.templatesFailed = false,
     this.isExporting = false,
     this.isSavingDraft = false,
+    this.hasSavedSignature = false,
+    this.hasProfilePortrait = false,
+    this.hasProfileLogo = false,
   });
 
   TopicSubject get subject => switch (draft.subject) {
@@ -74,9 +69,7 @@ class PostData {
 
   /// I dati sono ancora quelli dimostrativi intatti (nessun campo modificato).
   bool get isDemoData =>
-      !isEditingExistingDraft &&
-      draft.subject == demoTopicSubject &&
-      draft.signature == defaultPostSignature;
+      !isEditingExistingDraft && draft.subject == demoTopicSubject;
 
   PostData copyWith({
     Draft? draft,
@@ -96,6 +89,9 @@ class PostData {
     bool? templatesFailed,
     bool? isExporting,
     bool? isSavingDraft,
+    bool? hasSavedSignature,
+    bool? hasProfilePortrait,
+    bool? hasProfileLogo,
   }) {
     final base = draft ?? this.draft;
     final current = switch (base.subject) {
@@ -126,6 +122,9 @@ class PostData {
       templatesFailed: templatesFailed ?? this.templatesFailed,
       isExporting: isExporting ?? this.isExporting,
       isSavingDraft: isSavingDraft ?? this.isSavingDraft,
+      hasSavedSignature: hasSavedSignature ?? this.hasSavedSignature,
+      hasProfilePortrait: hasProfilePortrait ?? this.hasProfilePortrait,
+      hasProfileLogo: hasProfileLogo ?? this.hasProfileLogo,
     );
   }
 
@@ -142,6 +141,9 @@ class PostData {
     Draft draft, {
     List<GraphicTemplate> templates = const [],
     bool templatesFailed = false,
+    bool hasSavedSignature = false,
+    bool hasProfilePortrait = false,
+    bool hasProfileLogo = false,
   }) {
     final templateId = draft.layout.templateId ?? '';
     return PostData(
@@ -154,6 +156,9 @@ class PostData {
       ),
       templates: templates,
       templatesFailed: templatesFailed,
+      hasSavedSignature: hasSavedSignature,
+      hasProfilePortrait: hasProfilePortrait,
+      hasProfileLogo: hasProfileLogo,
     );
   }
 }

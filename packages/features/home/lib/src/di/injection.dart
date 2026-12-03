@@ -3,7 +3,7 @@ import 'package:casacrew_core/casacrew_core.dart';
 import 'package:casacrew_domain/casacrew_domain.dart';
 import '../presentation/draft_detail/viewmodel/draft_detail_viewmodel.dart';
 import '../presentation/home_shell/viewmodel/home_shell_viewmodel.dart';
-import '../presentation/home_view/viewmodel/home_viewmodel.dart';
+import '../presentation/tab_recent/viewmodel/recent_viewmodel.dart';
 import '../presentation/tab_draft/viewmodel/draft_viewmodel.dart';
 import '../presentation/tab_post/viewmodel/post_viewmodel.dart';
 import '../presentation/tab_studio/viewmodel/studio_viewmodel.dart';
@@ -19,19 +19,24 @@ abstract class HomeInjectionModule {
   HomeShellViewModel homeShellViewModel(
     ConnectivityService connectivityService,
     SessionRepository sessionRepository,
+    ProfileRepository profileRepository,
     HomeCoordinator coordinator,
-  ) => HomeShellViewModel(connectivityService, sessionRepository, coordinator);
+  ) => HomeShellViewModel(
+    connectivityService,
+    sessionRepository,
+    profileRepository,
+    coordinator,
+  );
 
   @injectable
-  HomeViewModel homeViewModel(
+  RecentViewModel recentViewModel(
     ConnectivityService connectivityService,
     DraftRepository draftRepository,
-  ) => HomeViewModel(connectivityService, draftRepository);
+  ) => RecentViewModel(connectivityService, draftRepository);
 
   @injectable
-  TeamViewModel teamViewModel(
-    ConnectivityService connectivityService,
-  ) => TeamViewModel(connectivityService);
+  TeamViewModel teamViewModel(ConnectivityService connectivityService) =>
+      TeamViewModel(connectivityService);
 
   @injectable
   StudioViewModel studioViewModel(
@@ -40,12 +45,15 @@ abstract class HomeInjectionModule {
     GraphicTemplateRepository templateRepository,
     DraftRepository draftRepository,
     SignatureRepository signatureRepository,
+    HomeCoordinator coordinator,
   ) => StudioViewModel(
     connectivityService,
     importRepository,
     templateRepository,
     draftRepository,
     signatureRepository,
+    null,
+    coordinator,
   );
 
   @injectable
@@ -54,11 +62,14 @@ abstract class HomeInjectionModule {
     GraphicTemplateRepository templateRepository,
     DraftRepository draftRepository,
     SignatureRepository signatureRepository,
+    HomeCoordinator coordinator,
   ) => PostViewModel(
     connectivityService,
     templateRepository,
     draftRepository,
     signatureRepository,
+    null,
+    coordinator,
   );
 
   @injectable

@@ -5,5 +5,7 @@ import 'package:casacrew_navigation/casacrew_navigation.dart';
 /// features directly.
 abstract class HomeCoordinator {
   GraphNode getSigninDestination();
+  GraphNode getProfileDestination();
+  GraphNode getDebugDestination();
   // MASON: coordinator-destinations (home)
 }

@@ -217,10 +217,24 @@ Le tabelle di Casa Crew usano `revision` come versione (trigger
 | data | `datasource/draft/*`, `mappers/draft_mapper.dart`, `repositories/draft_repository_impl.dart` |
 
 La grafica: bytes in Drift (restano sul dispositivo) e un file nello Storage
-`media/<org>/personal/<user>/social_drafts/<id bozza>.jpg`, il cui percorso va
-in `social_drafts.image_path`. Il nome è l'id della bozza: ricaricarla
-sovrascrive lo stesso file. Senza rete ci riprova `refresh()`.
-Le bozze arrivate da un altro dispositivo non hanno ancora la grafica in locale.
+`media/<org>/personal/<user>/social_drafts/<id bozza>_<tag>.jpg`, il cui
+percorso va in `social_drafts.image_path`.
+
+- **Formato e CPU**: le bozze vengono salvate sempre in **JPEG compresso**
+  (`quality: 80`), convertito in background tramite `compute(...)` su mobile/desktop
+  (`GraphicExporter.exportJpg`), mentre **Scarica** in Studio/Contenuti social
+  mantiene il formato scelto dall'utente (PNG o JPG ad alta qualità).
+- **Zero upload/download superflui**: `<tag>` è un hash deterministico dei byte
+  dell'immagine (FNV-1a 32-bit + lunghezza).
+  - In `update()`, se i byte dell'immagine non sono cambiati (`listEquals`),
+    l'upload viene saltato (es. modifica alla sola didascalia/canali); se invece
+    cambia `imagePath` (nuova grafica o vecchia `.png` sostituita da `.jpg`),
+    il vecchio file sullo Storage viene eliminato.
+  - In `refresh()`, l'immagine viene riscaricata dallo Storage solo se manca in
+    locale o se `imagePath` è cambiato sul server (modifiche al solo testo o
+    canali non riscaricano il JPEG).
+- Senza rete l'upload riprova al prossimo `refresh()`. Le bozze arrivate da un
+  altro dispositivo scaricano la grafica al primo `refresh()`.
 
 ## Dove sta il codice
 

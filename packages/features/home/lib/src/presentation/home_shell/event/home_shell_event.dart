@@ -1,6 +1,7 @@
 import 'package:casacrew_core/casacrew_core.dart';
+import 'package:casacrew_domain/casacrew_domain.dart';
 
-enum HomeMoreDestination { agenda, materials, gallery, admin }
+enum HomeMoreDestination { agenda, materials, gallery, admin, debug }
 
 sealed class HomeShellIntent extends UiIntent {
   const HomeShellIntent();
@@ -8,6 +9,12 @@ sealed class HomeShellIntent extends UiIntent {
 
 class InitHomeShell extends HomeShellIntent {
   const InitHomeShell();
+}
+
+class HomeShellProfileSynced extends HomeShellIntent {
+  final Profile? profile;
+
+  const HomeShellProfileSynced(this.profile);
 }
 
 class OpenMoreMenuRequested extends HomeShellIntent {
@@ -22,6 +29,10 @@ class MoreMenuDestinationSelected extends HomeShellIntent {
 
 class LogoutRequested extends HomeShellIntent {
   const LogoutRequested();
+}
+
+class ProfilePressed extends HomeShellIntent {
+  const ProfilePressed();
 }
 
 sealed class HomeShellEffect extends UiEffect {

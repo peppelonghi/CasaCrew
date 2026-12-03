@@ -45,6 +45,10 @@ class DraftDetailDeleteRequested extends DraftDetailIntent {
   const DraftDetailDeleteRequested();
 }
 
+class DraftDetailEditGraphicRequested extends DraftDetailIntent {
+  const DraftDetailEditGraphicRequested();
+}
+
 class DraftDetailBackRequested extends DraftDetailIntent {
   const DraftDetailBackRequested();
 }

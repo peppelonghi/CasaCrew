@@ -38,7 +38,12 @@ class PostPreviewSection extends StatelessWidget {
       onDemoRequested: () => onIntent(const PostDemoDataRequested()),
       onDownload: (format, copy) =>
           onIntent(PostExportRequested(format: format, copy: copy)),
-      onPreparePost: () => onIntent(const PostPrepareSocialPostRequested()),
+      onPreparePost: (copy) => onIntent(
+        PostPrepareSocialPostRequested(
+          caption: data.socialCaption(l10n),
+          copy: copy,
+        ),
+      ),
       onSaveDraft: (copy) => onIntent(
         PostSaveDraftRequested(caption: data.socialCaption(l10n), copy: copy),
       ),

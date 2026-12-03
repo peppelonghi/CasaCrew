@@ -33,18 +33,24 @@ class GraphicDraftSaver {
   Future<bool> export(GraphicSpec spec, GraphicExportFormat format) =>
       _exporter.exportAndSave(spec, format);
 
-  /// Disegna la grafica e salva [draft]: aggiorna se ha già un id (e se sul
-  /// server non c'è più la ricrea), altrimenti la crea. Restituisce la bozza
-  /// salvata, con id e immagine.
+  /// Qualità JPEG usata per salvare le bozze in locale e su Storage.
+  static const int draftJpgQuality = 80;
+
+  /// Disegna la grafica in JPEG compresso e salva [draft]: aggiorna se ha già
+  /// un id (e se sul server non c'è più la ricrea), altrimenti la crea.
+  /// Restituisce la bozza salvata, con id e immagine.
   Future<Result<Draft>> save({
     required Draft draft,
     required GraphicSpec spec,
-    required GraphicExportFormat renderFormat,
     required String caption,
     Set<DraftChannel> channels = const {},
     SocialPublishType? placement,
   }) async {
-    final bytes = await _exporter.render(spec, renderFormat);
+    final bytes = await _exporter.render(
+      spec,
+      GraphicExportFormat.jpg,
+      jpgQuality: draftJpgQuality,
+    );
     final format = draftFormatOf(spec.settings.format);
     if (draft.id.isNotEmpty) {
       final updated = draft.copyWith(

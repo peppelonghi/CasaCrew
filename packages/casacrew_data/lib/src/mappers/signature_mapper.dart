@@ -20,6 +20,7 @@ final class SignatureSyncMapper implements SyncMapper<SignatureEntity, Signature
         signatureText: entity.signatureText,
         portraitRef: entity.portraitRef,
         logoRef: entity.logoRef,
+        logoDarkRef: entity.logoDarkRef,
         logoOnDark: entity.logoOnDark,
         revision: int.tryParse(entity.sync.updatedAt ?? ''),
       );
@@ -34,6 +35,7 @@ final class SignatureSyncMapper implements SyncMapper<SignatureEntity, Signature
         signatureText: remote.signatureText,
         portraitRef: remote.portraitRef,
         logoRef: remote.logoRef,
+        logoDarkRef: remote.logoDarkRef,
         logoOnDark: remote.logoOnDark,
         sync: SyncMeta(updatedAt: remote.updatedAt),
       );
@@ -64,6 +66,11 @@ final class SignatureSyncMapper implements SyncMapper<SignatureEntity, Signature
           (into, from) => into.copyWith(logoRef: from.logoRef),
         ),
         SyncField(
+          'logoDarkRef',
+          (e) => e.logoDarkRef,
+          (into, from) => into.copyWith(logoDarkRef: from.logoDarkRef),
+        ),
+        SyncField(
           'logoOnDark',
           (e) => e.logoOnDark,
           (into, from) => into.copyWith(logoOnDark: from.logoOnDark),
@@ -84,6 +91,7 @@ extension SignatureEntityMapper on SignatureEntity {
         portraitX: portraitX ?? 0,
         portraitY: portraitY ?? 0,
         logoUrl: logoRef,
+        logoDarkUrl: logoDarkRef,
         logoOnDark: logoOnDark ?? false,
       );
 }
@@ -96,6 +104,7 @@ extension DraftSignatureEntityMapper on DraftSignature {
     required DraftKind kind,
     String? portraitRef,
     String? logoRef,
+    String? logoDarkRef,
   }) =>
       SignatureEntity(
         id: id,
@@ -109,6 +118,7 @@ extension DraftSignatureEntityMapper on DraftSignature {
         portraitX: portraitX,
         portraitY: portraitY,
         logoRef: logoRef ?? logoUrl,
+        logoDarkRef: logoDarkRef ?? logoDarkUrl,
         logoOnDark: logoOnDark,
       );
 }

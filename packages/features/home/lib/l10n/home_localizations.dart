@@ -515,7 +515,7 @@ abstract class HomeLocalizations {
   /// No description provided for @studioPreparePost.
   ///
   /// In en, this message translates to:
-  /// **'Prepare social post'**
+  /// **'Save & finish post'**
   String get studioPreparePost;
 
   /// No description provided for @studioSaveDraft.
@@ -1782,6 +1782,204 @@ abstract class HomeLocalizations {
   /// In en, this message translates to:
   /// **'Drafts created for social topics will appear here.'**
   String get bozzeEmptyTopicMessage;
+
+  /// No description provided for @sidebarPrivateSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'PRIVATE SPACE'**
+  String get sidebarPrivateSpace;
+
+  /// No description provided for @sidebarPersonalSpaceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your personal space'**
+  String get sidebarPersonalSpaceSubtitle;
+
+  /// No description provided for @studioMissingSignatureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No signature configured'**
+  String get studioMissingSignatureTitle;
+
+  /// No description provided for @studioMissingSignatureMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your signature in your profile to use it automatically in Studio and Social Content.'**
+  String get studioMissingSignatureMessage;
+
+  /// No description provided for @studioCreateSignatureButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your signature'**
+  String get studioCreateSignatureButton;
+
+  /// No description provided for @recentEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR SPACE, YOUR PACE'**
+  String get recentEyebrow;
+
+  /// No description provided for @recentHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up where you left off.'**
+  String get recentHeading;
+
+  /// No description provided for @recentSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your latest work, ready to continue.'**
+  String get recentSubtitle;
+
+  /// No description provided for @recentNewWork.
+  ///
+  /// In en, this message translates to:
+  /// **'New work'**
+  String get recentNewWork;
+
+  /// No description provided for @recentResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get recentResume;
+
+  /// No description provided for @recentWorkSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recent work'**
+  String get recentWorkSection;
+
+  /// No description provided for @recentLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your work…'**
+  String get recentLoading;
+
+  /// No description provided for @recentErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Work unavailable'**
+  String get recentErrorTitle;
+
+  /// No description provided for @recentErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your work. Try again.'**
+  String get recentErrorMessage;
+
+  /// No description provided for @recentEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start here'**
+  String get recentEmptyTitle;
+
+  /// No description provided for @recentEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a graphic or social content and find it here.'**
+  String get recentEmptyMessage;
+
+  /// No description provided for @recentShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all drafts'**
+  String get recentShowAll;
+
+  /// No description provided for @recentPropertyFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next property graphic'**
+  String get recentPropertyFallback;
+
+  /// No description provided for @recentTopicFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next social post'**
+  String get recentTopicFallback;
+
+  /// No description provided for @recentNoCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft to finish'**
+  String get recentNoCaption;
+
+  /// No description provided for @studioSignatureMediaNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your default signature is managed in Profile. Changes here apply only to this graphic.'**
+  String get studioSignatureMediaNote;
+
+  /// No description provided for @studioEditMediaInProfileButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage signature in Profile'**
+  String get studioEditMediaInProfileButton;
+
+  /// No description provided for @studioShowPortraitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show portrait'**
+  String get studioShowPortraitLabel;
+
+  /// No description provided for @studioShowLogoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show agency logo'**
+  String get studioShowLogoLabel;
+
+  /// No description provided for @studioPreviewExpandAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand preview'**
+  String get studioPreviewExpandAction;
+
+  /// No description provided for @moreDebug.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug'**
+  String get moreDebug;
+
+  /// No description provided for @draftDetailEditGraphic.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit graphic'**
+  String get draftDetailEditGraphic;
+
+  /// No description provided for @draftDetailEditTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit content'**
+  String get draftDetailEditTopic;
+
+  /// No description provided for @recentNewWorkModalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What are we creating?'**
+  String get recentNewWorkModalTitle;
+
+  /// No description provided for @recentNewWorkModalSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from a graphic or a social post.'**
+  String get recentNewWorkModalSubtitle;
+
+  /// No description provided for @recentNewWorkProperty.
+  ///
+  /// In en, this message translates to:
+  /// **'A property graphic'**
+  String get recentNewWorkProperty;
+
+  /// No description provided for @recentNewWorkTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'A social post'**
+  String get recentNewWorkTopic;
+
+  /// No description provided for @recentOfflineNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved drafts stay available offline. Studio and Social Content keep your work in progress.'**
+  String get recentOfflineNote;
 }
 
 class _HomeLocalizationsDelegate

@@ -3,11 +3,10 @@ import 'package:casacrew_graphics/casacrew_graphics.dart';
 import 'package:casacrew_home/l10n/home_localizations.dart';
 import 'package:flutter/material.dart';
 
+import '../../../studio_shared/missing_signature_card.dart';
 import '../../../studio_shared/signature_edit.dart';
-import '../../../studio_shared/studio_image_kind.dart';
-import '../../../studio_shared/studio_image_picker.dart';
+import '../../../studio_shared/signature_media_profile_notice.dart';
 import '../../../studio_shared/studio_portrait_controls.dart';
-import '../../../studio_shared/studio_upload_tile.dart';
 import '../../event/post_event.dart';
 import '../../uimodel/post_state.dart';
 
@@ -47,28 +46,14 @@ class _PostSignatureSectionState extends State<PostSignatureSection> {
 
   void _edit(SignatureEdit edit) => widget.onIntent(PostSignatureChanged(edit));
 
-  Future<void> _pick(StudioImageKind kind) async {
-    final ref = await pickValidatedStudioImage(context, kind: kind);
-    if (ref == null || !mounted) return;
-    _edit(
-      kind == StudioImageKind.logo
-          ? SignatureEdit(logoUrl: ref)
-          : SignatureEdit(portraitUrl: ref),
-    );
-  }
-
-  Widget _panel(List<Widget> children) => CrewGlass(
-    borderRadius: CasacrewRadius.brPanel,
-    padding: const EdgeInsets.all(CasacrewSpacing.kCasacrewSpacingM),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: children,
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
+    if (!widget.data.hasSavedSignature) {
+      return MissingSignatureCard(
+        onCreateSignature: () =>
+            widget.onIntent(const PostCreateSignatureRequested()),
+      );
+    }
     final l10n = HomeLocalizations.of(context)!;
     final s = widget.data.signature;
     final logo = s.logoUrl;
@@ -79,76 +64,102 @@ class _PostSignatureSectionState extends State<PostSignatureSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _panel([
-          CrewText.titleMedium(l10n.postSignatureTitle),
-          small,
-          CrewText.bodySmall(l10n.postSignatureNote),
-        ]),
-        gap,
-        _panel([
-          CrewText.labelSmall(l10n.postLogoTitle),
-          small,
-          if (logo != null) ...[
-            GraphicLogoPreview(
-              logo: graphicImage(logo),
-              onDark: s.logoOnDark ?? false,
-            ),
-            small,
-          ],
-          StudioUploadTile(
-            title: l10n.postLogoUpload,
-            subtitle: l10n.postLogoUploadHint,
-            onTap: () => _pick(StudioImageKind.logo),
-          ),
-          small,
-          CrewSwitchRow(
-            label: l10n.studioLogoOnDarkLabel,
-            value: s.logoOnDark ?? false,
-            onChanged: (v) => _edit(SignatureEdit(logoOnDark: v)),
-          ),
-          Wrap(
-            spacing: CasacrewSpacing.kCasacrewSpacingS,
+        CrewGlass(
+          borderRadius: CasacrewRadius.brPanel,
+          padding: const EdgeInsets.all(CasacrewSpacing.kCasacrewSpacingM),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              CrewButton(
-                label: l10n.postLogoPlatinum,
-                style: CrewButtonStyle.text,
-                onPressed: () =>
-                    widget.onIntent(const PostPlatinumLogoRequested()),
+              CrewText.titleMedium(l10n.postSignatureTitle),
+              small,
+              CrewText.bodySmall(l10n.postSignatureNote),
+              gap,
+              SignatureMediaProfileNotice(
+                onOpenProfile: () =>
+                    widget.onIntent(const PostCreateSignatureRequested()),
               ),
-              if (logo != null)
-                CrewButton(
-                  label: l10n.studioRemoveLogo,
-                  style: CrewButtonStyle.text,
-                  onPressed: () => widget.onIntent(const PostLogoRemoved()),
+              if (widget.data.hasProfileLogo) ...[
+                small,
+                CrewSwitchRow(
+                  label: l10n.studioShowLogoLabel,
+                  value: logo != null,
+                  onChanged: (show) => widget.onIntent(
+                    show ? const PostLogoRestored() : const PostLogoRemoved(),
+                  ),
                 ),
+              ],
+              if (logo != null) ...[
+                gap,
+                CrewText.labelSmall(l10n.postLogoTitle),
+                small,
+                GraphicLogoPreview(
+                  logo: graphicImage(logo),
+                  onDark: s.logoOnDark ?? false,
+                ),
+                small,
+              ],
+              small,
+              CrewSwitchRow(
+                label: l10n.studioLogoOnDarkLabel,
+                value: s.logoOnDark ?? false,
+                onChanged: (v) => _edit(SignatureEdit(logoOnDark: v)),
+              ),
+              Wrap(
+                spacing: CasacrewSpacing.kCasacrewSpacingS,
+                children: [
+                  CrewButton(
+                    label: l10n.postLogoPlatinum,
+                    style: CrewButtonStyle.text,
+                    onPressed: () =>
+                        widget.onIntent(const PostPlatinumLogoRequested()),
+                  ),
+                  if (!widget.data.hasProfileLogo && logo != null)
+                    CrewButton(
+                      label: l10n.studioRemoveLogo,
+                      style: CrewButtonStyle.text,
+                      onPressed: () =>
+                          widget.onIntent(const PostLogoRemoved()),
+                    ),
+                ],
+              ),
+              if (widget.data.hasProfilePortrait) ...[
+                small,
+                CrewSwitchRow(
+                  label: l10n.studioShowPortraitLabel,
+                  value: portrait != null,
+                  onChanged: (show) => widget.onIntent(
+                    show
+                        ? const PostPortraitRestored()
+                        : const PostPortraitRemoved(),
+                  ),
+                ),
+              ],
+              if (portrait != null) ...[
+                gap,
+                CrewText.labelSmall(l10n.postPortraitTitle),
+                small,
+                GraphicImageThumbnail(ref: portrait, fit: BoxFit.contain),
+                if (!widget.data.hasProfilePortrait)
+                  Center(
+                    child: CrewButton(
+                      label: l10n.studioRemovePortrait,
+                      style: CrewButtonStyle.text,
+                      onPressed: () =>
+                          widget.onIntent(const PostPortraitRemoved()),
+                    ),
+                  ),
+              ],
+              gap,
+              CrewTextArea(
+                label: l10n.postSignatureTextLabel,
+                controller: _textController,
+                hintText: l10n.postSignatureTextHint,
+                onChanged: (v) => _edit(SignatureEdit(text: v)),
+              ),
             ],
           ),
-        ]),
-        gap,
-        _panel([
-          CrewText.labelSmall(l10n.postPortraitTitle),
-          small,
-          StudioUploadTile(
-            title: portrait != null
-                ? l10n.studioReplacePortrait
-                : l10n.studioUploadPortrait,
-            subtitle: portrait != null
-                ? l10n.studioPortraitLoaded
-                : l10n.postPortraitHint,
-            onTap: () => _pick(StudioImageKind.portrait),
-          ),
-          if (portrait != null) ...[
-            small,
-            GraphicImageThumbnail(ref: portrait, fit: BoxFit.contain),
-            Center(
-              child: CrewButton(
-                label: l10n.studioRemovePortrait,
-                style: CrewButtonStyle.text,
-                onPressed: () => widget.onIntent(const PostPortraitRemoved()),
-              ),
-            ),
-          ],
-        ]),
+        ),
         if (portrait != null) ...[
           gap,
           StudioPortraitControls(
@@ -157,15 +168,6 @@ class _PostSignatureSectionState extends State<PostSignatureSection> {
             onReset: () => widget.onIntent(const PostPortraitPositionReset()),
           ),
         ],
-        gap,
-        _panel([
-          CrewTextArea(
-            label: l10n.postSignatureTextLabel,
-            controller: _textController,
-            hintText: l10n.postSignatureTextHint,
-            onChanged: (v) => _edit(SignatureEdit(text: v)),
-          ),
-        ]),
       ],
     );
   }

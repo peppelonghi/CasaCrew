@@ -86,6 +86,7 @@ class SignatureDao extends DatabaseAccessor<AppDatabase>
         portraitX: row.portraitX,
         portraitY: row.portraitY,
         logoRef: row.logoRef,
+        logoDarkRef: row.logoDarkRef,
         logoOnDark: row.logoOnDark,
         deletedAt: row.deletedAt,
         sync: SyncMeta(
@@ -111,6 +112,7 @@ class SignatureDao extends DatabaseAccessor<AppDatabase>
         portraitX: Value(e.portraitX),
         portraitY: Value(e.portraitY),
         logoRef: Value(e.logoRef),
+        logoDarkRef: Value(e.logoDarkRef),
         logoOnDark: Value(e.logoOnDark),
         deletedAt: Value(e.deletedAt),
         updatedAt: Value(e.updatedAt),

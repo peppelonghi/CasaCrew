@@ -1,5 +1,4 @@
 import 'package:casacrew_design_system/casacrew_design_system.dart';
-import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_home/l10n/home_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -76,7 +75,7 @@ class DraftListSection extends StatelessWidget {
 
   Widget _card(HomeLocalizations l10n, int index) {
     final draft = drafts[index];
-    final isProperty = draft.kind == DraftKind.property;
+    final isProperty = draft.isProperty;
     return CrewDraftCard(
       thumbnail: draft.thumbnail,
       badge: CrewStatusChip(

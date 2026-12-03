@@ -74,7 +74,7 @@ Mockup: `packages/features/home/studio_unificato.html` (aprirlo nel browser).
 - `tab_draft/screen/draft_screen.dart`: miniatura da `draft.layout.coverImageUrl`.
 - Test adeguati; ultimo giro: `flutter analyze` pulito, 1 test corretto
   (soldInDays ora richiede `postKind: sold`) → **da rilanciare**.
-- Fuori scope ma presente: viewmodel Recenti (`home_view/`) con test.
+- Fuori scope ma presente: viewmodel Recenti (`tab_recent/`) con test.
 
 ## Prossimi passi (in ordine)
 

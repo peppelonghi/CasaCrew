@@ -29,3 +29,5 @@ export 'domain/models/draft.dart';
 export 'domain/repositories/draft_repository.dart';
 export 'domain/repositories/signature_repository.dart';
 export 'domain/repositories/sync_repository.dart';
+export 'domain/models/profile.dart';
+export 'domain/repositories/profile_repository.dart';

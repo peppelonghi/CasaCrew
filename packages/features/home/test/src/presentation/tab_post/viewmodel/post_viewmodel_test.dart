@@ -88,7 +88,7 @@ class PostViewModelTest extends ViewModelTest<PostViewModel> {
     when(() => exporter.checkText(any())).thenAnswer((_) async => null);
     when(() => exporter.exportAndSave(any(), any()))
         .thenAnswer((_) async => true);
-    when(() => exporter.render(any(), any()))
+    when(() => exporter.render(any(), any(), jpgQuality: any(named: 'jpgQuality')))
         .thenAnswer((_) async => Uint8List.fromList([1, 2, 3]));
     when(createCall).thenAnswer(
       (_) async => const Success(
@@ -139,10 +139,11 @@ class PostViewModelTest extends ViewModelTest<PostViewModel> {
       expect(vm.state.data?.signature, saved);
     });
 
-    test('PostSignatureChanged non salva subito ma PostSaveDraftRequested salva la firma',
+    test('PostSignatureChanged e PostSaveDraftRequested non sovrascrivono la firma globale',
         () async {
       await pump();
 
+      vm.dispatch(const PostCoverPhotoSelected('/tmp/idea.jpg'));
       vm.dispatch(const PostSignatureChanged(SignatureEdit(text: 'Nuova firma')));
       await pump();
 
@@ -151,12 +152,48 @@ class PostViewModelTest extends ViewModelTest<PostViewModel> {
       vm.dispatch(const PostSaveDraftRequested(caption: 'Test'));
       await pump();
 
+      verifyNever(() => signatureRepository.save(any(), any()));
       verify(
-        () => signatureRepository.save(
-          DraftKind.topic,
-          any(that: predicate<DraftSignature>((s) => s.text == 'Nuova firma')),
+        () => draftRepository.create(
+          image: any(named: 'image'),
+          caption: any(named: 'caption'),
+          format: any(named: 'format'),
+          channels: any(named: 'channels'),
+          placement: any(named: 'placement'),
+          subject: any(named: 'subject'),
+          layout: any(named: 'layout'),
+          signature: any(
+            named: 'signature',
+            that: predicate<DraftSignature>((s) => s.text == 'Nuova firma'),
+          ),
         ),
       ).called(1);
+    });
+
+    test('InitPost con bozza esistente preserva la firma salvata nella bozza',
+        () async {
+      const globalSaved = DraftSignature(text: 'Firma Globale');
+      const draftCustom = DraftSignature(text: 'Firma Bozza');
+      when(() => signatureRepository.watch(DraftKind.topic))
+          .thenAnswer((_) => Stream.value(const Success(globalSaved)));
+      await pump();
+
+      const existing = Draft(
+        id: 'post-custom',
+        caption: 'Post',
+        format: DraftFormat.vertical,
+        subject: TopicSubject(
+          topic: DraftTopic.curiosita,
+          title: 'Titolo',
+          body: 'Testo',
+          coverImageUrl: '/tmp/idea.jpg',
+        ),
+        signature: draftCustom,
+      );
+      vm.dispatch(const InitPost(draft: existing));
+      await pump();
+
+      expect(vm.state.data?.signature, draftCustom);
     });
 
     test('PostSignatureSynced non sovrascrive le modifiche locali non ancora salvate',
@@ -263,17 +300,15 @@ class PostViewModelTest extends ViewModelTest<PostViewModel> {
       expect(subject.topic, DraftTopic.consigliVendita);
       expect(subject.title, '5 consigli per le visite');
       expect(subject.coverImageUrl, '/tmp/idea.jpg');
+      expect(vm.state.data?.isEditingExistingDraft, isTrue);
     });
 
-    test('la firma parte vuota con il logo Platinum chiaro su scuro', () async {
+    test('la firma parte vuota finché non esiste una firma salvata', () async {
       await pump();
 
       final signature = vm.state.data!.signature;
-      expect(signature, defaultPostSignature);
-      expect(signature.text, isEmpty);
-      expect(signature.portraitUrl, isNull);
-      expect(signature.logoUrl, demoPlatinumLogoLight);
-      expect(signature.logoOnDark, isTrue);
+      expect(signature, const DraftSignature());
+      expect(vm.state.data?.hasSavedSignature, isFalse);
     });
 
     test('il testo della firma si ferma a 220 caratteri', () async {
@@ -392,12 +427,18 @@ class PostViewModelTest extends ViewModelTest<PostViewModel> {
       expect(vm.state.data!.signature.portraitUrl, isNull);
     });
 
-    test('PostPrepareSocialPostRequested apre il composer', () async {
+    test('PostPrepareSocialPostRequested salva la bozza e naviga a DraftDetail',
+        () async {
       await pump();
       final emitted = listen();
-      vm.dispatch(const PostPrepareSocialPostRequested());
+      vm.dispatch(const PostCoverPhotoSelected('/tmp/idea.jpg'));
+      vm.dispatch(
+        const PostPrepareSocialPostRequested(caption: 'Caption post'),
+      );
       await pump();
-      expect(emitted.whereType<ShowPostComposerEffect>(), hasLength(1));
+      final nav = emitted.whereType<NavigationEffect>().single;
+      expect(nav.node, HomeRoutingModule.draftDetailNode);
+      expect(nav.extra, isA<StudioDraftArgs>());
     });
 
     test('PostCopyPostDataRequested copia il testo del post', () async {

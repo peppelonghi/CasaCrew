@@ -98,7 +98,7 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
     exporter = MockStudioGraphicExporter();
     when(() => exporter.exportAndSave(any(), any())).thenAnswer((_) async => true);
     when(() => exporter.checkText(any())).thenAnswer((_) async => null);
-    when(() => exporter.render(any(), any()))
+    when(() => exporter.render(any(), any(), jpgQuality: any(named: 'jpgQuality')))
         .thenAnswer((_) async => Uint8List.fromList([1, 2, 3]));
     when(
       () => draftRepository.create(
@@ -185,10 +185,11 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
       expect(vm.state.data?.draft.signature, saved);
     });
 
-    test('StudioSignatureChanged non salva subito ma StudioSaveDraftRequested salva la firma',
+    test('StudioSignatureChanged e StudioSaveDraftRequested non sovrascrivono la firma globale',
         () async {
       await pump();
 
+      vm.dispatch(const StudioCoverPhotoSelected('https://cdn.remax.it/foto1.jpg'));
       vm.dispatch(const StudioSignatureChanged(brandName: 'Nuovo Nome'));
       await pump();
 
@@ -197,12 +198,114 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
       vm.dispatch(const StudioSaveDraftRequested(caption: 'Test'));
       await pump();
 
+      verifyNever(() => signatureRepository.save(any(), any()));
       verify(
-        () => signatureRepository.save(
-          DraftKind.property,
-          any(that: predicate<DraftSignature>((s) => s.name == 'Nuovo Nome')),
+        () => draftRepository.create(
+          image: any(named: 'image'),
+          caption: any(named: 'caption'),
+          format: any(named: 'format'),
+          channels: any(named: 'channels'),
+          placement: any(named: 'placement'),
+          subject: any(named: 'subject'),
+          layout: any(named: 'layout'),
+          signature: any(
+            named: 'signature',
+            that: predicate<DraftSignature>((s) => s.name == 'Nuovo Nome'),
+          ),
         ),
       ).called(1);
+    });
+
+    test('InitStudio con bozza esistente preserva la firma salvata nella bozza',
+        () async {
+      const globalSaved = DraftSignature(
+        name: 'Firma Globale',
+        portraitUrl: '/tmp/cache/portrait.jpg',
+        logoUrl: '/tmp/cache/logo.png',
+      );
+      const draftCustom = DraftSignature(
+        name: 'Firma Bozza',
+        portraitUrl: '__profile__',
+        logoUrl: '__profile__',
+      );
+      when(() => signatureRepository.watch(DraftKind.property))
+          .thenAnswer((_) => Stream.value(const Success(globalSaved)));
+      await pump();
+
+      const existing = Draft(
+        id: 'draft-custom',
+        caption: 'Bozza',
+        format: DraftFormat.vertical,
+        subject: PropertySubject(
+          title: 'Attico',
+          city: 'Catania',
+          coverImageUrl: 'https://cdn.remax.it/foto1.jpg',
+        ),
+        signature: draftCustom,
+      );
+      vm.dispatch(const InitStudio(draft: existing));
+      await pump();
+
+      expect(vm.state.data?.draft.signature.name, 'Firma Bozza');
+      expect(
+        vm.state.data?.draft.signature.portraitUrl,
+        '/tmp/cache/portrait.jpg',
+      );
+      expect(vm.state.data?.draft.signature.logoUrl, '/tmp/cache/logo.png');
+    });
+
+    test('StudioSaveDraftRequested salva marker __profile__ invece dei path locali e rispetta la rimozione al Riprendi',
+        () async {
+      const globalSaved = DraftSignature(
+        name: 'Firma Globale',
+        portraitUrl: '/tmp/cache/portrait.jpg',
+        logoUrl: '/tmp/cache/logo.png',
+      );
+      when(() => signatureRepository.watch(DraftKind.property))
+          .thenAnswer((_) => Stream.value(const Success(globalSaved)));
+      await pump();
+
+      vm.dispatch(const StudioCoverPhotoSelected('https://cdn.remax.it/foto1.jpg'));
+      vm.dispatch(const StudioSignatureChanged(brandName: 'Solo Testo'));
+      vm.dispatch(const StudioPortraitRemoved());
+      vm.dispatch(const StudioLogoRemoved());
+      vm.dispatch(const StudioSaveDraftRequested(caption: 'Test'));
+      await pump();
+
+      final savedSig = verify(
+        () => draftRepository.create(
+          image: any(named: 'image'),
+          caption: any(named: 'caption'),
+          format: any(named: 'format'),
+          channels: any(named: 'channels'),
+          placement: any(named: 'placement'),
+          subject: any(named: 'subject'),
+          layout: any(named: 'layout'),
+          signature: captureAny(named: 'signature'),
+        ),
+      ).captured.single as DraftSignature;
+
+      expect(savedSig.name, 'Solo Testo');
+      expect(savedSig.portraitUrl, isNull);
+      expect(savedSig.logoUrl, isNull);
+
+      final resumed = Draft(
+        id: 'draft-no-media',
+        caption: 'Test',
+        format: DraftFormat.vertical,
+        subject: const PropertySubject(
+          title: 'Attico',
+          city: 'Catania',
+          coverImageUrl: 'https://cdn.remax.it/foto1.jpg',
+        ),
+        signature: savedSig,
+      );
+      vm.dispatch(InitStudio(draft: resumed));
+      await pump();
+
+      expect(vm.state.data?.draft.signature.name, 'Solo Testo');
+      expect(vm.state.data?.draft.signature.portraitUrl, isNull);
+      expect(vm.state.data?.draft.signature.logoUrl, isNull);
     });
 
     test('StudioDemoDataRequested mantiene la firma salvata se esiste', () async {
@@ -250,7 +353,7 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
       await controller.close();
     });
 
-    test('StudioDemoDataRequested ripristina demoSignature se non esiste firma salvata',
+    test('StudioDemoDataRequested ripristina i dati immobile demo senza demoSignature',
         () async {
       await pump();
       vm.dispatch(const StudioSignatureChanged(brandName: 'Temporaneo'));
@@ -259,7 +362,11 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
       vm.dispatch(const StudioDemoDataRequested());
       await pump();
 
-      expect(vm.state.data?.draft.signature, demoSignature);
+      expect(
+        vm.state.data?.draft.signature,
+        const DraftSignature(name: 'Temporaneo'),
+      );
+      expect(vm.state.data?.hasSavedSignature, isFalse);
     });
 
     test('StudioSectionChanged e StudioSyncChanged aggiornano lo stato', () async {
@@ -475,24 +582,13 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
       await pump();
       expect(vm.state.data?.portraitUrl, isNull);
       expect(vm.state.data?.logoUrl, isNull);
-
-      vm.dispatch(const StudioDemoSignatureRequested());
-      await pump();
-      expect(vm.state.data?.brandName, 'Marco Rossi');
-      // Come la vecchia app: la firma di esempio ha ritratto e logo demo.
-      expect(vm.state.data?.portraitUrl, demoConsultantPortrait);
-      expect(vm.state.data?.logoUrl, demoPlatinumLogoDark);
-      expect(vm.state.data?.logoOnDark, isFalse);
     });
 
-    test('la firma di partenza di Grafiche ha ritratto e logo demo', () async {
+    test('la firma di partenza di Grafiche è vuota finché non esiste una firma salvata', () async {
       await pump();
 
-      expect(vm.state.data?.brandName, 'Marco Rossi');
-      expect(vm.state.data?.brandRole, 'Agente immobiliare');
-      expect(vm.state.data?.portraitUrl, demoConsultantPortrait);
-      expect(vm.state.data?.logoUrl, demoPlatinumLogoDark);
-      expect(vm.state.data?.logoOnDark, isFalse);
+      expect(vm.state.data?.draft.signature, const DraftSignature());
+      expect(vm.state.data?.hasSavedSignature, isFalse);
     });
 
     test('l\'altra versione del logo Platinum cambia logo e sfondo', () async {
@@ -509,17 +605,23 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
       expect(vm.state.data?.logoOnDark, isFalse);
     });
 
-    test('StudioPrepareSocialPostRequested emette ShowSocialPostComposerEffect', () async {
+    test('StudioPrepareSocialPostRequested salva la bozza e naviga a DraftDetail',
+        () async {
       await pump();
 
       final emitted = <Object?>[];
       final sub = vm.uiEvents.listen(emitted.add);
       addTearDown(sub.cancel);
 
-      vm.dispatch(const StudioPrepareSocialPostRequested());
+      vm.dispatch(const StudioCoverPhotoSelected('https://cdn.remax.it/foto1.jpg'));
+      vm.dispatch(
+        const StudioPrepareSocialPostRequested(caption: 'Caption social'),
+      );
       await pump();
 
-      expect(emitted.whereType<ShowSocialPostComposerEffect>(), hasLength(1));
+      final nav = emitted.whereType<NavigationEffect>().single;
+      expect(nav.node, HomeRoutingModule.draftDetailNode);
+      expect(nav.extra, isA<StudioDraftArgs>());
 
       vm.dispatch(const StudioCopyPostDataRequested());
       await pump();
@@ -702,6 +804,7 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
       await pump();
 
       verify(() => draftRepository.update(any())).called(1);
+      expect(vm.state.data?.isEditingExistingDraft, isTrue);
     });
 
     test('StudioSaveDraftRequested con dati di prova emette warning e non salva', () async {
@@ -877,7 +980,7 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
         await pump();
 
         expect(vm.state.data?.isEditingExistingDraft, isFalse);
-        expect(vm.state.data?.isDemoData, isTrue);
+        expect(vm.state.data?.draft.subject, demoPropertySubject);
       },
     );
 
@@ -1180,7 +1283,7 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
       expect(vm.state.data?.exportFormat, GraphicExportFormat.png);
     });
 
-    test('Prova con Carla: dati della vecchia app e firma di esempio', () async {
+    test('Prova con Carla: dati della vecchia app senza sovrascrivere la firma', () async {
       await pump();
       vm.dispatch(const StudioSignatureChanged(brandName: 'Giulia Bianchi'));
       await pump();
@@ -1194,8 +1297,7 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
       expect(vm.state.data?.price, '285000');
       expect(vm.state.data?.sqm, '125');
       expect(vm.state.data?.rooms, '4');
-      expect(vm.state.data?.brandName, 'Marco Rossi');
-      expect(vm.state.data?.portraitUrl, demoConsultantPortrait);
+      expect(vm.state.data?.brandName, 'Giulia Bianchi');
     });
 
     test('Le mie bozze social porta al tab Bozze', () async {
@@ -1211,6 +1313,61 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
         emitted.whereType<NavigationEffect>().single.node,
         HomeRoutingModule.draftNode,
       );
+    });
+
+    test('StudioDraftArgs.copyWithQuery estrae URL condiviso dal testo', () {
+      const args = StudioDraftArgs();
+      final parsed = args.copyWithQuery(const {
+        'text': 'Guarda questo annuncio https://www.remax.it/immobile/123.',
+      });
+      expect(parsed.importUrl, 'https://www.remax.it/immobile/123');
+      expect(parsed.draft, isNull);
+    });
+
+    test('link condiviso con dati demo importa subito in Studio', () async {
+      await pump();
+
+      vm.onArguments(
+        const StudioDraftArgs(null, 'https://www.remax.it/immobile/123'),
+      );
+      await pump();
+
+      verify(
+        () => importRepository.importFromUrl(
+          'https://www.remax.it/immobile/123',
+        ),
+      ).called(1);
+    });
+
+    test('link condiviso con lavoro in corso chiede conferma e poi importa', () async {
+      await pump();
+      vm.dispatch(const StudioCoverPhotoSelected('/tmp/mia-foto.jpg'));
+      vm.dispatch(const StudioFieldChanged(title: 'Mia casa'));
+      await pump();
+
+      final emitted = <Object?>[];
+      final sub = vm.uiEvents.listen(emitted.add);
+      addTearDown(sub.cancel);
+
+      vm.onArguments(
+        const StudioDraftArgs(null, 'https://www.remax.it/immobile/456'),
+      );
+      await pump();
+
+      final confirm = emitted.whereType<ConfirmReplaceWorkEffect>().single;
+      expect(confirm.importUrl, 'https://www.remax.it/immobile/456');
+      verifyNever(() => importRepository.importFromUrl(any()));
+
+      vm.dispatch(
+        StudioOpenConfirmed(confirm.draft, importUrl: confirm.importUrl),
+      );
+      await pump();
+
+      verify(
+        () => importRepository.importFromUrl(
+          'https://www.remax.it/immobile/456',
+        ),
+      ).called(1);
     });
   }
 }

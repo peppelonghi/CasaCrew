@@ -1,5 +1,6 @@
 import 'package:casacrew_core/casacrew_core.dart';
 import 'package:casacrew_domain/casacrew_domain.dart';
+import 'package:casacrew_graphics/casacrew_graphics.dart';
 import 'package:casacrew_home/l10n/home_localizations.dart';
 import 'package:casacrew_navigation/casacrew_navigation.dart';
 
@@ -36,6 +37,7 @@ class DraftDetailViewModel
     onIntent<DraftDetailSaveRequested>(_onSave);
     onIntent<DraftDetailDeleteConfirmationRequested>(_onDeleteConfirmation);
     onIntent<DraftDetailDeleteRequested>(_onDelete);
+    onIntent<DraftDetailEditGraphicRequested>(_onEditGraphic);
     onIntent<DraftDetailBackRequested>(_onBack);
   }
 
@@ -96,9 +98,12 @@ class DraftDetailViewModel
       ),
     );
     try {
+      final isPng = bytes.length > 4 && bytes[0] == 0x89 && bytes[1] == 0x50;
+      final format = isPng ? GraphicExportFormat.png : GraphicExportFormat.jpg;
       final saved = await _exporter.saveBytes(
-        fileName: 'casacrew_bozza_${current.draft!.id}.png',
+        fileName: 'casacrew_bozza_${current.draft!.id}.${format.extension}',
         bytes: bytes,
+        format: format,
       );
       if (saved) {
         _emitSnackBar(
@@ -192,6 +197,20 @@ class DraftDetailViewModel
           style: SnackBarStyle.error,
         );
     }
+  }
+
+  Future<void> _onEditGraphic(
+    DraftDetailEditGraphicRequested event,
+    Emitter<UiState<DraftDetailData>> emit,
+  ) async {
+    final draft = state.data?.draft;
+    if (draft == null) return;
+    emitEvent(
+      NavigationEffect.go(
+        HomeRoutingModule.studioNodeFor(draft.kind),
+        extra: StudioDraftArgs(draft),
+      ),
+    );
   }
 
   Future<void> _onBack(

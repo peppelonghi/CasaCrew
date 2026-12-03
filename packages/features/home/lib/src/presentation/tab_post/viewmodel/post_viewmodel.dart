@@ -6,6 +6,7 @@ import 'package:casacrew_graphics/casacrew_graphics.dart';
 import 'package:casacrew_home/l10n/home_localizations.dart';
 import 'package:casacrew_navigation/casacrew_navigation.dart';
 
+import '../../../routing/home_coordinator.dart';
 import '../../../routing/home_routing_module.dart';
 import '../../studio_shared/graphic_draft_saver.dart';
 import '../../studio_shared/graphic_l10n.dart';
@@ -21,10 +22,13 @@ class PostViewModel extends BaseViewModel<UiState<PostData>, PostIntent> {
   final GraphicTemplateRepository _templateRepository;
   final DraftRepository _draftRepository;
   final SignatureRepository _signatureRepository;
+  final HomeCoordinator? _coordinator;
   final GraphicDraftSaver _saver;
   StreamSubscription<Result<List<Draft>>>? _draftsSubscription;
   StreamSubscription<Result<DraftSignature?>>? _signatureSubscription;
   DraftSignature? _savedSignature;
+  bool _pendingProfilePortrait = false;
+  bool _pendingProfileLogo = false;
 
   PostViewModel(
     ConnectivityService connectivityService,
@@ -32,6 +36,7 @@ class PostViewModel extends BaseViewModel<UiState<PostData>, PostIntent> {
     this._draftRepository,
     this._signatureRepository, [
     StudioGraphicExporter? exporter,
+    this._coordinator,
   ]) : _saver = GraphicDraftSaver(
          _draftRepository,
          exporter ?? StudioGraphicExporter(),
@@ -76,24 +81,64 @@ class PostViewModel extends BaseViewModel<UiState<PostData>, PostIntent> {
         _data.copyWith(graphicFormat: e.format, cropX: e.cropX, cropY: e.cropY),
       ),
     );
-    onIntent<PostSignatureChanged>(
-      (e, emit) => _signature(emit, _data.signature.applying(e.edit)),
-    );
-    onIntent<PostPlatinumLogoRequested>(
-      (e, emit) => _signature(emit, _data.signature.withPlatinumLogo()),
-    );
+    onIntent<PostSignatureChanged>((e, emit) async {
+      final switchedLogo =
+          e.edit.logoUrl == null &&
+              e.edit.logoOnDark != null &&
+              _data.signature.logoUrl != null
+          ? resolveProfileLogoForMode(
+              _savedSignature,
+              onDark: e.edit.logoOnDark!,
+            )
+          : null;
+      var next = _data.signature.applying(e.edit);
+      if (switchedLogo != null) {
+        next = next.copyWith(logoUrl: switchedLogo);
+      }
+      await _signature(emit, next);
+    });
+    onIntent<PostPlatinumLogoRequested>((e, emit) async {
+      final profileLogo = resolveProfileLogoForMode(
+        _savedSignature,
+        onDark: true,
+      );
+      if (profileLogo != null) {
+        await _signature(
+          emit,
+          _data.signature.copyWith(logoUrl: profileLogo, logoOnDark: true),
+        );
+        return;
+      }
+      await _signature(emit, _data.signature.withPlatinumLogo());
+    });
     onIntent<PostPortraitRemoved>(
       (e, emit) => _signature(emit, _data.signature.withoutPortrait()),
     );
+    onIntent<PostPortraitRestored>((e, emit) async {
+      final portrait = _savedSignature?.portraitUrl;
+      if (portrait == null) return;
+      await _signature(emit, _data.signature.copyWith(portraitUrl: portrait));
+    });
     onIntent<PostLogoRemoved>(
       (e, emit) => _signature(emit, _data.signature.withoutLogo()),
     );
+    onIntent<PostLogoRestored>((e, emit) async {
+      final logo = resolveProfileLogoForMode(
+        _savedSignature,
+        onDark: _data.signature.logoOnDark ?? false,
+      );
+      if (logo == null) return;
+      await _signature(emit, _data.signature.copyWith(logoUrl: logo));
+    });
+    onIntent<PostCreateSignatureRequested>((e, emit) async {
+      final coordinator = _coordinator;
+      if (coordinator == null) return;
+      emitEvent(NavigationEffect.push(coordinator.getProfileDestination()));
+    });
     onIntent<PostPortraitPositionReset>(
       (e, emit) => _signature(emit, _data.signature.withPortraitReset()),
     );
-    onIntent<PostPrepareSocialPostRequested>(
-      (e, emit) async => emitEvent(const ShowPostComposerEffect()),
-    );
+    onIntent<PostPrepareSocialPostRequested>(_onPrepareSocialPostRequested);
     onIntent<PostCopyPostDataRequested>(_onCopyPostDataRequested);
     onIntent<PostExportRequested>(_onExportRequested);
     onIntent<PostSaveDraftRequested>(_onSaveDraftRequested);
@@ -162,10 +207,21 @@ class PostViewModel extends BaseViewModel<UiState<PostData>, PostIntent> {
         event.draft!,
         templates: current.templates,
         templatesFailed: current.templatesFailed,
+        hasSavedSignature: hasConfiguredSignature(_savedSignature),
+        hasProfilePortrait: _savedSignature?.portraitUrl != null,
+        hasProfileLogo:
+            _savedSignature?.logoUrl != null ||
+            _savedSignature?.logoDarkUrl != null,
       );
-      if (_savedSignature != null) {
-        current = current.copyWith(signature: _savedSignature!);
-      }
+      final rawSig = event.draft!.signature;
+      _pendingProfilePortrait =
+          _savedSignature == null && rawSig.portraitUrl == profileMediaRef;
+      _pendingProfileLogo =
+          _savedSignature == null && rawSig.logoUrl == profileMediaRef;
+      final resolved = hasConfiguredSignature(rawSig)
+          ? resolveSignatureMediaFromProfile(rawSig, _savedSignature)
+          : (_savedSignature ?? const DraftSignature());
+      current = current.copyWith(signature: resolved);
       emit(state.copyWith(data: current));
     }
     if (current.templates.isNotEmpty) return;
@@ -229,13 +285,90 @@ class PostViewModel extends BaseViewModel<UiState<PostData>, PostIntent> {
     Emitter<UiState<PostData>> emit,
   ) async {
     final previousSaved = _savedSignature;
-    _savedSignature = event.signature;
-    if (event.signature == null) return;
+    final hasSignature = hasConfiguredSignature(event.signature);
+    _savedSignature = hasSignature ? event.signature : null;
+    final hasProfilePortrait = _savedSignature?.portraitUrl != null;
+    final hasProfileLogo =
+        _savedSignature?.logoUrl != null ||
+        _savedSignature?.logoDarkUrl != null;
+    if (!hasSignature) {
+      if (_data.hasSavedSignature ||
+          _data.hasProfilePortrait ||
+          _data.hasProfileLogo) {
+        emit(
+          state.copyWith(
+            data: _data.copyWith(
+              hasSavedSignature: false,
+              hasProfilePortrait: false,
+              hasProfileLogo: false,
+            ),
+          ),
+        );
+      }
+      return;
+    }
     final currentSig = _data.signature;
-    final hasUnsavedSignatureEdits =
-        currentSig != defaultPostSignature && currentSig != previousSaved;
-    if (hasUnsavedSignatureEdits) return;
-    emit(state.copyWith(data: _data.copyWith(signature: event.signature!)));
+    final keepsDraftSignature =
+        _data.isEditingExistingDraft && hasConfiguredSignature(currentSig);
+    if (keepsDraftSignature) {
+      final resolved = DraftSignature(
+        name: currentSig.name,
+        role: currentSig.role,
+        contact: currentSig.contact,
+        text: currentSig.text,
+        portraitUrl: _pendingProfilePortrait
+            ? _savedSignature?.portraitUrl
+            : currentSig.portraitUrl,
+        portraitScale: currentSig.portraitScale,
+        portraitX: currentSig.portraitX,
+        portraitY: currentSig.portraitY,
+        logoUrl: _pendingProfileLogo
+            ? resolveProfileLogoForMode(
+                _savedSignature,
+                onDark: currentSig.logoOnDark ?? false,
+              )
+            : currentSig.logoUrl,
+        logoOnDark: currentSig.logoOnDark,
+      );
+      _pendingProfilePortrait = false;
+      _pendingProfileLogo = false;
+      if (resolved != currentSig ||
+          !_data.hasSavedSignature ||
+          _data.hasProfilePortrait != hasProfilePortrait ||
+          _data.hasProfileLogo != hasProfileLogo) {
+        emit(
+          state.copyWith(
+            data: _data.copyWith(
+              signature: resolved,
+              hasSavedSignature: true,
+              hasProfilePortrait: hasProfilePortrait,
+              hasProfileLogo: hasProfileLogo,
+            ),
+          ),
+        );
+      }
+      return;
+    }
+    final nextSignature = syncSignatureWithProfile(
+      current: currentSig,
+      previousProfile: previousSaved,
+      nextProfile: event.signature!,
+    );
+    if (nextSignature != currentSig ||
+        !_data.hasSavedSignature ||
+        _data.hasProfilePortrait != hasProfilePortrait ||
+        _data.hasProfileLogo != hasProfileLogo) {
+      emit(
+        state.copyWith(
+          data: _data.copyWith(
+            signature: nextSignature,
+            hasSavedSignature: true,
+            hasProfilePortrait: hasProfilePortrait,
+            hasProfileLogo: hasProfileLogo,
+          ),
+        ),
+      );
+    }
   }
 
   Future<void> _onDemoDataRequested(
@@ -320,49 +453,92 @@ class PostViewModel extends BaseViewModel<UiState<PostData>, PostIntent> {
     }
   }
 
+  Future<void> _onPrepareSocialPostRequested(
+    PostPrepareSocialPostRequested event,
+    Emitter<UiState<PostData>> emit,
+  ) async {
+    final saved = await _saveDraft(
+      emit,
+      caption: event.caption.isNotEmpty
+          ? event.caption
+          : _data.draft.caption,
+      copy: event.copy,
+      emitSuccessSnackBar: false,
+    );
+    if (saved == null) return;
+    emitEvent(
+      NavigationEffect.push(
+        HomeRoutingModule.draftDetailNode,
+        extra: StudioDraftArgs(saved),
+      ),
+    );
+  }
+
   Future<void> _onSaveDraftRequested(
     PostSaveDraftRequested event,
     Emitter<UiState<PostData>> emit,
-  ) async {
-    if (_data.isSavingDraft) return;
+  ) => _saveDraft(
+    emit,
+    caption: event.caption,
+    channels: event.channels,
+    placement: event.placement,
+    copy: event.copy,
+  );
+
+  Future<Draft?> _saveDraft(
+    Emitter<UiState<PostData>> emit, {
+    required String caption,
+    Set<DraftChannel> channels = const {},
+    SocialPublishType? placement,
+    GraphicCopy? copy,
+    bool emitSuccessSnackBar = true,
+  }) async {
+    if (_data.isSavingDraft) return null;
     if (_data.isDemoData) {
       _snackBar((l10n) => l10n.studioDemoDataNotSaved, SnackBarStyle.warning);
-      return;
+      return null;
     }
-    final spec = await _checkedSpec(event.copy);
-    if (spec == null) return;
+    final spec = await _checkedSpec(copy);
+    if (spec == null) return null;
 
     emit(
       state.copyWith(isLoading: true, data: _data.copyWith(isSavingDraft: true)),
     );
     try {
-      final (result, sigResult) = await (
-        _saver.save(
-          draft: _data.draft,
-          spec: spec,
-          renderFormat: GraphicExportFormat.png,
-          caption: event.caption,
-          channels: event.channels,
-          placement: event.placement,
-        ),
-        _signatureRepository.save(DraftKind.topic, _data.signature),
-      ).wait;
-      if (sigResult.isSuccess) {
-        _savedSignature = _data.signature;
-      }
+      final draftToSave = _data.draft.copyWith(
+        signature: stripLocalSignatureMedia(_data.draft.signature),
+      );
+      final result = await _saver.save(
+        draft: draftToSave,
+        spec: spec,
+        caption: caption,
+        channels: channels,
+        placement: placement,
+      );
       switch (result) {
         case Success(data: final saved):
-          emit(state.copyWith(data: _data.copyWith(draft: saved)));
-          _snackBar(
-            (l10n) => l10n.studioSocialDraftSaved,
-            SnackBarStyle.success,
+          final resolvedSaved = saved.copyWith(
+            signature: resolveSignatureMediaFromProfile(
+              saved.signature,
+              _savedSignature,
+            ),
           );
+          emit(state.copyWith(data: _data.copyWith(draft: resolvedSaved)));
+          if (emitSuccessSnackBar) {
+            _snackBar(
+              (l10n) => l10n.studioSocialDraftSaved,
+              SnackBarStyle.success,
+            );
+          }
+          return resolvedSaved;
         case Failure(:final error):
           _error(error.message);
+          return null;
       }
     } catch (error) {
       logDiagnostic('PostSaveDraftRequested failure: $error');
       _error(null);
+      return null;
     } finally {
       emit(
         state.copyWith(

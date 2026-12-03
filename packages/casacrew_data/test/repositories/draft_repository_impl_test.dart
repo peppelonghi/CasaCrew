@@ -180,7 +180,7 @@ class DraftRepositoryImplTest extends BaseTest {
           id: created.id,
           caption: 'Modificata da altro device',
           format: 'verticale',
-          imagePath: 'org/personal/me/social_drafts/${created.id}.jpg',
+          imagePath: 'org/personal/me/social_drafts/${created.id}_v2.jpg',
           revision: 1,
           editedAt: '2026-11-30T11:00:00Z',
         ),
@@ -305,6 +305,57 @@ class DraftRepositoryImplTest extends BaseTest {
       expect((draft.subject as TopicSubject).topic, DraftTopic.consigliAcquisto);
       expect(draft.title, 'Mutuo: da dove partire');
       expect(draft.format, DraftFormat.square);
+    });
+
+    test('update elimina la vecchia immagine nello Storage se cambia estensione', () async {
+      goOnline();
+      when(() => remote.uploadImage(any(), any())).thenAnswer(
+        (invocation) async =>
+            'org/personal/me/social_drafts/${invocation.positionalArguments[0]}.png',
+      );
+      await repository.create(
+        image: image,
+        caption: 'Vecchia PNG',
+        format: DraftFormat.square,
+        subject: const PropertySubject(),
+      );
+      final created = (await drafts()).single;
+
+      when(() => remote.uploadImage(any(), any())).thenAnswer(
+        (invocation) async =>
+            'org/personal/me/social_drafts/${invocation.positionalArguments[0]}.jpg',
+      );
+      await repository.update(created.copyWith(image: Uint8List.fromList([9, 8, 7])));
+
+      verify(() => remote.deleteImage('org/personal/me/social_drafts/${created.id}.png')).called(1);
+    });
+
+    test('update con immagine identica non ricarica su Storage e refresh su solo testo non riscarica', () async {
+      goOnline();
+      await repository.create(
+        image: image,
+        caption: 'Prima',
+        format: DraftFormat.square,
+        subject: const PropertySubject(),
+      );
+      final created = (await drafts()).single;
+      clearInteractions(remote);
+
+      await repository.update(created.copyWith(caption: 'Solo testo'));
+      verifyNever(() => remote.uploadImage(any(), any()));
+
+      serverRows = [
+        DraftDto(
+          id: created.id,
+          caption: 'Solo testo da altro device',
+          format: 'quadrato',
+          imagePath: serverRows.single.imagePath,
+          revision: 2,
+          editedAt: '2026-11-30T12:00:00Z',
+        ),
+      ];
+      await repository.refresh();
+      verifyNever(() => remote.downloadImage(any()));
     });
   }
 }

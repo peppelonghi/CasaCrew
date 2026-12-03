@@ -220,7 +220,7 @@ class HomeLocalizationsIt extends HomeLocalizations {
       'Errore durante l’esportazione della grafica.';
 
   @override
-  String get studioPreparePost => 'Prepara post social';
+  String get studioPreparePost => 'Salva e completa post';
 
   @override
   String get studioSaveDraft => 'Salva bozza';
@@ -925,4 +925,109 @@ class HomeLocalizationsIt extends HomeLocalizations {
   @override
   String get bozzeEmptyTopicMessage =>
       'Le bozze create per gli argomenti social appariranno qui.';
+
+  @override
+  String get sidebarPrivateSpace => 'SPAZIO PRIVATO';
+
+  @override
+  String get sidebarPersonalSpaceSubtitle => 'Il tuo spazio personale';
+
+  @override
+  String get studioMissingSignatureTitle => 'Nessuna firma configurata';
+
+  @override
+  String get studioMissingSignatureMessage =>
+      'Crea la tua firma nel profilo per usarla automaticamente in Studio e nei Contenuti social.';
+
+  @override
+  String get studioCreateSignatureButton => 'Crea la tua firma';
+
+  @override
+  String get recentEyebrow => 'IL TUO SPAZIO, IL TUO RITMO';
+
+  @override
+  String get recentHeading => 'Riprendiamo da qui.';
+
+  @override
+  String get recentSubtitle =>
+      'I tuoi lavori più recenti, pronti da riprendere.';
+
+  @override
+  String get recentNewWork => 'Nuovo lavoro';
+
+  @override
+  String get recentResume => 'Riprendi';
+
+  @override
+  String get recentWorkSection => 'I tuoi lavori recenti';
+
+  @override
+  String get recentLoading => 'Recupero i tuoi lavori…';
+
+  @override
+  String get recentErrorTitle => 'Lavori non disponibili';
+
+  @override
+  String get recentErrorMessage => 'Non riesco a recuperare i lavori. Riprova.';
+
+  @override
+  String get recentEmptyTitle => 'Inizia da qui';
+
+  @override
+  String get recentEmptyMessage =>
+      'Crea una grafica o un contenuto: lo ritroverai qui.';
+
+  @override
+  String get recentShowAll => 'Vedi tutte le bozze';
+
+  @override
+  String get recentPropertyFallback => 'La tua prossima grafica immobiliare';
+
+  @override
+  String get recentTopicFallback => 'Il tuo prossimo contenuto social';
+
+  @override
+  String get recentNoCaption => 'Bozza da completare';
+
+  @override
+  String get studioSignatureMediaNote =>
+      'La firma predefinita si gestisce dal Profilo. Le modifiche qui valgono solo per questa grafica.';
+
+  @override
+  String get studioEditMediaInProfileButton => 'Gestisci firma nel Profilo';
+
+  @override
+  String get studioShowPortraitLabel => 'Mostra ritratto';
+
+  @override
+  String get studioShowLogoLabel => 'Mostra logo agenzia';
+
+  @override
+  String get studioPreviewExpandAction => 'Espandi anteprima';
+
+  @override
+  String get moreDebug => 'Debug';
+
+  @override
+  String get draftDetailEditGraphic => 'Modifica grafica';
+
+  @override
+  String get draftDetailEditTopic => 'Modifica contenuto';
+
+  @override
+  String get recentNewWorkModalTitle => 'Cosa creiamo?';
+
+  @override
+  String get recentNewWorkModalSubtitle =>
+      'Puoi iniziare da una grafica o da un contenuto.';
+
+  @override
+  String get recentNewWorkProperty => 'Una grafica immobiliare';
+
+  @override
+  String get recentNewWorkTopic => 'Un contenuto social';
+
+  @override
+  String get recentOfflineNote =>
+      'Le bozze salvate restano accessibili anche senza rete. Studio e contenuti recuperano i lavori in corso.';
 }

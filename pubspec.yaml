@@ -61,6 +61,7 @@ dependencies:
     path: packages/features/home
   casacrew_profile:
     path: packages/features/profile
+  share_handler: ^0.0.25
   # MASON: feature-deps
 
 dev_dependencies:

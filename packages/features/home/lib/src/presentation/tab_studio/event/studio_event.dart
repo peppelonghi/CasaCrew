@@ -162,8 +162,8 @@ class StudioSignatureChanged extends StudioIntent {
   });
 }
 
-class StudioDemoSignatureRequested extends StudioIntent {
-  const StudioDemoSignatureRequested();
+class StudioCreateSignatureRequested extends StudioIntent {
+  const StudioCreateSignatureRequested();
 }
 
 /// "Prova l'altra versione del logo Platinum".
@@ -175,8 +175,16 @@ class StudioPortraitRemoved extends StudioIntent {
   const StudioPortraitRemoved();
 }
 
+class StudioPortraitRestored extends StudioIntent {
+  const StudioPortraitRestored();
+}
+
 class StudioLogoRemoved extends StudioIntent {
   const StudioLogoRemoved();
+}
+
+class StudioLogoRestored extends StudioIntent {
+  const StudioLogoRestored();
 }
 
 class StudioPortraitPositionReset extends StudioIntent {
@@ -184,7 +192,13 @@ class StudioPortraitPositionReset extends StudioIntent {
 }
 
 class StudioPrepareSocialPostRequested extends StudioIntent {
-  const StudioPrepareSocialPostRequested();
+  final String caption;
+  final GraphicCopy? copy;
+
+  const StudioPrepareSocialPostRequested({
+    this.caption = '',
+    this.copy,
+  });
 }
 
 class StudioExportFormatChanged extends StudioIntent {
@@ -219,33 +233,33 @@ class StudioSaveDraftRequested extends StudioIntent {
   });
 }
 
-/// Da Bozze: aprire una bozza ([draft]) o iniziare una nuova grafica (null).
+/// Da Bozze o link condiviso: aprire una bozza ([draft]), importare [importUrl]
+/// oppure iniziare una nuova grafica (tutto null).
 class StudioOpenRequested extends StudioIntent {
   final Draft? draft;
-  const StudioOpenRequested(this.draft);
+  final String? importUrl;
+  const StudioOpenRequested(this.draft, {this.importUrl});
 }
 
 /// L'utente ha confermato di sostituire il lavoro corrente.
 class StudioOpenConfirmed extends StudioIntent {
   final Draft? draft;
-  const StudioOpenConfirmed(this.draft);
+  final String? importUrl;
+  const StudioOpenConfirmed(this.draft, {this.importUrl});
 }
 
 sealed class StudioEffect implements UiEffect {
   const StudioEffect();
 }
 
-class ShowSocialPostComposerEffect extends StudioEffect {
-  const ShowSocialPostComposerEffect();
-}
-
 class CopyPostDataToClipboardEffect extends StudioEffect {
   const CopyPostDataToClipboardEffect();
 }
 
-/// Chiede conferma prima di sostituire il lavoro corrente con [draft]
-/// (o con una nuova grafica se null).
+/// Chiede conferma prima di sostituire il lavoro corrente con [draft],
+/// [importUrl] (o con una nuova grafica se null).
 class ConfirmReplaceWorkEffect extends StudioEffect {
   final Draft? draft;
-  const ConfirmReplaceWorkEffect(this.draft);
+  final String? importUrl;
+  const ConfirmReplaceWorkEffect(this.draft, {this.importUrl});
 }

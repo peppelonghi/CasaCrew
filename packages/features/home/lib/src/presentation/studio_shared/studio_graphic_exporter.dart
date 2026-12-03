@@ -20,8 +20,9 @@ class StudioGraphicExporter {
 
   Future<Uint8List> render(
     GraphicSpec spec,
-    GraphicExportFormat format,
-  ) => _exporter.export(spec, format: format);
+    GraphicExportFormat format, {
+    int jpgQuality = 92,
+  }) => _exporter.export(spec, format: format, jpgQuality: jpgQuality);
 
   Future<bool> exportAndSave(
     GraphicSpec spec,

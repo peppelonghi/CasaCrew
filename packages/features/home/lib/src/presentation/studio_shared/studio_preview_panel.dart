@@ -54,7 +54,7 @@ class StudioPreviewPanel extends StatelessWidget {
   final void Function({double? x, double? y}) onCropChanged;
   final VoidCallback onDemoRequested;
   final void Function(GraphicExportFormat format, GraphicCopy copy) onDownload;
-  final VoidCallback onPreparePost;
+  final ValueChanged<GraphicCopy> onPreparePost;
   final ValueChanged<GraphicCopy> onSaveDraft;
   final VoidCallback onOpenDrafts;
   final VoidCallback onCopyPostData;
@@ -80,10 +80,23 @@ class StudioPreviewPanel extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              CrewText.labelSmall(l10n.studioPreviewEyebrow),
+              Expanded(child: CrewText.labelSmall(l10n.studioPreviewEyebrow)),
               CrewText.bodySmall(dimensions),
+              if (spec != null) ...[
+                const SizedBox(width: CasacrewSpacing.kCasacrewSpacingS),
+                CrewIconButton(
+                  icon: Icons.open_in_full_rounded,
+                  semanticLabel: l10n.studioPreviewExpandAction,
+                  size: 36,
+                  onPressed: () => _showExpandedPreview(
+                    context,
+                    spec: spec,
+                    title: title,
+                    dimensions: dimensions,
+                  ),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
@@ -178,8 +191,10 @@ class StudioPreviewPanel extends StatelessWidget {
                   label: l10n.studioPreparePost,
                   style: CrewButtonStyle.secondary,
                   expand: true,
-                  enabled: ready,
-                  onPressed: ready ? onPreparePost : null,
+                  enabled: ready && !isSavingDraft,
+                  onPressed: ready && !isSavingDraft
+                      ? () => onPreparePost(spec.copy)
+                      : null,
                 ),
               ),
               const SizedBox(width: CasacrewSpacing.kCasacrewSpacingS),
@@ -216,6 +231,102 @@ class StudioPreviewPanel extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  static Future<void> _showExpandedPreview(
+    BuildContext context, {
+    required GraphicSpec spec,
+    required String title,
+    required String dimensions,
+  }) {
+    Widget content(BuildContext ctx) => _ExpandedPreviewSheet(
+      spec: spec,
+      title: title,
+      dimensions: dimensions,
+    );
+    if (MediaQuery.sizeOf(context).width < CrewBreakpoints.compactMax) {
+      return showModalBottomSheet<void>(
+        context: context,
+        useRootNavigator: true,
+        isScrollControlled: true,
+        backgroundColor: CrewPalette.transparent,
+        builder: content,
+      );
+    }
+    return showDialog<void>(
+      context: context,
+      builder: (ctx) => Dialog(
+        backgroundColor: CrewPalette.transparent,
+        insetPadding: const EdgeInsets.all(CasacrewSpacing.kCasacrewSpacingL),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: content(ctx),
+        ),
+      ),
+    );
+  }
+}
+
+class _ExpandedPreviewSheet extends StatelessWidget {
+  const _ExpandedPreviewSheet({
+    required this.spec,
+    required this.title,
+    required this.dimensions,
+  });
+
+  final GraphicSpec spec;
+  final String title;
+  final String dimensions;
+
+  @override
+  Widget build(BuildContext context) {
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.85;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: maxHeight),
+      child: CrewGlass(
+        borderRadius: CasacrewRadius.brPanel,
+        padding: const EdgeInsets.all(CasacrewSpacing.kCasacrewSpacingM),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        CrewText.titleMedium(title),
+                        CrewText.bodySmall(dimensions),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: CasacrewSpacing.kCasacrewSpacingS),
+                  CrewIconButton(
+                    icon: Icons.close,
+                    semanticLabel: MaterialLocalizations.of(
+                      context,
+                    ).closeButtonTooltip,
+                    size: 36,
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+              const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
+              Flexible(
+                child: InteractiveViewer(
+                  minScale: 1,
+                  maxScale: 3,
+                  child: Center(child: GraphicPreview(spec: spec)),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

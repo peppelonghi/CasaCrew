@@ -17,3 +17,4 @@ export 'src/sync/sync_issues.dart';
 export 'src/sync/sync_mapper.dart';
 export 'src/sync/three_way_merge.dart' show MergeResult, Merged, Conflicting, threeWayMerge;
 export 'src/sync/sync_scheduler.dart';
+export 'src/repositories/profile_repository_impl.dart';

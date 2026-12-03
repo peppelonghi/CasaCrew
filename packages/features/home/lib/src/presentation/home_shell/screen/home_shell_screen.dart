@@ -5,32 +5,7 @@ import 'package:casacrew_navigation/casacrew_navigation.dart';
 import '../event/home_shell_event.dart';
 import '../uimodel/home_shell_state.dart';
 import '../viewmodel/home_shell_viewmodel.dart';
-
-/// Rami dello shell, nell'ordine dei nodi di `HomeRoutingModule`.
-enum HomeBranch {
-  recent(icon: Icons.home_outlined),
-  team(icon: Icons.group_outlined),
-  studio(icon: Icons.photo_outlined),
-  post(icon: Icons.edit_note_outlined, inBottomNav: false),
-  drafts(icon: Icons.description_outlined);
-
-  const HomeBranch({required this.icon, this.inBottomNav = true});
-
-  final IconData icon;
-  final bool inBottomNav;
-
-  String getTabLabel(HomeLocalizations l10n, {bool compact = false}) =>
-      switch (this) {
-        HomeBranch.recent => l10n.tabRecenti,
-        HomeBranch.team => l10n.tabTeam,
-        HomeBranch.studio => compact ? l10n.tabStudioShort : l10n.tabStudio,
-        HomeBranch.post => l10n.tabPost,
-        HomeBranch.drafts => l10n.tabBozze,
-      };
-
-  CrewNavItem toNavItem(HomeLocalizations l10n, {bool compact = false}) =>
-      CrewNavItem(label: getTabLabel(l10n, compact: compact), icon: icon);
-}
+import 'widgets/home_shell_profile_tile.dart';
 
 /// Home shell hosting the persistent bottom navigation (compact) or sidebar
 /// (medium/expanded) around the active [NavigationShell] branch.
@@ -50,7 +25,12 @@ class HomeShellScreen
              _handleEvent(context, event, viewModel, shell),
          compactBuilder: (context, state, vm, _) => _HomeShellContent(
            shell: shell,
+           data: state.data ?? const HomeShellData(),
            onOpenMore: () => vm.dispatch(const OpenMoreMenuRequested()),
+           onProfile: () => vm.dispatch(const ProfilePressed()),
+           onMoreDestination: (d) =>
+               vm.dispatch(MoreMenuDestinationSelected(d)),
+           onLogout: () => vm.dispatch(const LogoutRequested()),
          ),
        );
 
@@ -65,6 +45,7 @@ class HomeShellScreen
       case ShowMoreMenuEffect():
         _showMoreMenuSheet(
           context,
+          data: viewModel.state.data ?? const HomeShellData(),
           // Con la barra in basso Post non ha posto: sta qui nel menu.
           showPost: MediaQuery.sizeOf(context).width < CrewBreakpoints.compactMax,
           isPostSelected: shell.currentIndex == HomeBranch.post.index,
@@ -72,6 +53,7 @@ class HomeShellScreen
             HomeBranch.post.index,
             initialLocation: shell.currentIndex == HomeBranch.post.index,
           ),
+          onProfile: () => viewModel.dispatch(const ProfilePressed()),
           onSelected: (destination) =>
               viewModel.dispatch(MoreMenuDestinationSelected(destination)),
           onLogout: () => viewModel.dispatch(const LogoutRequested()),
@@ -81,9 +63,11 @@ class HomeShellScreen
 
   static void _showMoreMenuSheet(
     BuildContext context, {
+    required HomeShellData data,
     required bool showPost,
     required bool isPostSelected,
     required VoidCallback onPost,
+    required VoidCallback onProfile,
     required void Function(HomeMoreDestination destination) onSelected,
     required VoidCallback onLogout,
   }) {
@@ -91,9 +75,18 @@ class HomeShellScreen
     showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
-      builder: (sheetContext) => Padding(
-        padding: const EdgeInsets.all(CasacrewSpacing.kCasacrewSpacingM),
-        child: CrewMoreMenu(
+      isScrollControlled: true,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(CasacrewSpacing.kCasacrewSpacingM),
+          child: CrewMoreMenu(
+            header: HomeShellProfileTile(
+              data: data,
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                onProfile();
+              },
+            ),
           selectedIndex: showPost && isPostSelected ? 0 : null,
           items: [
             if (showPost)
@@ -138,6 +131,14 @@ class HomeShellScreen
               },
             ),
             CrewNavItem(
+              label: l10n.moreDebug,
+              icon: Icons.bug_report_outlined,
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                onSelected(HomeMoreDestination.debug);
+              },
+            ),
+            CrewNavItem(
               label: l10n.moreLogout,
               icon: Icons.logout_rounded,
               onTap: () {
@@ -146,6 +147,7 @@ class HomeShellScreen
               },
             ),
           ],
+          ),
         ),
       ),
     );
@@ -154,11 +156,19 @@ class HomeShellScreen
 
 class _HomeShellContent extends StatelessWidget {
   final NavigationShell shell;
+  final HomeShellData data;
   final VoidCallback onOpenMore;
+  final VoidCallback onProfile;
+  final void Function(HomeMoreDestination destination) onMoreDestination;
+  final VoidCallback onLogout;
 
   const _HomeShellContent({
     required this.shell,
+    required this.data,
     required this.onOpenMore,
+    required this.onProfile,
+    required this.onMoreDestination,
+    required this.onLogout,
   });
 
   void _go(List<HomeBranch> branches, int position) {
@@ -182,14 +192,50 @@ class _HomeShellContent extends StatelessWidget {
                   padding: const EdgeInsets.all(
                     CasacrewSpacing.kCasacrewSpacingM,
                   ),
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: CrewSidebar(
-                      items: [for (final b in branches) b.toNavItem(l10n)],
-                      selectedIndex: shell.currentIndex,
-                      onSelected: (position) => _go(branches, position),
-                      moreLabel: l10n.tabMore,
-                      onMorePressed: onOpenMore,
+                  child: CrewSidebar(
+                    items: [for (final b in branches) b.toNavItem(l10n)],
+                    selectedIndex: shell.currentIndex,
+                    onSelected: (position) => _go(branches, position),
+                    secondaryItems: [
+                      CrewNavItem(
+                        label: l10n.moreAgenda,
+                        icon: Icons.calendar_today_outlined,
+                        onTap: () =>
+                            onMoreDestination(HomeMoreDestination.agenda),
+                      ),
+                      CrewNavItem(
+                        label: l10n.moreMaterials,
+                        icon: Icons.folder_outlined,
+                        onTap: () =>
+                            onMoreDestination(HomeMoreDestination.materials),
+                      ),
+                      CrewNavItem(
+                        label: l10n.moreGallery,
+                        icon: Icons.photo_library_outlined,
+                        onTap: () =>
+                            onMoreDestination(HomeMoreDestination.gallery),
+                      ),
+                      CrewNavItem(
+                        label: l10n.moreAdmin,
+                        icon: Icons.tune_rounded,
+                        onTap: () =>
+                            onMoreDestination(HomeMoreDestination.admin),
+                      ),
+                      CrewNavItem(
+                        label: l10n.moreDebug,
+                        icon: Icons.bug_report_outlined,
+                        onTap: () =>
+                            onMoreDestination(HomeMoreDestination.debug),
+                      ),
+                      CrewNavItem(
+                        label: l10n.moreLogout,
+                        icon: Icons.logout_rounded,
+                        onTap: onLogout,
+                      ),
+                    ],
+                    footer: HomeShellProfileTile(
+                      data: data,
+                      onTap: onProfile,
                     ),
                   ),
                 ),

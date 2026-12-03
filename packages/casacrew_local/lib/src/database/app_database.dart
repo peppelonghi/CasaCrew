@@ -2,14 +2,19 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 import '../datasource/draft_dao.dart';
+import '../datasource/profile_dao.dart';
 import '../datasource/signature_dao.dart';
 import '../entity/draft_entity.dart';
+import '../entity/profile_entity.dart';
 import '../entity/signature_entity.dart';
 
 part 'app_database.g.dart';
 
 /// Il database del dispositivo. Uno per utente: si apre da `UserDatabase`.
-@DriftDatabase(tables: [DraftTable, SignatureTable], daos: [DraftDao, SignatureDao])
+@DriftDatabase(
+  tables: [DraftTable, SignatureTable, ProfileTable],
+  daos: [DraftDao, SignatureDao, ProfileDao],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
@@ -28,8 +33,10 @@ class AppDatabase extends _$AppDatabase {
   /// 4: punto di partenza (kind, topic, body) su DraftTable.
   /// 5: firma dei post su un argomento (signature_text).
   /// 6: firme dell'agente (SignatureTable).
+  /// 7: profilo utente e organizzazione di default (ProfileTable).
+  /// 8: variante scura del logo agenzia (logoDarkRef) su SignatureTable.
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -80,6 +87,8 @@ class AppDatabase extends _$AppDatabase {
           }
           if (from < 5) await m.addColumn(draftTable, draftTable.signatureText);
           if (from < 6) await m.createTable(signatureTable);
+          if (from < 7) await m.createTable(profileTable);
+          if (from < 8) await m.addColumn(signatureTable, signatureTable.logoDarkRef);
         },
       );
 }

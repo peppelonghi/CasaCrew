@@ -8,6 +8,14 @@
     "description": "A new Flutter project.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
+    "share_target": {
+        "action": "/home/studio",
+        "method": "GET",
+        "params": {
+            "url": "url",
+            "text": "text"
+        }
+    },
     "icons": [
         {
             "src": "icons/Icon-192.png",
