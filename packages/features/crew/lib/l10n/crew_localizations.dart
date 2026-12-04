@@ -383,7 +383,7 @@ abstract class CrewLocalizations {
   /// No description provided for @crewTaskSourceAiHint.
   ///
   /// In en, this message translates to:
-  /// **'Written by AI in the chosen tone: takes a few seconds and uses the AI budget.'**
+  /// **'Written by AI in the chosen tone: takes a few seconds.'**
   String get crewTaskSourceAiHint;
 
   /// No description provided for @crewTaskAiFallback.

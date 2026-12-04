@@ -14,6 +14,16 @@ class SplashScreen
         safeAreaTop: false,
         safeAreaBottom: false,
         screenPadding: EdgeInsets.zero,
+        loadingBuilder: (_, _, _) => const Align(
+          alignment: Alignment.bottomCenter,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: CasacrewSpacing.kCasacrewSpacingXL),
+              child: CrewGlassLoading(),
+            ),
+          ),
+        ),
         compactBuilder: (_, state, _, _) => _SplashContentPhone(uiState: state),
       );
 }

@@ -166,7 +166,7 @@ class CrewLocalizationsIt extends CrewLocalizations {
 
   @override
   String get crewTaskSourceAiHint =>
-      'Lo scrive l’AI con il tono scelto: ci vuole qualche secondo e consuma il budget AI.';
+      'Lo scrive l’AI con il tono scelto: ci vuole qualche secondo.';
 
   @override
   String get crewTaskAiFallback =>

@@ -90,4 +90,5 @@ export 'src/molecules/crew_connection_row.dart';
 export 'src/components/crew_icon_button.dart';
 export 'src/components/crew_button.dart';
 export 'src/components/crew_feedback.dart';
+export 'src/components/crew_glass_loading.dart';
 export 'src/components/crew_assistant.dart';
