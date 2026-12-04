@@ -1,5 +1,10 @@
 // Casa Crew — Edge Function `chat` (Platinotto).
 //
+// TODO: non funziona con lo schema attuale. Usa assistant_settings,
+// conversations, messages e il budget AI (reserve/settle/release_ai_usage), che
+// 20261202000019_drop_unused_tables ha tolto. Da rifare insieme a Platinotto e
+// al nuovo budget AI.
+//
 // POST /functions/v1/chat
 //   Authorization: Bearer <JWT dell'utente>
 //   { "conversation_id": uuid, "message": string, "request_id": uuid }

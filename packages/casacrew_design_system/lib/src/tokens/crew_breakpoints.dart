@@ -13,4 +13,22 @@ class CrewBreakpoints {
 
   /// Width of a `CrewMediaCard` in a horizontal gallery (e.g. template picker).
   static const double mediaCardWidth = 184.0;
+
+  /// Maximum width of a page's content column on wide screens.
+  static const double contentMaxWidth = 970.0;
+
+  /// Width of the primary action beside a page header on wide screens.
+  static const double headerActionWidth = 180.0;
+
+  /// Maximum width of the graphic preview panel (Studio, Post).
+  static const double previewMaxWidth = 680.0;
+
+  /// Maximum width of a detail page (e.g. draft detail) on wide screens.
+  static const double detailMaxWidth = 1080.0;
+
+  /// Width of a side panel next to a list on wide screens.
+  static const double sidePanelWidth = 360.0;
+
+  /// Height of a photo preview under an upload field.
+  static const double photoPreviewHeight = 180.0;
 }

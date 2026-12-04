@@ -24,6 +24,9 @@ class CrewIconButton extends StatelessWidget {
     this.size = 44,
   });
 
+  /// Smaller button for dense headers (dialogs, sheets, panels).
+  static const double compactSize = 36;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;

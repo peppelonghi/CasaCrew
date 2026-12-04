@@ -1,20 +1,24 @@
-import 'package:dio/dio.dart';
-import 'package:retrofit/retrofit.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../config/supabase_constants.dart';
 import '../dto/import_listing_request_dto.dart';
 import '../scraped_listing_dto.dart';
 
-part 'listing_scraping_api_client.g.dart';
+/// Client della Edge Function `import-listing`: importa un annuncio da link.
+///
+/// Usa `functions.invoke` del client Supabase, che mette da solo la chiave
+/// pubblica e il token della sessione. Errori: [FunctionException] con lo
+/// status e il corpo della risposta (`details`, con il `code` dell'errore).
+class ListingScrapingApiClient {
+  const ListingScrapingApiClient(this._supabase);
 
-/// Retrofit client for backend/Edge Function listing import APIs.
-@RestApi()
-abstract class ListingScrapingApiClient {
-  factory ListingScrapingApiClient(Dio dio, {String? baseUrl}) =
-      _ListingScrapingApiClient;
+  final SupabaseClient _supabase;
 
-  /// Calls the `import-listing` Edge Function and returns [ScrapedListingDto].
-  @POST(SupabaseEdgeFunctions.importListing)
-  Future<ScrapedListingDto> importListing(
-    @Body() ImportListingRequestDto request,
-  );
+  Future<ScrapedListingDto> importListing(ImportListingRequestDto request) async {
+    final response = await _supabase.functions.invoke(
+      SupabaseEdgeFunctions.importListing,
+      body: request.toJson(),
+    );
+    return ScrapedListingDto.fromJson(Map<String, dynamic>.from(response.data as Map));
+  }
 }

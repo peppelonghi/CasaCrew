@@ -43,19 +43,19 @@ void main() {
       );
     });
 
-    test('appena messo in vendita richiede la vendita', () {
+    test('appena messo in affitto è valido anche con contratto affitto', () {
       const subject = PropertySubject(title: 'T', city: 'C', contract: ListingContract.rent);
-      expect(subject.validate(), [DraftIssue.newListingRequiresSale]);
+      expect(subject.validate(), isEmpty);
     });
 
-    test('venduto richiede i giorni e la vendita', () {
+    test('venduto/affittato richiede solo i giorni anche con contratto affitto', () {
       const subject = PropertySubject(
         title: 'T',
         city: 'C',
         contract: ListingContract.rent,
         post: SoldPost(),
       );
-      expect(subject.validate(), [DraftIssue.soldRequiresDays, DraftIssue.soldRequiresSale]);
+      expect(subject.validate(), [DraftIssue.soldRequiresDays]);
     });
 
     test('open house richiede la data e orari in ordine', () {

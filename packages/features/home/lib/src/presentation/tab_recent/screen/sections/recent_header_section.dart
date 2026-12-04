@@ -21,15 +21,13 @@ class RecentHeaderSection extends StatelessWidget {
         CrewText.labelSmall(l10n.recentEyebrow),
         const SizedBox(height: CasacrewSpacing.kCasacrewSpacingXS),
         CrewText.headlineLarge(l10n.recentHeading),
-        const SizedBox(height: CasacrewSpacing.kCasacrewSpacingXS),
-        CrewText.bodyMedium(l10n.recentSubtitle),
       ],
     );
     final action = CrewButton(
       label: l10n.recentNewWork,
       icon: Icons.add,
       style: CrewButtonStyle.primary,
-      expand: !isWide,
+      expand: true,
       onPressed: onNewWork,
     );
 
@@ -44,14 +42,10 @@ class RecentHeaderSection extends StatelessWidget {
       );
     }
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(child: copy),
         const SizedBox(width: CasacrewSpacing.kCasacrewSpacingL),
-        Padding(
-          padding: const EdgeInsets.only(top: CasacrewSpacing.kCasacrewSpacingS),
-          child: action,
-        ),
+        SizedBox(width: CrewBreakpoints.headerActionWidth, child: action),
       ],
     );
   }

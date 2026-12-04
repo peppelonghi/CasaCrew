@@ -23,8 +23,6 @@ class DraftContent extends StatelessWidget {
     required this.onIntent,
   });
 
-  static const double desktopConnectionsWidth = 360;
-
   final DraftData data;
   final bool isGrid;
   final DraftLayoutBuilder layoutBuilder;

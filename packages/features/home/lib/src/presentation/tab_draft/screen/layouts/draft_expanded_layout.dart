@@ -29,7 +29,7 @@ class DraftExpandedLayout extends StatelessWidget {
           Expanded(child: draftList),
           const SizedBox(width: CasacrewSpacing.kCasacrewSpacingL),
           SizedBox(
-            width: DraftContent.desktopConnectionsWidth,
+            width: CrewBreakpoints.sidePanelWidth,
             child: connections,
           ),
         ],

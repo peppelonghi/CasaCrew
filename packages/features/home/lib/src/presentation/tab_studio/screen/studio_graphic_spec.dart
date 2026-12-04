@@ -52,7 +52,7 @@ GraphicSpec? studioGraphicSpec(
     copy:
         copy ??
         (l10n != null
-            ? listingData.toGraphicCopy(l10n, post)
+            ? listingData.toGraphicCopy(l10n, post, contract: d.contract)
             : const GraphicCopy()),
   );
 }

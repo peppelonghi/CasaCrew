@@ -10,6 +10,11 @@ import 'dart:async' as _i687;
 import 'package:casacrew_core/casacrew_core.dart' as _i668;
 import 'package:casacrew_data/src/auth/auth_strategy_factory_impl.dart'
     as _i199;
+import 'package:casacrew_data/src/crew/crew_data_module.dart' as _i490;
+import 'package:casacrew_data/src/datasource/calendar/calendar_remote_client.dart'
+    as _i383;
+import 'package:casacrew_data/src/datasource/crew/crew_local_datasource.dart'
+    as _i400;
 import 'package:casacrew_data/src/datasource/draft/draft_local_datasource.dart'
     as _i446;
 import 'package:casacrew_data/src/datasource/draft/draft_remote_client.dart'
@@ -24,6 +29,10 @@ import 'package:casacrew_data/src/datasource/signature/signature_local_datasourc
     as _i189;
 import 'package:casacrew_data/src/datasource/signature/signature_remote_client.dart'
     as _i195;
+import 'package:casacrew_data/src/repositories/calendar_repository_impl.dart'
+    as _i1014;
+import 'package:casacrew_data/src/repositories/crew_repository_impl.dart'
+    as _i254;
 import 'package:casacrew_data/src/repositories/draft_repository_impl.dart'
     as _i863;
 import 'package:casacrew_data/src/repositories/graphic_template_repository_impl.dart'
@@ -46,8 +55,16 @@ class CasacrewDataPackageModule extends _i526.MicroPackageModule {
 // initializes the registration of main-scope dependencies inside of GetIt
   @override
   _i687.FutureOr<void> init(_i526.GetItHelper gh) {
+    final crewDataModule = _$CrewDataModule();
     gh.lazySingleton<_i316.GraphicTemplateRemoteClient>(
         () => _i316.GraphicTemplateRemoteClientImpl());
+    gh.lazySingleton<_i400.CrewLocalDataSource>(
+        () => _i400.CrewLocalDataSourceImpl());
+    gh.lazySingleton<_i383.CalendarRemoteClient>(
+        () => _i383.CalendarRemoteClientImpl());
+    gh.lazySingleton<_i139.CalendarRepository>(() =>
+        _i1014.CalendarRepositoryImpl(
+            remoteClient: gh<_i383.CalendarRemoteClient>()));
     gh.lazySingleton<_i139.ListingImportRepository>(() =>
         _i193.ListingImportRepositoryImpl(
             gh<_i145.ListingScrapingApiClient>()));
@@ -58,6 +75,8 @@ class CasacrewDataPackageModule extends _i526.MicroPackageModule {
             ));
     gh.lazySingleton<_i139.AuthStrategyFactory>(
         () => _i199.AuthStrategyFactoryImpl(gh<_i145.AuthRemoteDataSource>()));
+    gh.lazySingleton<_i139.CrewRepository>(() => _i254.CrewRepositoryImpl(
+        localDataSource: gh<_i400.CrewLocalDataSource>()));
     gh.lazySingleton<_i189.SignatureLocalDataSource>(
         () => _i189.SignatureLocalDataSourceImpl(gh<_i80.UserDatabase>()));
     gh.lazySingleton<_i139.GraphicTemplateRepository>(() =>
@@ -88,6 +107,10 @@ class CasacrewDataPackageModule extends _i526.MicroPackageModule {
           localDataSource: gh<_i446.DraftLocalDataSource>(),
           remoteClient: gh<_i825.DraftRemoteClient>(),
         ));
+    gh.lazySingleton<_i139.CrewTaskRunner>(() => crewDataModule.crewTaskRunner(
+          gh<_i145.CrewGenerateApiClient>(),
+          gh<_i139.DraftRepository>(),
+        ));
     gh.lazySingleton<_i139.SyncRepository>(
       () => _i36.SyncScheduler(
         gh<_i139.SessionRepository>(),
@@ -101,3 +124,5 @@ class CasacrewDataPackageModule extends _i526.MicroPackageModule {
     );
   }
 }
+
+class _$CrewDataModule extends _i490.CrewDataModule {}

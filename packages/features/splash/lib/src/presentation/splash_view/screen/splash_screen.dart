@@ -30,7 +30,7 @@ class _SplashContentPhone extends StatelessWidget {
     return const Center(
       child: Hero(
         tag: CasacrewHeroTags.logo,
-        child: CasacrewLogo(size: 140),
+        child: CasacrewLogo(size: CasacrewLogo.splashSize),
       ),
     );
   }

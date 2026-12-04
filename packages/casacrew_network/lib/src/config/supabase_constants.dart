@@ -8,9 +8,10 @@ abstract final class SupabaseTables {
   static const String memberships = 'memberships';
 }
 
-/// Supabase Edge Function paths.
+/// Nomi delle Edge Function, per `SupabaseClient.functions.invoke`.
 abstract final class SupabaseEdgeFunctions {
-  static const String importListing = '/functions/v1/import-listing';
+  static const String importListing = 'import-listing';
+  static const String crewGenerate = 'crew-generate';
 }
 
 /// Supabase JSON response/error keys.

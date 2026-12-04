@@ -3,12 +3,12 @@
 Feature `casacrew_home`: lo shell dopo il login con la navigazione principale
 (bottom bar su mobile, sidebar su tablet/desktop) e le quattro tab.
 
-| Tab | Cartella | Stato |
-| --- | --- | --- |
+| Tab     | Cartella                   | Stato                                                          |
+| ------- | -------------------------- | -------------------------------------------------------------- |
 | Recenti | `presentation/tab_recent/` | Bozze recenti collegate; Agenda, Team e Materiali da integrare |
-| Team | `presentation/tab_team/` | TODO |
-| Studio | `presentation/tab_studio/` | In corso, vedi sotto |
-| Bozze | `presentation/tab_draft/` | Fatto, vedi sotto |
+| Team    | `presentation/tab_team/`   | Squadra e attività da modello; AI sul post da fare             |
+| Studio  | `presentation/tab_studio/` | In corso, vedi sotto                                           |
+| Bozze   | `presentation/tab_draft/`  | Fatto, vedi sotto                                              |
 
 Il menu **Altro** (`home_shell/`) apre Agenda, Materiali, Galleria, Admin ed
 esegue il logout. TODO: le destinazioni.
@@ -22,7 +22,7 @@ lib/src/
 └── presentation/
     ├── home_shell/        # shell, navigazione, menu Altro
     ├── tab_recent/         # tab Recenti
-    ├── tab_team/
+    ├── tab_team/          # Team: la squadra
     ├── tab_studio/        # Studio grafiche
     └── tab_draft/         # Bozze social local-first
 ```
@@ -33,7 +33,82 @@ TODO
 
 ## Team
 
-TODO
+La squadra del consulente: da uno a tre membri (Mia, Leo, Nico di default),
+uno per ruolo. **Non sono agenti**: sono profili (nome, carattere) che danno
+il tono ai testi. L'unico agente AI dell'app sarà Platinotto.
+
+### Cosa vede il consulente
+
+1. **Tab Team**: una card per ogni membro attivo, con le sue tre attività e la
+   matita per modificarlo.
+2. **Tap su un'attività** → schermata Attività (feature `crew`): sceglie
+   l'immobile tra le sue bozze, scrive il nome del cliente se serve, il tono
+   parte dal carattere del membro. "Prepara il testo" → testo modificabile,
+   "Rigenera", "Copia". Cambiando tono un testo da modello si riscrive subito.
+3. **Matita** → Modifica membro (feature `crew`): nome e carattere.
+
+| Ruolo              | Attività                                                                            |
+| ------------------ | ----------------------------------------------------------------------------------- |
+| Marketing          | Annuncio immobiliare, Post social, Copione reel                                     |
+| Assistente clienti | Prima risposta, Dopo la visita, Richiesta sul prezzo (nome cliente)                 |
+| Assistente visite  | Scheda visita, Presentazione in 60 secondi, Domande per l'acquirente (nome cliente) |
+
+### Dove sta il codice
+
+| Cosa                                                                                         | Dove                                                            |
+| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `CrewMember`, `CrewRole`, `Character`                                                        | `casacrew_domain/.../models/crew_member.dart`                   |
+| `CrewTaskKind` (catalogo ruolo → attività, `needsClient`), `CrewTask` sealed + `CrewTask.of` | `casacrew_domain/.../models/crew_task.dart`                     |
+| `TaskGenerator<T>`, `CrewTaskRunner`, `GeneratedText`                                        | `casacrew_domain/.../generators/`, `models/generated_text.dart` |
+| `CrewRepository`                                                                             | contratto in domain, `CrewRepositoryImpl` in `casacrew_data`    |
+| Generator da modello e runner                                                                | `casacrew_data/lib/src/crew/`                                   |
+| Tab Team (squadra)                                                                           | `home/.../tab_team/`                                            |
+| Attività e Modifica membro                                                                   | `packages/features/crew/`                                       |
+
+### Design pattern
+
+- **Persona** (Parameter Object): `CrewMember` è un dato. Arriva ai generator
+  come parametro; nome e carattere colorano il testo, non agiscono.
+- **Command**: `CrewTask` sealed, un sottotipo per attività con tutti i dati
+  per eseguirla (immobile come `PropertySubject`, tono, nome del cliente per i
+  `ClientTask`). `CrewTask.of(kind, …)` è la Factory che crea quello giusto.
+- **Strategy**: `TaskGenerator<T>` dice _come_ si produce il testo di un tipo
+  di attività. Oggi sono tutti da modello (`TemplateTaskGenerator`); un
+  generator AI ha lo stesso contratto.
+- **Template Method**: `TemplateTaskGenerator.generate` è fisso (dati
+  dell'immobile in `PropertyFacts`, frasi del tono in `CrewVoice`), ogni
+  attività scrive solo `compose`. I messaggi ai clienti
+  (`ClientMessageGenerator`) fissano apertura e chiusura e scrivono il `body`.
+- **Registry**: `CrewTaskRunnerImpl` tiene un generator per ogni
+  `CrewTaskKind`. Nuova attività = nuovo generator + una riga in `defaults()`;
+  passare un'attività all'AI = cambiare la sua riga. Un test controlla che ogni
+  tipo abbia il suo generator.
+
+### Navigazione tra home e crew
+
+Il tab sta nella shell della home, le altre due schermate nella feature
+`crew`. Le feature non si importano:
+
+- `TeamViewModel` chiede le destinazioni a `HomeCoordinator`
+  (`getCrewTaskDestination`, `getCrewMemberEditDestination`), implementato da
+  `AppHomeCoordinator` nello shell.
+- Gli argomenti partono come `TeamTaskArgs` / `TeamMemberArgs` (home) e
+  arrivano come `CrewTaskArgs` / `CrewMemberArgs` (crew): li converte
+  `NavigationArgsRegistry`, con le registrazioni in
+  `AppRouter.registerNavigationArgs()`.
+
+Le etichette di ruoli, caratmateri e attività stanno in tutte e due le feature
+(`team*` in home, `crew*` in crew), perché le mostrano entrambe.
+
+### Da fare
+
+- [ ] Squadra su Supabase (jsonb `assistants`, una riga per utente): oggi
+      `CrewRepositoryImpl` vive in memoria e riparte da Mia, Leo e Nico
+- [ ] Post social con l'AI: Edge Function di Platinotto + `AiSocialPostGenerator`,
+      con il modello come ripiego se l'AI non risponde
+- [ ] Salvare i testi nelle Bozze (nuovo caso di `DraftSubject`); poi
+      "Materiali del team" in Recenti li legge da lì
+- [ ] Mockup in `schermate/team/`: sono del vecchio flusso, da sostituire
 
 ## Studio
 

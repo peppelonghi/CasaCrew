@@ -7,6 +7,7 @@ class CasacrewSpacing {
 
   static const double kCasacrewSpacingXS = 4.0;
   static const double kCasacrewSpacingS = 8.0;
+  static const double kCasacrewSpacingSM = 12.0;
   static const double kCasacrewSpacingM = 16.0;
   static const double kCasacrewSpacingL = 24.0;
   static const double kCasacrewSpacingXL = 32.0;

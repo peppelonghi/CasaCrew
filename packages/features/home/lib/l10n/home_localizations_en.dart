@@ -945,9 +945,6 @@ class HomeLocalizationsEn extends HomeLocalizations {
   String get recentHeading => 'Pick up where you left off.';
 
   @override
-  String get recentSubtitle => 'Your latest work, ready to continue.';
-
-  @override
   String get recentNewWork => 'New work';
 
   @override
@@ -960,29 +957,20 @@ class HomeLocalizationsEn extends HomeLocalizations {
   String get recentLoading => 'Loading your work…';
 
   @override
-  String get recentErrorTitle => 'Work unavailable';
-
-  @override
-  String get recentErrorMessage => 'We couldn\'t load your work. Try again.';
-
-  @override
-  String get recentEmptyTitle => 'Start here';
+  String get recentErrorMessage => 'I can\'t load your work.';
 
   @override
   String get recentEmptyMessage =>
-      'Create a graphic or social content and find it here.';
+      'No recent work yet. Save a draft from Studio or Social content and you will find it here.';
 
   @override
-  String get recentShowAll => 'See all drafts';
+  String get recentShowAll => 'All drafts';
 
   @override
   String get recentPropertyFallback => 'Your next property graphic';
 
   @override
   String get recentTopicFallback => 'Your next social post';
-
-  @override
-  String get recentNoCaption => 'Draft to finish';
 
   @override
   String get studioSignatureMediaNote =>
@@ -1013,8 +1001,7 @@ class HomeLocalizationsEn extends HomeLocalizations {
   String get recentNewWorkModalTitle => 'What are we creating?';
 
   @override
-  String get recentNewWorkModalSubtitle =>
-      'Start from a graphic or a social post.';
+  String get recentNewWorkModalSubtitle => 'Choose where to start.';
 
   @override
   String get recentNewWorkProperty => 'A property graphic';
@@ -1023,6 +1010,172 @@ class HomeLocalizationsEn extends HomeLocalizations {
   String get recentNewWorkTopic => 'A social post';
 
   @override
+  String get recentNewWorkTeamActivity => 'A team activity';
+
+  @override
+  String get recentAgendaLabelToday => 'YOUR DAY';
+
+  @override
+  String get recentAgendaLabelNext => 'NEXT APPOINTMENT';
+
+  @override
+  String get recentAgendaLoading => 'Checking your next appointment…';
+
+  @override
+  String get recentAgendaDisconnectedTitle => 'Your schedule, at a glance.';
+
+  @override
+  String get recentAgendaDisconnectedBody =>
+      'Connect Google Calendar to see your next appointment here.';
+
+  @override
+  String get recentAgendaConnectCta => 'Connect calendar';
+
+  @override
+  String get recentAgendaOpenCta => 'Open schedule';
+
+  @override
+  String get recentAgendaErrorTitle => 'Schedule unavailable';
+
+  @override
+  String get recentAgendaErrorBody =>
+      'The calendar is not responding. Try again shortly.';
+
+  @override
+  String get recentEmptyFeaturedTag => 'Start here';
+
+  @override
+  String get recentEmptyFeaturedEyebrow => 'One photo, your next result';
+
+  @override
+  String get recentEmptyFeaturedTitle => 'Your next home to showcase.';
+
+  @override
+  String get recentEmptyFeaturedBody => 'Import a listing or upload a photo.';
+
+  @override
+  String get recentEmptyFeaturedCta => 'Create';
+
+  @override
+  String get recentTeamSection => 'Your team';
+
+  @override
+  String get recentTeamManage => 'Manage team';
+
+  @override
+  String get recentTeamLoading => 'Loading your team…';
+
+  @override
+  String get recentTeamError => 'Unable to load your team.';
+
+  @override
+  String get recentMaterialsSection => 'Team materials';
+
+  @override
+  String get recentMaterialsShowAll => 'See all';
+
+  @override
+  String get recentGuideTitle => 'One step at a time.';
+
+  @override
+  String get recentGuideBody =>
+      'Tutorials and guides to get the most out of Casa Crew.';
+
+  @override
+  String get recentGuideCta => 'Guides & Lab';
+
+  @override
+  String get studioPostKindRentNew => 'For rent';
+
+  @override
+  String get studioPostKindRented => 'Rented';
+
+  @override
+  String get studioGraphicHeadingRentNew => 'FOR RENT';
+
+  @override
+  String studioGraphicHeadingRentedDays(int days) {
+    return 'RENTED IN $days DAYS';
+  }
+
+  @override
+  String get studioGraphicHeadingRentedPlaceholder => 'RENTED IN XX DAYS';
+
+  @override
   String get recentOfflineNote =>
       'Saved drafts stay available offline. Studio and Social Content keep your work in progress.';
+
+  @override
+  String get teamEyebrow => 'YOUR CREW';
+
+  @override
+  String get teamHeading => 'What shall we prepare?';
+
+  @override
+  String get teamSubtitle =>
+      'Pick a task. You review every text before using it.';
+
+  @override
+  String get teamLoadError => 'Couldn\'t load your crew.';
+
+  @override
+  String get teamLoading => 'Loading your crew…';
+
+  @override
+  String get teamRetry => 'Retry';
+
+  @override
+  String teamEditMember(String name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String teamMemberSubtitle(String role, String character) {
+    return '$role · $character';
+  }
+
+  @override
+  String get teamRoleMarketing => 'Marketing';
+
+  @override
+  String get teamRoleClients => 'Client assistant';
+
+  @override
+  String get teamRoleVisits => 'Viewing assistant';
+
+  @override
+  String get teamCharacterPrecise => 'Precise';
+
+  @override
+  String get teamCharacterEmpathetic => 'Empathetic';
+
+  @override
+  String get teamCharacterBrilliant => 'Brilliant';
+
+  @override
+  String get teamTaskListing => 'Property listing';
+
+  @override
+  String get teamTaskSocialPost => 'Social post';
+
+  @override
+  String get teamTaskReelScript => 'Reel script';
+
+  @override
+  String get teamTaskFirstReply => 'First reply';
+
+  @override
+  String get teamTaskAfterVisit => 'After the viewing';
+
+  @override
+  String get teamTaskPriceRequest => 'Price enquiry';
+
+  @override
+  String get teamTaskVisitSheet => 'Viewing sheet';
+
+  @override
+  String get teamTaskPitch => '60-second pitch';
+
+  @override
+  String get teamTaskBuyerQuestions => 'Questions for the buyer';
 }

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' show Color;
 
-import 'package:casacrew_core/casacrew_core.dart';
 import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_graphics/casacrew_graphics.dart';
 import 'package:casacrew_home/src/presentation/tab_post/event/post_event.dart';

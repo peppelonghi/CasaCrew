@@ -1,0 +1,97 @@
+{
+  "@@locale": "it",
+  "crewTitle": "La tua squadra",
+  "crewLoadError": "Non riesco a caricare la squadra.",
+  "crewEditMember": "Modifica {name}",
+  "@crewEditMember": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "crewRoleMarketing": "Marketing",
+  "crewRoleClients": "Assistente clienti",
+  "crewRoleVisits": "Assistente visite",
+  "crewCharacterPrecise": "Preciso",
+  "crewCharacterEmpathetic": "Empatico",
+  "crewCharacterBrilliant": "Brillante",
+  "crewTaskListing": "Annuncio immobiliare",
+  "crewTaskSocialPost": "Post social",
+  "crewTaskReelScript": "Copione reel",
+  "crewTaskFirstReply": "Prima risposta",
+  "crewTaskAfterVisit": "Dopo la visita",
+  "crewTaskPriceRequest": "Richiesta sul prezzo",
+  "crewTaskVisitSheet": "Scheda visita",
+  "crewTaskPitch": "Presentazione in 60 secondi",
+  "crewTaskBuyerQuestions": "Domande per l’acquirente",
+  "crewTaskWith": "Con {name} · {role}",
+  "@crewTaskWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "crewTaskProperty": "Immobile",
+  "crewTaskNoProperties": "Non hai ancora immobili. Aggiungine uno nello Studio e torna qui.",
+  "crewTaskPropertiesError": "Non riesco a caricare i tuoi immobili.",
+  "crewTaskClientName": "Nome del cliente",
+  "crewTaskClientHint": "Es. Sig.ra Russo",
+  "crewTaskClientMissing": "Scrivi il nome del cliente",
+  "crewTaskTone": "Tono · parte dal carattere di {name}",
+  "@crewTaskTone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "crewTaskGenerate": "Prepara il testo",
+  "crewTaskRegenerate": "Rigenera",
+  "crewTaskCopy": "Copia",
+  "crewTaskCopied": "Testo copiato",
+  "crewTaskText": "Testo",
+  "crewTaskFromTemplate": "Da modello · tono {tone}",
+  "@crewTaskFromTemplate": {
+    "placeholders": {
+      "tone": {
+        "type": "String"
+      }
+    }
+  },
+  "crewTaskFromAi": "AI · tono {tone}",
+  "@crewTaskFromAi": {
+    "placeholders": {
+      "tone": {
+        "type": "String"
+      }
+    }
+  },
+  "crewTaskEditable": "Puoi modificarlo qui",
+  "crewTaskError": "Non sono riuscito a preparare il testo.",
+  "crewMemberName": "Nome",
+  "crewMemberCharacter": "Carattere",
+  "crewMemberCharacterHint": "Decide il tono di partenza dei testi che prepari con {name}. Puoi sempre cambiarlo sul singolo testo.",
+  "@crewMemberCharacterHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "crewMemberSave": "Salva",
+  "crewMemberSaved": "Modifiche salvate",
+  "crewMemberNameMissing": "Il nome non può essere vuoto",
+  "crewMemberSaveError": "Non sono riuscito a salvare le modifiche.",
+  "crewBack": "Indietro",
+  "crewTaskSource": "Chi scrive il testo",
+  "crewTaskSourceTemplate": "Modello",
+  "crewTaskSourceAi": "AI",
+  "crewTaskSourceTemplateHint": "Testo immediato e gratuito, sempre uguale a parità di dati.",
+  "crewTaskSourceAiHint": "Lo scrive l’AI con il tono scelto: ci vuole qualche secondo.",
+  "crewTaskAiFallback": "L’AI non ha risposto: questo testo è da modello. Puoi riprovare con Rigenera."
+}

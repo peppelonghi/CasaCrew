@@ -6,16 +6,12 @@ import 'package:flutter/material.dart';
 import '../../event/recent_event.dart';
 import '../../uimodel/recent_state.dart';
 import '../../uimodel/recent_ui_models.dart';
-import '../sections/recent_featured_section.dart';
+import '../sections/recent_agenda_section.dart';
+import '../sections/recent_guide_section.dart';
 import '../sections/recent_header_section.dart';
-import '../sections/recent_other_works_section.dart';
-
-typedef RecentLayoutBuilder = Widget Function(
-  Widget header,
-  Widget sectionHeader,
-  Widget featured,
-  Widget? otherWorks,
-);
+import '../sections/recent_materials_section.dart';
+import '../sections/recent_team_section.dart';
+import '../sections/recent_works_section.dart';
 
 /// Shared viewport and section composition for both responsive layouts.
 class RecentContent extends StatelessWidget {
@@ -24,23 +20,19 @@ class RecentContent extends StatelessWidget {
     required this.data,
     required this.onIntent,
     required this.bottomInset,
-    required this.layoutBuilder,
+    required this.worksGridBuilder,
     this.isWide = false,
   });
 
   final RecentData data;
   final void Function(RecentIntent intent) onIntent;
   final double bottomInset;
-  final RecentLayoutBuilder layoutBuilder;
+  final RecentWorksGridBuilder worksGridBuilder;
   final bool isWide;
 
   @override
   Widget build(BuildContext context) {
     final l10n = HomeLocalizations.of(context)!;
-    final hasDrafts = data.featured != null;
-    final otherWorks = data.others.isEmpty
-        ? null
-        : RecentOtherWorksSection(works: data.othersUi, onIntent: onIntent);
     void openNewWork() => _showNewWorkChooser(context, onIntent);
 
     final sectionHeader = Padding(
@@ -51,13 +43,11 @@ class RecentContent extends StatelessWidget {
       child: Row(
         children: [
           Expanded(child: CrewText.titleLarge(l10n.recentWorkSection)),
-          if (hasDrafts)
-            CrewButton(
-              label: l10n.recentShowAll,
-              icon: Icons.arrow_forward_rounded,
-              style: CrewButtonStyle.text,
-              onPressed: () => onIntent(const RecentShowAllDraftsRequested()),
-            ),
+          CrewButton(
+            label: l10n.recentShowAll,
+            style: CrewButtonStyle.text,
+            onPressed: () => onIntent(const RecentShowAllDraftsRequested()),
+          ),
         ],
       ),
     );
@@ -74,40 +64,36 @@ class RecentContent extends StatelessWidget {
         ),
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 970),
+            constraints: const BoxConstraints(
+              maxWidth: CrewBreakpoints.contentMaxWidth,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                layoutBuilder(
-                  RecentHeaderSection(onNewWork: openNewWork, isWide: isWide),
-                  sectionHeader,
-                  RecentFeaturedSection(
-                    data: data,
-                    onIntent: onIntent,
-                    onNewWork: openNewWork,
-                  ),
-                  otherWorks,
+                RecentHeaderSection(onNewWork: openNewWork, isWide: isWide),
+                const SizedBox(height: CasacrewSpacing.kCasacrewSpacingL),
+                RecentAgendaSection(
+                  agenda: data.agenda,
+                  onIntent: onIntent,
+                  isWide: isWide,
                 ),
-                if (hasDrafts) ...[
-                  const SizedBox(height: CasacrewSpacing.kCasacrewSpacingL),
-                  CrewGlass(
-                    borderRadius: CasacrewRadius.brPanel,
-                    padding: const EdgeInsets.all(
-                      CasacrewSpacing.kCasacrewSpacingM,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.description_outlined,
-                          size: CasacrewIconSize.m,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                        const SizedBox(width: CasacrewSpacing.kCasacrewSpacingS),
-                        Expanded(child: CrewText.bodySmall(l10n.recentOfflineNote)),
-                      ],
-                    ),
-                  ),
-                ],
+                sectionHeader,
+                RecentWorksSection(
+                  data: data,
+                  onIntent: onIntent,
+                  gridBuilder: worksGridBuilder,
+                  wide: isWide,
+                ),
+                RecentTeamSection(
+                  team: data.team,
+                  onIntent: onIntent,
+                  isWide: isWide,
+                ),
+                RecentMaterialsSection(
+                  materials: data.materials,
+                  onIntent: onIntent,
+                ),
+                RecentGuideSection(onIntent: onIntent, isWide: isWide),
               ],
             ),
           ),
@@ -122,16 +108,19 @@ Future<void> _showNewWorkChooser(
   void Function(RecentIntent intent) onIntent,
 ) {
   Widget content(BuildContext ctx) => _NewWorkChooser(
-    onPick: (kind) {
+    onPickKind: (kind) {
       Navigator.of(ctx).pop();
       onIntent(RecentNewWorkRequested(kind: kind));
+    },
+    onPickTeamActivity: () {
+      Navigator.of(ctx).pop();
+      onIntent(const RecentNewTeamActivityRequested());
     },
   );
   if (MediaQuery.sizeOf(context).width < CrewBreakpoints.compactMax) {
     return showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
-      backgroundColor: CrewPalette.transparent,
       builder: content,
     );
   }
@@ -150,9 +139,13 @@ Future<void> _showNewWorkChooser(
 }
 
 class _NewWorkChooser extends StatelessWidget {
-  const _NewWorkChooser({required this.onPick});
+  const _NewWorkChooser({
+    required this.onPickKind,
+    required this.onPickTeamActivity,
+  });
 
-  final ValueChanged<DraftKind> onPick;
+  final ValueChanged<DraftKind> onPickKind;
+  final VoidCallback onPickTeamActivity;
 
   @override
   Widget build(BuildContext context) {
@@ -166,39 +159,30 @@ class _NewWorkChooser extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      CrewText.titleMedium(l10n.recentNewWorkModalTitle),
-                      const SizedBox(height: CasacrewSpacing.kCasacrewSpacingXS),
-                      CrewText.bodySmall(l10n.recentNewWorkModalSubtitle),
-                    ],
-                  ),
-                ),
-                CrewIconButton(
-                  icon: Icons.close,
-                  semanticLabel: MaterialLocalizations.of(
-                    context,
-                  ).closeButtonTooltip,
-                  size: 36,
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
+            CrewText.titleMedium(l10n.recentNewWorkModalTitle),
+            const SizedBox(height: CasacrewSpacing.kCasacrewSpacingXS),
+            CrewText.bodySmall(l10n.recentNewWorkModalSubtitle),
             const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
-            CrewListRow(
-              leading: const Icon(Icons.photo_outlined),
-              title: l10n.recentNewWorkProperty,
-              onTap: () => onPick(DraftKind.property),
-            ),
+            for (final kind in DraftKind.values) ...[
+              if (kind != DraftKind.values.first)
+                const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
+              CrewListRow(
+                leading: Icon(kind.newWorkIcon),
+                title: kind.newWorkLabel.asText(context),
+                onTap: () => onPickKind(kind),
+              ),
+            ],
             const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
             CrewListRow(
-              leading: const Icon(Icons.edit_note_outlined),
-              title: l10n.recentNewWorkTopic,
-              onTap: () => onPick(DraftKind.topic),
+              leading: const Icon(Icons.group_outlined),
+              title: l10n.recentNewWorkTeamActivity,
+              onTap: onPickTeamActivity,
+            ),
+            const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
+            CrewButton(
+              label: l10n.studioDownloadCancel,
+              style: CrewButtonStyle.text,
+              onPressed: () => Navigator.of(context).pop(),
             ),
           ],
         ),

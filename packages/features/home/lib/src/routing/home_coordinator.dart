@@ -7,5 +7,10 @@ abstract class HomeCoordinator {
   GraphNode getSigninDestination();
   GraphNode getProfileDestination();
   GraphNode getDebugDestination();
+  /// Un'attività con un membro della squadra. Argomenti: `TeamTaskArgs`.
+  GraphNode getCrewTaskDestination();
+
+  /// La modifica di un membro della squadra. Argomenti: `TeamMemberArgs`.
+  GraphNode getCrewMemberEditDestination();
   // MASON: coordinator-destinations (home)
 }

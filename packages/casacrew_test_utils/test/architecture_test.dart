@@ -25,11 +25,17 @@ Iterable<Directory> _featurePackages() => _features.existsSync()
     ? _features.listSync().whereType<Directory>()
     : const [];
 
-/// Valori di stile scritti a mano: nelle feature si usano token e componenti
-/// del design system (casacrew_design_system).
+/// Valori di stile o di layout scritti a mano: nelle feature si usano token e
+/// componenti del design system (casacrew_design_system). Comprende misure
+/// fisse (`width:`, `height:`, `size:`), vincoli (`BoxConstraints(maxWidth: …)`),
+/// `Size(…)` e costanti numeriche locali (`static const double x = 12`).
 final _hardcodedStyle = RegExp(
   r'Color\(0x|Colors\.|EdgeInsets\.\w+\(\s*\d|fontSize:\s*\d|'
-  r'BorderRadius\.circular\(\s*\d|SizedBox\(\s*(width|height):\s*\d',
+  r'BorderRadius\.circular\(\s*\d|SizedBox\(\s*(width|height):\s*\d|'
+  r'\b(width|height|size):\s*\d|'
+  r'\b(min|max)(Width|Height):\s*\d|'
+  r'\bSize\(\s*\d|'
+  r'static\s+const\s+double\s+\w+\s*=\s*\d',
 );
 
 void main() {

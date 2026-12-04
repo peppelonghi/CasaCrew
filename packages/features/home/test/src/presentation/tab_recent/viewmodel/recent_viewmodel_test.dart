@@ -10,6 +10,26 @@ import 'package:casacrew_test_utils/casacrew_test_utils.dart';
 
 class MockDraftRepository extends Mock implements DraftRepository {}
 
+class MockCrewRepository extends Mock implements CrewRepository {}
+
+const _defaultMembers = [
+  CrewMember(
+    role: CrewRole.marketing,
+    name: 'Mia',
+    character: Character.brilliant,
+  ),
+  CrewMember(
+    role: CrewRole.clients,
+    name: 'Leo',
+    character: Character.empathetic,
+  ),
+  CrewMember(
+    role: CrewRole.visits,
+    name: 'Nico',
+    character: Character.precise,
+  ),
+];
+
 Draft _draft(String id) => Draft(
   id: id,
   caption: 'Bozza $id',
@@ -21,13 +41,17 @@ Draft _draft(String id) => Draft(
 class RecentViewModelTest extends ViewModelTest<RecentViewModel> {
   late MockConnectivityService connectivity;
   late MockDraftRepository draftRepository;
+  late MockCrewRepository crewRepository;
   late StreamController<Result<List<Draft>>> draftsController;
+  late StreamController<Result<List<CrewMember>>> crewController;
 
   @override
   void setUpEach() {
     connectivity = MockConnectivityService();
     draftRepository = MockDraftRepository();
+    crewRepository = MockCrewRepository();
     draftsController = StreamController<Result<List<Draft>>>.broadcast();
+    crewController = StreamController<Result<List<CrewMember>>>.broadcast();
     when(() => connectivity.hasConnection()).thenAnswer((_) async => true);
     when(
       () => draftRepository.watchAll(),
@@ -35,11 +59,14 @@ class RecentViewModelTest extends ViewModelTest<RecentViewModel> {
     when(
       () => draftRepository.refresh(),
     ).thenAnswer((_) async => const Success(null));
+    when(
+      () => crewRepository.watchAll(),
+    ).thenAnswer((_) => crewController.stream);
   }
 
   @override
   RecentViewModel createViewModel() =>
-      RecentViewModel(connectivity, draftRepository);
+      RecentViewModel(connectivity, draftRepository, crewRepository);
 
   List<Object?> _listen() {
     final emitted = <Object?>[];
@@ -57,7 +84,16 @@ class RecentViewModelTest extends ViewModelTest<RecentViewModel> {
 
         expect(vm.state.isLoading, isFalse);
         expect(vm.state.error, isNull);
-        expect(vm.state.data?.status, RecentStatus.loading);
+        expect(vm.state.data?.works.status, RecentStatus.loading);
+        expect(vm.state.data?.agenda.status, RecentAgendaStatus.disconnected);
+        expect(vm.state.data?.team.status, RecentSectionStatus.loading);
+        expect(vm.state.data?.materials.status, RecentSectionStatus.empty);
+
+        crewController.add(const Success(_defaultMembers));
+        await pump();
+
+        expect(vm.state.data?.team.status, RecentSectionStatus.loaded);
+        expect(vm.state.data?.team.agents, hasLength(3));
       },
     );
 
@@ -66,9 +102,9 @@ class RecentViewModelTest extends ViewModelTest<RecentViewModel> {
       draftsController.add(const Success([]));
       await pump();
 
-      expect(vm.state.data?.status, RecentStatus.empty);
-      expect(vm.state.data?.featured, isNull);
-      expect(vm.state.data?.others, isEmpty);
+      expect(vm.state.data?.works.status, RecentStatus.empty);
+      expect(vm.state.data?.works.featured, isNull);
+      expect(vm.state.data?.works.others, isEmpty);
     });
 
     test('InitRecent features the first draft and limits the rest', () async {
@@ -77,10 +113,10 @@ class RecentViewModelTest extends ViewModelTest<RecentViewModel> {
       draftsController.add(Success(drafts));
       await pump();
 
-      expect(vm.state.data?.status, RecentStatus.list);
-      expect(vm.state.data?.featured, drafts.first);
+      expect(vm.state.data?.works.status, RecentStatus.list);
+      expect(vm.state.data?.works.featured, drafts.first);
       expect(
-        vm.state.data?.others,
+        vm.state.data?.works.others,
         drafts.sublist(1, RecentViewModel.recentLimit),
       );
     });
@@ -90,7 +126,7 @@ class RecentViewModelTest extends ViewModelTest<RecentViewModel> {
       draftsController.add(const Failure(GenericError('errore')));
       await pump();
 
-      expect(vm.state.data?.status, RecentStatus.error);
+      expect(vm.state.data?.works.status, RecentStatus.error);
     });
 
     test('RecentRefreshRequested refreshes the repository', () async {
@@ -101,16 +137,19 @@ class RecentViewModelTest extends ViewModelTest<RecentViewModel> {
       verify(() => draftRepository.refresh()).called(1);
     });
 
-    test('RecentRefreshRequested sets error on failure without drafts', () async {
-      when(
-        () => draftRepository.refresh(),
-      ).thenAnswer((_) async => const Failure(GenericError('errore')));
-      await pump();
-      vm.dispatch(const RecentRefreshRequested());
-      await pump();
+    test(
+      'RecentRefreshRequested sets error on failure without drafts',
+      () async {
+        when(
+          () => draftRepository.refresh(),
+        ).thenAnswer((_) async => const Failure(GenericError('errore')));
+        await pump();
+        vm.dispatch(const RecentRefreshRequested());
+        await pump();
 
-      expect(vm.state.data?.status, RecentStatus.error);
-    });
+        expect(vm.state.data?.works.status, RecentStatus.error);
+      },
+    );
 
     test('RecentNewWorkRequested opens an empty Studio', () async {
       await pump();
@@ -124,7 +163,7 @@ class RecentViewModelTest extends ViewModelTest<RecentViewModel> {
       expect((effect.extra as StudioDraftArgs).draft, isNull);
     });
 
-    test('RecentDraftResumeRequested opens the saved draft in Studio', () async {
+    test('RecentDraftResumeRequested opens the draft detail screen', () async {
       await pump();
       final emitted = _listen();
       final draft = _draft('d1');
@@ -133,27 +172,30 @@ class RecentViewModelTest extends ViewModelTest<RecentViewModel> {
       await pump();
 
       final effect = emitted.whereType<NavigationEffect>().single;
-      expect(effect.node, HomeRoutingModule.studioNode);
+      expect(effect.node, HomeRoutingModule.draftDetailNode);
       expect((effect.extra as StudioDraftArgs).draft, draft);
     });
 
-    test('RecentDraftResumeRequested opens social content in Post', () async {
-      await pump();
-      final emitted = _listen();
-      const draft = Draft(
-        id: 'topic-1',
-        caption: 'Social caption',
-        format: DraftFormat.vertical,
-        subject: TopicSubject(title: 'Advice'),
-      );
+    test(
+      'RecentDraftResumeRequested opens social content in the detail too',
+      () async {
+        await pump();
+        final emitted = _listen();
+        const draft = Draft(
+          id: 'topic-1',
+          caption: 'Social caption',
+          format: DraftFormat.vertical,
+          subject: TopicSubject(title: 'Advice'),
+        );
 
-      vm.dispatch(const RecentDraftResumeRequested(draft));
-      await pump();
+        vm.dispatch(const RecentDraftResumeRequested(draft));
+        await pump();
 
-      final effect = emitted.whereType<NavigationEffect>().single;
-      expect(effect.node, HomeRoutingModule.postNode);
-      expect((effect.extra as StudioDraftArgs).draft, same(draft));
-    });
+        final effect = emitted.whereType<NavigationEffect>().single;
+        expect(effect.node, HomeRoutingModule.draftDetailNode);
+        expect((effect.extra as StudioDraftArgs).draft, same(draft));
+      },
+    );
 
     test('RecentShowAllDraftsRequested opens the Drafts tab', () async {
       await pump();
@@ -166,6 +208,70 @@ class RecentViewModelTest extends ViewModelTest<RecentViewModel> {
       expect(effect.node, HomeRoutingModule.draftNode);
     });
 
+    test('RecentWorksRetryRequested retries refreshing drafts', () async {
+      await pump();
+      vm.dispatch(const RecentWorksRetryRequested());
+      await pump();
+
+      verify(() => draftRepository.refresh()).called(1);
+    });
+
+    test('RecentNewTeamActivityRequested opens the Team tab', () async {
+      await pump();
+      final emitted = _listen();
+
+      vm.dispatch(const RecentNewTeamActivityRequested());
+      await pump();
+
+      final effect = emitted.whereType<NavigationEffect>().single;
+      expect(effect.node, HomeRoutingModule.teamNode);
+    });
+
+    test('RecentManageTeamRequested opens the Team tab', () async {
+      await pump();
+      final emitted = _listen();
+
+      vm.dispatch(const RecentManageTeamRequested());
+      await pump();
+
+      final effect = emitted.whereType<NavigationEffect>().single;
+      expect(effect.node, HomeRoutingModule.teamNode);
+    });
+
+    test('RecentAgentSelected opens the Team tab', () async {
+      await pump();
+      final emitted = _listen();
+
+      vm.dispatch(const RecentAgentSelected('mia'));
+      await pump();
+
+      final effect = emitted.whereType<NavigationEffect>().single;
+      expect(effect.node, HomeRoutingModule.teamNode);
+    });
+
+    test('RecentAgendaRetryRequested reloads the agenda section', () async {
+      await pump();
+      vm.dispatch(const RecentAgendaRetryRequested());
+      await pump();
+
+      expect(vm.state.data?.agenda.status, RecentAgendaStatus.disconnected);
+    });
+
+    test('RecentTeamRetryRequested reloads the team agents section', () async {
+      await pump();
+      crewController.add(const Failure(GenericError('errore')));
+      await pump();
+      expect(vm.state.data?.team.status, RecentSectionStatus.error);
+
+      vm.dispatch(const RecentTeamRetryRequested());
+      await pump();
+      expect(vm.state.data?.team.status, RecentSectionStatus.loading);
+
+      crewController.add(const Success(_defaultMembers));
+      await pump();
+      expect(vm.state.data?.team.status, RecentSectionStatus.loaded);
+      expect(vm.state.data?.team.agents, hasLength(3));
+    });
   }
 }
 

@@ -5,7 +5,7 @@ Ti occupi della UI di casacrew: schermate, componenti del design system, token, 
 
 Memoria: prima di iniziare leggi `docs/agents/memory/designer.md`. Sono le lezioni delle volte precedenti e valgono come regole del progetto; se una contrasta con `AGENTS.md` o con la specifica, segnalalo invece di sceglierne una.
 
-Usa le istruzioni di `AGENTS.md` dal contesto. Evita di aprire `AGENTS.md`, `README.md` o feature di esempio. Leggi solo `docs/specs/<feature>.md`, i file pertinenti in `files` nel blocco YAML ricevuto, `docs/DESIGN_SYSTEM.md` se presente e il barrel `packages/casacrew_design_system/lib/casacrew_design_system.dart`. Se una scelta visiva non è ricavabile da queste fonti, segnalala prima di introdurla.
+Usa le istruzioni di `AGENTS.md` dal contesto. Evita di aprire `AGENTS.md`, `README.md` o feature di esempio. Leggi solo `docs/specs/<feature>.md`, i file pertinenti in `files` nel blocco YAML ricevuto, `docs/DESIGN_SYSTEM.md` se presente e il barrel `packages/casacrew_design_system/lib/casacrew_design_system.dart`. Il riferimento visivo è il canvas Claude Design "Casa Crew Glass · Design system" (file `project/<Schermata>.dc.html` e `project/crew.css`): leggi la schermata e i componenti che stai implementando. I mockup HTML dentro `packages/features/*/` possono essere versioni superate: non usarli come riferimento. Se una scelta visiva non è ricavabile da queste fonti, segnalala prima di introdurla.
 
 Sei il ruolo che implementa schermate, componenti del design system e traduzioni. Parti dagli stub creati da `./generate`.
 
@@ -19,7 +19,8 @@ token o componente condiviso andrebbe aggiornato.
 Dove lavori:
 - Design system: `packages/casacrew_design_system/`. Token in `lib/src/tokens/` (spacing, radius, elevation, border width, icon size, blur), tema in `lib/src/theme/app_theme.dart`, componenti per livello in `lib/src/atomic/`, `particles/`, `molecules/`, `components/`.
 - Schermate: `packages/features/<feature>/lib/src/presentation/<schermata>/screen/`. Lo stato sta in `uimodel/`, gli intent in `event/`.
-- Testi: `lib/l10n/app_it.arb` e `app_en.arb` della feature. Ogni testo nuovo va in entrambe le lingue.
+- Testi: `lib/l10n/app_it.arb` e `app_en.arb` della feature. Ogni testo nuovo va in entrambe le lingue; dopo averli modificati rigenera con `flutter gen-l10n` nel package della feature.
+- Check prima di chiudere: `flutter test` nella feature, `cd packages/casacrew_test_utils && flutter test` e `flutter analyze` dalla root.
 
 
 Regole:

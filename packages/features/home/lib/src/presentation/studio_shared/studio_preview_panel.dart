@@ -88,7 +88,7 @@ class StudioPreviewPanel extends StatelessWidget {
                 CrewIconButton(
                   icon: Icons.open_in_full_rounded,
                   semanticLabel: l10n.studioPreviewExpandAction,
-                  size: 36,
+                  size: CrewIconButton.compactSize,
                   onPressed: () => _showExpandedPreview(
                     context,
                     spec: spec,
@@ -261,7 +261,7 @@ class StudioPreviewPanel extends StatelessWidget {
         backgroundColor: CrewPalette.transparent,
         insetPadding: const EdgeInsets.all(CasacrewSpacing.kCasacrewSpacingL),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
+          constraints: const BoxConstraints(maxWidth: CrewBreakpoints.previewMaxWidth),
           child: content(ctx),
         ),
       ),
@@ -311,7 +311,7 @@ class _ExpandedPreviewSheet extends StatelessWidget {
                     semanticLabel: MaterialLocalizations.of(
                       context,
                     ).closeButtonTooltip,
-                    size: 36,
+                    size: CrewIconButton.compactSize,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],

@@ -25,6 +25,7 @@ grafi di navigazione indipendenti dal router + coordinator per feature
 | Design system: componenti, colori, tipografia | [`packages/casacrew_design_system/docs/design-system.md`](packages/casacrew_design_system/docs/design-system.md) |
 | Login con Google e inviti | [`packages/features/sign_in/README.md`](packages/features/sign_in/README.md) |
 | Home e Studio grafiche (stato rispetto alla vecchia app) | [`packages/features/home/README.md`](packages/features/home/README.md) |
+| Team: squadra, attività, scrittura dei testi | [`packages/features/crew/README.md`](packages/features/crew/README.md) |
 | Grafiche: template, anteprima, export | [`packages/casacrew_graphics/README.md`](packages/casacrew_graphics/README.md) |
 | Agenti AI, ruoli, test | [`AGENTS.md`](AGENTS.md), [`docs/agents/`](docs/agents/) |
 | Specifiche delle feature | [`docs/specs/`](docs/specs/) |
@@ -55,6 +56,7 @@ casacrew/
         ├── splash/
         ├── sign_in/              # invito + Google
         ├── home/
+        ├── crew/                 # attività e modifica membro del Team
         └── debug/
 ```
 

@@ -150,8 +150,14 @@ class _StudioPropertySectionState extends State<StudioPropertySection> {
           const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
           CrewFilterChips<PostKind>(
             options: [
-              for (final kind in PostKind.values)
-                CrewOptionItem(value: kind, label: kind.label(l10n)),
+              for (final kind
+                  in d.contract == ListingContract.rent
+                      ? const [PostKind.newListing, PostKind.sold]
+                      : PostKind.values)
+                CrewOptionItem(
+                  value: kind,
+                  label: kind.label(l10n, contract: d.contract),
+                ),
             ],
             selected: {d.postKind},
             onToggle: (kind) =>

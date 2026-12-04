@@ -166,7 +166,8 @@ class DraftDetailViewModel
           ),
         );
         _emitSnackBar(
-          (l10n) => error.message ?? l10n.studioExportError,
+          (l10n) =>
+              error.message.isNotEmpty ? error.message : l10n.studioExportError,
           style: SnackBarStyle.error,
         );
     }
@@ -193,7 +194,8 @@ class DraftDetailViewModel
         emitEvent(NavigationEffect.pop());
       case Failure(:final error):
         _emitSnackBar(
-          (l10n) => error.message ?? l10n.bozzeErrorMessage,
+          (l10n) =>
+              error.message.isNotEmpty ? error.message : l10n.bozzeErrorMessage,
           style: SnackBarStyle.error,
         );
     }

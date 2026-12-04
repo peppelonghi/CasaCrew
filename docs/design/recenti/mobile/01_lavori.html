@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="it"><head><style>.sc-placeholder{background:color-mix(in srgb,currentColor 8%,transparent);border:1px solid color-mix(in srgb,currentColor 50%,transparent);border-radius:2px;box-sizing:border-box;overflow:hidden}@keyframes sc-shine{0%{background-position:100% 50%}100%{background-position:0% 50%}}html.sc-dc-streaming .sc-placeholder,html.sc-dc-streaming .sc-interp.sc-missing{position:relative;background:color-mix(in srgb,currentColor 5%,transparent);border-color:transparent}html.sc-dc-streaming .sc-placeholder::before,html.sc-dc-streaming .sc-interp.sc-missing::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(217,119,87,0) 25%,rgba(247,225,211,.95) 37%,rgba(217,119,87,0) 63%);background-size:400% 100%;animation:sc-shine 1.4s ease infinite}html.sc-dc-streaming .sc-placeholder:nth-child(n+9 of .sc-placeholder)::before,html.sc-dc-streaming .sc-interp.sc-missing:nth-child(n+9 of .sc-interp.sc-missing)::before{animation:none;background:color-mix(in srgb,currentColor 8%,transparent)}.sc-placeholder-error{padding:4px 8px;font:11px/1.4 ui-monospace,monospace;color:color-mix(in srgb,currentColor 70%,transparent);word-break:break-word}.sc-interp.sc-missing{display:inline-block;width:2em;height:1em;overflow:hidden;vertical-align:text-bottom;background:rgba(255,255,255,.3);border:1px solid rgba(0,0,0,.5);border-radius:2px;box-sizing:border-box;color:transparent;user-select:none}.sc-interp.sc-unresolved{font-family:ui-monospace,monospace;font-size:.85em;color:color-mix(in srgb,currentColor 50%,transparent);background:color-mix(in srgb,currentColor 10%,transparent);border-radius:3px;padding:0 3px}.sc-host.sc-has-error{position:relative}.sc-logic-error{position:absolute;top:8px;left:8px;z-index:2147483647;max-width:60ch;padding:6px 10px;background:#b00020;color:#fff;font:12px/1.4 ui-monospace,monospace;border-radius:4px;white-space:pre-wrap;pointer-events:none}@media print{@page{margin: 0.5cm;}figure,table{break-inside: avoid;}#dc-root,#dc-root > .sc-host{height: auto;}*,*::before,*::after{print-color-adjust: exact;-webkit-print-color-adjust: exact;backdrop-filter: none !important;-webkit-backdrop-filter: none !important;animation-delay: -99s !important;animation-duration: .001s !important;animation-iteration-count: 1 !important;animation-fill-mode: both !important;animation-play-state: running !important;transition-duration: 0s !important;}}</style>
+<meta charset="utf-8">
+<title>Recenti · 1 · lavori presenti</title>
+<style>x-dc{display:none!important}</style>
+<style>
+/* Casa Crew Glass · stili condivisi di componenti e schermate */
+button,input,textarea{font-family:inherit}
+code{font-family:'JetBrains Mono',ui-monospace,monospace}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.03) 50%,rgba(255,255,255,.06)),rgba(24,29,39,.42);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 14px 38px rgba(0,0,0,.24);backdrop-filter:blur(24px) saturate(165%);-webkit-backdrop-filter:blur(24px) saturate(165%)}
+.menu{background:linear-gradient(125deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 46%,rgba(255,255,255,.05)),rgba(24,29,39,.76);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 1px rgba(255,255,255,.15),0 24px 64px rgba(0,0,0,.4);backdrop-filter:blur(28px) saturate(170%);-webkit-backdrop-filter:blur(28px) saturate(170%)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.col{display:flex;flex-direction:column;gap:3px;min-width:0}
+.t{font-size:16px;line-height:24px;font-weight:600}
+.s{font-size:12px;line-height:16px;letter-spacing:.2px;color:#AEB3C1}
+.b{font-size:14px;line-height:20px;color:#D7DAE3}
+.cap{font-size:12px;font-weight:500;color:#AEB3C1}
+.btn{height:44px;padding:0 20px;border-radius:999px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;line-height:20px;color:#F5F6F9;cursor:pointer;background:transparent}
+.pri{background:#0066FF;color:#FFFFFF;border-color:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 20px rgba(0,102,255,.30)}
+.lg{height:52px;padding:0 28px;font-size:16px}
+.sc{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.18)}
+.tx{color:#8AB4FF;padding:0 14px}
+.dg{border-color:rgba(255,138,138,.6);color:#FF9C9C}
+.btn[disabled]{background:rgba(255,255,255,.07);color:#8D93A3;box-shadow:none;border-color:rgba(255,255,255,.08);cursor:default}
+.ib{width:44px;height:44px;flex-shrink:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#F5F6F9;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);cursor:pointer}
+.chip{height:36px;padding:0 14px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:#E3E6EE;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);cursor:pointer}
+.chip.on{background:rgba(0,102,255,.30);border-color:rgba(138,180,255,.6);color:#D6E4FF}
+.seg{display:flex;padding:4px;gap:4px;border-radius:999px;background:rgba(10,13,20,.55);border:1px solid rgba(255,255,255,.12)}
+.seg button{flex:1;height:40px;border-radius:999px;border:1px solid transparent;background:transparent;color:#C3C8D4;font-size:13px;font-weight:500;cursor:pointer;padding:0 6px}
+.seg button.on{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.18);color:#FFFFFF;font-weight:600}
+.st{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid}
+.st i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.ok{color:#9BE3B8;background:rgba(46,160,100,.16);border-color:rgba(155,227,184,.28)}
+.wa{color:#FFD48A;background:rgba(227,164,59,.16);border-color:rgba(255,212,138,.28)}
+.in{color:#A9CBFF;background:rgba(0,102,255,.18);border-color:rgba(169,203,255,.3)}
+.ne{color:#CDD1DB;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+.er{color:#FFB0B0;background:rgba(229,37,41,.18);border-color:rgba(255,176,176,.3)}
+.av{width:40px;height:40px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#D6E4FF;background:rgba(0,102,255,.28);border:1px solid rgba(138,180,255,.4)}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#E3E6EE}
+.fld .box{position:relative;display:flex}
+.fld input,.fld textarea{width:100%;box-sizing:border-box;height:48px;padding:0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.20);background:rgba(10,13,20,.55);color:#F5F6F9;font-size:16px}
+.fld textarea{height:88px;padding:12px 14px;resize:none;line-height:22px}
+.fld .tr{position:absolute;right:13px;top:14px;color:#AEB3C1}
+.fld small{font-size:12px;font-weight:400;color:#AEB3C1}
+.foc input{border:2px solid #8AB4FF;box-shadow:0 0 0 4px rgba(138,180,255,.18)}
+.err input{border:2px solid #FF9C9C}.err small{color:#FF9C9C}
+.dis{color:#8D93A3}.dis input{color:#8D93A3;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)}
+.line{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.line+.line{border-top:1px solid rgba(255,255,255,.10)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.10);font-size:14px}
+.kv span:first-child{color:#AEB3C1}.kv span:last-child{font-variant-numeric:tabular-nums}
+.nav{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:56px;border-radius:999px;font-size:11px;font-weight:500;color:#D1D5DF}
+.nav.on{color:#8AB4FF;background:rgba(255,255,255,.14);font-weight:700}
+.drw{display:flex;align-items:center;gap:12px;height:46px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:500;color:#D1D5DF;border:1px solid transparent}
+.drw.on{color:#8AB4FF;background:rgba(138,180,255,.14);border-color:rgba(138,180,255,.28);font-weight:700}
+.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+/* Schermate e componenti condivisi */
+body{margin:0;background:#14161B}
+a{color:#8AB4FF;text-decoration:none}a:hover{color:#B4CEFF}
+.screen{width:390px;height:844px;box-sizing:border-box;padding:40px 20px 24px;overflow:hidden;display:flex;flex-direction:column;gap:28px;color:#F5F6F9;font-family:Inter,system-ui,sans-serif;background-color:#14161B;background-image:radial-gradient(circle at 88% 6%,rgba(0,102,255,.34),transparent 52%),radial-gradient(circle at 4% 100%,rgba(179,43,69,.26),transparent 48%)}
+.panel{border-radius:22px;padding:20px 16px;display:flex;flex-direction:column;gap:14px}
+.brand{font-size:12px;line-height:16px;font-weight:700;letter-spacing:2.9px;color:#C3C8D4}
+.h-lg{margin:8px 0 0;font-size:32px;line-height:40px;font-weight:700;letter-spacing:-.8px}
+.block{width:100%}
+a.btn{box-sizing:border-box}
+.fld label{cursor:text}
+.fld .box input.has-tr{padding-right:50px}
+.fld .reveal{position:absolute;right:2px;top:2px;width:44px;height:44px;padding:0;border:0;background:transparent;color:#AEB3C1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.check{display:flex;align-items:center;gap:12px;min-height:44px;font-size:13px;line-height:18px;color:#D7DAE3}
+.check input{width:22px;height:22px;margin:0;flex-shrink:0;accent-color:#0066FF}
+/* Studio grafiche */
+.screen.long{height:2440px;padding:24px 16px;gap:16px}
+.eyebrow{font-size:11px;line-height:16px;font-weight:600;letter-spacing:1.2px;color:#AEB3C1}
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
+.swrow{display:flex;align-items:center;gap:12px;min-height:48px;font-size:14px;line-height:20px;color:#F5F6F9}
+.swrow span{flex:1}
+.sw{width:52px;height:44px;flex-shrink:0;padding:0;border:0;background:transparent;display:flex;align-items:center;cursor:pointer}
+.sw i{position:relative;width:52px;height:32px;box-sizing:border-box;border-radius:999px;background:rgba(10,13,20,.55);border:2px solid #8D93A3}
+.sw i::after{content:"";position:absolute;top:6px;left:6px;width:16px;height:16px;border-radius:50%;background:#C3C8D4}
+.sw[aria-checked="true"] i{background:#0066FF;border-color:#0066FF}
+.sw[aria-checked="true"] i::after{top:2px;left:22px;width:24px;height:24px;background:#FFFFFF}
+.upload{display:flex;align-items:center;gap:12px;width:100%;min-height:88px;padding:16px;text-align:left;border:1px dashed rgba(255,255,255,.28);border-radius:14px;background:rgba(255,255,255,.04);color:#AEB3C1;cursor:pointer}
+.upload .t{color:#F5F6F9}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:300px;padding:24px 16px;text-align:center;border:1px dashed rgba(255,255,255,.26);border-radius:14px;background:rgba(10,13,20,.4);color:#AEB3C1}
+.empty .t{color:#F5F6F9}
+/* Template e firma */
+.carousel{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.tcard{position:relative;flex:0 0 184px;display:flex;flex-direction:column;gap:8px;padding:0 14px 16px;text-align:left;border:1px solid rgba(255,255,255,.18);border-radius:22px;background:rgba(255,255,255,.05);color:#F5F6F9;cursor:pointer;font-family:inherit}
+.tcard[aria-checked="true"]{border-color:#8AB4FF}
+.tcard .thumb{display:block;width:108px;align-self:center}
+.tcard .badge{position:absolute;top:14px;right:10px;background:#1D2B27}
+.slider{display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:20px;color:#F5F6F9}
+.slider input{width:100%;height:44px;margin:0;accent-color:#0066FF}
+.fld select{width:100%;box-sizing:border-box;height:48px;padding:0 44px 0 14px;border-radius:14px;border:1px solid rgba(255,255,255,.20);background:rgba(10,13,20,.55);color:#F5F6F9;font:400 16px Inter,system-ui,sans-serif;appearance:none;-webkit-appearance:none}
+.fld select option{background:#272D37;color:#F5F6F9}
+.artboard{width:100%;max-width:326px;align-self:center;border-radius:14px;overflow:hidden}
+/* Bottom sheet social */
+.shot{width:220px;align-self:center;border-radius:14px;overflow:hidden}
+.note{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:14px;border:1px solid rgba(255,212,138,.28);background:rgba(227,164,59,.16)}
+.note .t{color:#FFD48A}
+.warn{margin:0;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);font-size:13px;line-height:18px;color:#D7DAE3}
+.fld textarea.tall{height:220px}
+.sheet-screen{position:relative;padding:24px 16px}
+.veil{position:absolute;inset:0;background:rgba(5,7,12,.62)}
+.sheet-host{position:absolute;left:0;right:0;bottom:0}
+.sheet{height:780px;box-sizing:border-box;border-radius:28px 28px 0 0;border-bottom:0;display:flex;flex-direction:column;color:#F5F6F9}
+.sheet>x-dc-import,.sheet>div{flex-shrink:0}
+.grab{width:36px;height:4px;margin:10px auto 8px;flex-shrink:0;border-radius:999px;background:rgba(255,255,255,.36)}
+.sheet>header{padding:0 16px 12px;flex-shrink:0}
+.sheet>.sheet-body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:12px 16px 20px;border-top:1px solid rgba(255,255,255,.12)}
+.sheet-body>*{flex-shrink:0}
+.sheet-foot{padding:12px 16px 24px;border-top:1px solid rgba(255,255,255,.12);background:rgba(24,29,39,.9)}
+.sheet .shot{width:160px}
+.social-preview,.social-form{display:flex;flex-direction:column;gap:14px}
+.social-preview .s{text-align:center}
+.desk{width:1280px;height:800px;display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif;background-color:#07090D;background-image:radial-gradient(circle at 88% 6%,rgba(0,102,255,.20),transparent 52%),radial-gradient(circle at 4% 100%,rgba(179,43,69,.16),transparent 48%)}
+.wdialog{width:920px;height:720px;box-sizing:border-box;border-radius:28px;display:flex;flex-direction:column;overflow:hidden;color:#F5F6F9}
+.wd-head{flex-shrink:0;padding:20px 24px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.wd-body{flex:1;min-height:0;display:grid;grid-template-columns:360px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.wd-side{padding:24px;border-right:1px solid rgba(255,255,255,.12)}
+.wdialog .social-preview .shot{width:100%}
+.wd-main{min-height:0;overflow-y:auto;padding:16px 24px 24px}
+.wd-foot{flex-shrink:0;display:flex;justify-content:flex-end;padding:14px 24px;border-top:1px solid rgba(255,255,255,.12)}
+/* Social e bozze */
+.drafts{display:flex;flex-direction:column;gap:12px}
+a.draft,a.draft:hover{display:flex;align-items:center;gap:14px;padding:12px;border-radius:22px;color:#F5F6F9}
+.draft-thumb{display:block;width:88px;flex-shrink:0;border-radius:10px;overflow:hidden}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:20px}
+.empty.state{min-height:160px}
+.conn{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.12)}
+.conn .st{margin-top:4px}
+/* Desktop (expanded) */
+.sidebar{width:232px;height:100%;box-sizing:border-box;border-radius:28px;padding:18px 10px;display:flex;flex-direction:column;gap:3px}
+.sidebar-title{font-size:20px;font-weight:700;letter-spacing:-.5px;padding:0 14px 10px}
+.screen.desk{width:1280px;height:800px;padding:24px;display:grid;grid-template-columns:232px minmax(0,1fr);gap:24px}
+.desk-main{display:flex;flex-direction:column;gap:24px;min-width:0}
+.desk-cols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+.drafts.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+.drafts.grid>.row,.drafts.grid>.drafts-state{grid-column:1/-1}
+/* Recenti */
+.screen.long.recent{min-height:844px;gap:24px}
+.block-group{display:flex;flex-direction:column;gap:12px}
+.new-work .btn{width:100%}
+.orb{width:46px;height:46px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:15px;background:rgba(0,102,255,.18);color:#8AB4FF}
+.agenda{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;padding:18px 16px;border-radius:22px}
+.agenda-body{flex:1;min-width:0}
+.agenda-label{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;line-height:16px;letter-spacing:.8px;color:#8AB4FF}
+.agenda-title{margin:0;font-size:18px;line-height:24px;font-weight:600}
+.agenda-actions{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%;box-sizing:border-box;padding-left:58px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.section-head h2{margin:0;font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.3px}
+.section-head a{display:flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;white-space:nowrap}
+.works-head{display:flex;flex-direction:column;gap:8px}
+.works,.mini-stack{display:flex;flex-direction:column;gap:12px}
+.featured{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;height:360px;flex-shrink:0;display:flex;flex-direction:column;justify-content:flex-end;border-radius:22px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(160deg,#343B47,#222731)}
+.featured-photo{position:absolute;inset:0;z-index:-2;display:flex;align-items:center;justify-content:center;padding-bottom:80px;color:#4A4742;font-size:14px;background:linear-gradient(180deg,#C9C6C1 62%,#8F8C87 62%)}
+.featured-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(10,14,21,.95),rgba(10,14,21,.55) 45%,rgba(10,14,21,.05) 75%)}
+.featured-top{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;gap:8px}
+.st.onimg{color:#FFFFFF;background:rgba(23,33,48,.78);border-color:rgba(255,255,255,.22)}
+.featured-body{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:20px 16px}
+.featured-body .s{color:#DDE1E8}
+.featured-title{margin:0;font-size:26px;line-height:32px;font-weight:600;letter-spacing:-.6px}
+.featured-body>:last-child{margin-top:8px}
+.mini{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;padding:14px;border-radius:22px;box-sizing:border-box}
+.mini-preview{height:120px;border-radius:14px;overflow:hidden}
+.mini-paper{height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:10px;background:#DDD6C8;color:#232633;overflow:hidden}
+.mini-paper small{font-size:7px;line-height:10px;font-weight:700;letter-spacing:.8px}
+.mini-paper strong{font-size:12px;line-height:14px}
+.mini-icon{height:100%;display:flex;align-items:center;justify-content:center;background:rgba(10,13,20,.55);color:#AEB3C1}
+.mini-link{display:flex;align-items:center;min-height:32px;font-size:14px;font-weight:600}
+.team{display:flex;flex-direction:column;gap:10px}
+a.person,a.person:hover{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:22px;color:#F5F6F9}
+.materials{display:flex;flex-direction:column;padding:4px 16px;border-radius:22px}
+a.material,a.material:hover{display:flex;align-items:center;gap:12px;min-height:60px;color:#AEB3C1}
+a.material+a.material,.materials>*+*{border-top:1px solid rgba(255,255,255,.12)}
+.guide{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;padding:18px 16px;border-radius:22px}
+.guide-body{flex:1;min-width:0}
+.guide-action{margin-left:60px}
+.create-menu{display:flex;flex-direction:column;gap:10px}
+a.create-row,a.create-row:hover{display:flex;align-items:center;gap:14px;min-height:60px;box-sizing:border-box;padding:0 16px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#F5F6F9;font-size:16px;font-weight:600}
+.create-row span{flex:1}
+.sheet.auto{height:auto;padding-bottom:12px}
+.small-dialog{width:480px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px;padding:24px;border-radius:28px;color:#F5F6F9}
+/* Recenti · expanded */
+.screen.desk.home{align-items:start}
+.side-hold{height:752px}
+.desk.home .desk-head{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.desk.home .desk-head>div:first-child{flex:1;min-width:0}
+.desk.home .new-work{width:180px;flex-shrink:0}
+.desk.home .agenda{flex-wrap:nowrap;align-items:center;gap:18px;padding:20px 24px}
+.desk.home .agenda-actions{flex-basis:auto;padding-left:0;flex-shrink:0}
+.desk.home .works-head{flex-direction:row;align-items:center;justify-content:space-between}
+.desk.home .works-filter{width:320px}
+.desk.home .works{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.desk.home .featured{height:100%;min-height:360px}
+.desk.home .mini-stack{gap:16px}
+.desk.home .team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.desk.home .guide{flex-wrap:nowrap;padding:20px 24px}
+.desk.home .guide-action{margin-left:0;flex-shrink:0}
+/* Team */
+.fld textarea.short{height:96px}
+.m-marketing{--mr:44,84,161;--ml:#AEC9FF}.m-clienti{--mr:192,29,25;--ml:#FFB6B1}.m-visite{--mr:101,19,14;--ml:#EDB1AA}
+.ident{position:relative;display:inline-flex;flex-shrink:0;width:56px;height:56px}
+.ident-mark{width:100%;height:100%;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#FFFFFF;background:rgba(var(--mr),.6);border:1px solid rgba(255,255,255,.24)}
+.ident i{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#14161B;border:1px solid rgba(255,255,255,.22);color:var(--ml)}
+.ident.md{width:44px;height:44px}.ident.md .ident-mark{font-size:15px}.ident.md i{width:20px;height:20px}
+.agent{display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:22px;box-sizing:border-box;background:linear-gradient(160deg,rgba(var(--mr),.26),rgba(var(--mr),.05) 55%),rgba(24,29,39,.42);border-color:rgba(var(--mr),.6)}
+.agent.off{opacity:.8;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 55%),rgba(24,29,39,.42);border-color:rgba(255,255,255,.14)}
+.agent-top{display:flex;align-items:center;justify-content:space-between}
+.agent-code{font-size:12px;line-height:16px;letter-spacing:1.6px;font-weight:600;color:var(--ml)}
+.agent-person{display:flex;align-items:center;gap:14px}
+.agent-name{margin:0;font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.3px}
+.agent-role{font-size:13px;line-height:18px;color:var(--ml)}
+.char-tag{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;color:var(--ml);background:rgba(var(--mr),.3);border:1px solid rgba(255,255,255,.16)}
+.agent-desc{margin:0}
+a.studio-link,a.studio-link:hover{display:flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:0 14px;border-radius:14px;background:rgba(var(--mr),.32);border:1px solid rgba(255,255,255,.2);color:#F5F6F9;font-size:14px;font-weight:600}
+a.studio-link span{flex:1}
+.task-list{display:flex;flex-direction:column;gap:8px}
+.task-list button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#E3E6EE;font-size:14px;line-height:20px;text-align:left;cursor:pointer}
+.task-list button[disabled]{color:#8D93A3;cursor:default}
+.agent-action{width:100%;box-sizing:border-box;margin-top:2px}
+.agents{display:flex;flex-direction:column;gap:16px}
+.team-title{display:flex;flex-direction:column;gap:6px}
+.team-title h2{margin:0;display:flex;align-items:center;gap:10px;font-size:22px;line-height:28px;font-weight:600;letter-spacing:-.3px}
+.team-title .count{min-width:26px;height:26px;box-sizing:border-box;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;background:rgba(255,255,255,.12);color:#D6E4FF}
+.eyebrow-s{font-size:11px;line-height:16px;letter-spacing:1.4px;font-weight:600;color:#8AB4FF}
+.quick{display:flex;flex-direction:column;gap:14px;padding:18px 16px;border-radius:22px;box-sizing:border-box}
+.quick-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.quick-head h2{margin:0;font-size:20px;line-height:26px;font-weight:600;letter-spacing:-.2px}
+.example{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+.inforow{display:flex;align-items:flex-start;gap:14px}
+.editor{display:flex;flex-direction:column;gap:14px;padding:16px;border-radius:20px;border:1px solid rgba(var(--mr),.6);background:linear-gradient(160deg,rgba(var(--mr),.2),rgba(var(--mr),.03) 60%)}
+.editor-top{display:flex;align-items:center;gap:12px}
+.editor .fld{gap:8px}
+.brief{display:flex;flex-direction:column;gap:14px}
+.brief-h{display:flex;align-items:center;gap:10px;margin-top:6px}
+.brief-h span{font-size:12px;font-weight:700;letter-spacing:1px;color:#8AB4FF}
+.brief-h h3{margin:0;flex:1;font-size:16px;line-height:24px;font-weight:600}
+.brief-h a.link{display:flex;align-items:center;min-height:44px;font-size:13px;font-weight:600}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.f3{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.f3.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.f3.c2>*:last-child{grid-column:1/-1}
+.result{display:flex;flex-direction:column;gap:14px;padding:18px 16px;border-radius:22px;box-sizing:border-box;background:rgba(10,13,20,.35);border:1px solid rgba(255,255,255,.14)}
+.result-top{display:flex;align-items:center;justify-content:space-between}
+.result-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:20px 8px}
+.result-empty .steps{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.result-empty .chip{cursor:default}
+.result-body{display:flex;flex-direction:column;gap:14px}
+.result-actions{display:flex;align-items:center;gap:10px}
+.result-actions>:last-child{margin-left:auto}
+.work-head{display:flex;align-items:center;gap:14px;padding:4px 16px 12px}
+.work-head>:last-child{flex:1;min-width:0}
+.team-foot-hint{margin:0 0 10px;font-size:12px;line-height:16px;color:#AEB3C1}
+.sheet-screen.grow{height:auto;min-height:844px}
+.sheet-screen.grow .sheet-host{position:relative;margin-top:28px}
+.sheet.tall{height:auto}
+.sheet.tall>.sheet-body{overflow:visible}
+.desk.grow{height:auto;min-height:800px;padding:40px 0;box-sizing:border-box}
+.tdialog{width:640px;box-sizing:border-box;border-radius:28px;display:flex;flex-direction:column;gap:18px;padding:24px;color:#F5F6F9}
+.tdialog.sm{width:560px}
+.tdialog-foot{display:flex;align-items:center;gap:16px;padding-top:6px}
+.tdialog-foot .team-foot-hint{flex:1;margin:0}
+.wdialog.auto{height:auto}
+.wdialog.auto .wd-body{grid-template-columns:480px minmax(0,1fr)}
+.wdialog.auto .wd-side{padding:24px}
+.wdialog.auto .wd-main{padding:24px;overflow:visible}
+/* Team · expanded */
+.desk.home .agents{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.desk.home .agent-desc{min-height:40px}
+.desk.home .team-bottom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.team-bottom{display:flex;flex-direction:column;gap:16px}
+
+/* Recenti · lavori recenti (max 5). Mobile: griglia a 2 colonne, il primo a tutta larghezza. Web: una riga, il primo largo il doppio. */
+.works-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.works-grid>*{display:block;min-width:0;grid-column:span 1}
+.works-grid>*:first-child{grid-column:span 2}
+a.rw,a.rw:hover{height:100%;display:flex;flex-direction:column;align-items:stretch;box-sizing:border-box;min-width:0;border-radius:22px;color:#F5F6F9}
+a.rw.rw-tile{gap:10px;padding:10px}
+a.rw.rw-featured{gap:12px;padding:14px}
+.rw-thumb{display:block;overflow:hidden;border-radius:12px;width:100%}
+.rw-featured .rw-thumb{border-radius:14px}
+.rw-copy{flex:1;min-width:0;gap:6px}
+.rw-featured .rw-copy .t{font-size:20px;line-height:26px;font-weight:600;letter-spacing:-.3px;-webkit-line-clamp:4}
+.person.off .t,.person.off .s{color:#8D93A3}
+.person.off .av{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#8D93A3}
+.desk.home .works-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;grid-template-rows:auto auto;gap:16px}
+.desk.home .works-grid>*{grid-column:auto;grid-row:auto}
+.desk.home .works-grid>*:first-child{grid-column:1;grid-row:1 / span 2}
+.desk.home a.rw.rw-featured{gap:14px;padding:16px}
+.desk.home a.rw.rw-tile{flex-direction:row;align-items:center;gap:12px;padding:12px}
+.desk.home .rw-tile .rw-thumb{width:96px;flex-shrink:0}
+.desk.home .rw-featured .rw-thumb{width:62%;align-self:center}
+
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com" data-dc-tpl="1"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet" data-dc-tpl="2"><style data-dc-tpl="3">body{margin:0}a{color:#8AB4FF}a:hover{color:#B4CEFF}</style><style data-dc-tpl="3">body{margin:0}a{color:#8AB4FF}a:hover{color:#B4CEFF}</style><style data-dc-tpl="3">body{margin:0}a{color:#8AB4FF}a:hover{color:#B4CEFF}</style><style data-dc-tpl="3">body{margin:0}a{color:#8AB4FF}a:hover{color:#B4CEFF}</style><style data-dc-tpl="3">body{margin:0}a{color:#8AB4FF}a:hover{color:#B4CEFF}</style><style data-dc-tpl="3">body{margin:0}a{color:#8AB4FF}a:hover{color:#B4CEFF}</style><style data-dc-tpl="3">body{margin:0}a{color:#8AB4FF}a:hover{color:#B4CEFF}</style><style data-dc-tpl="3">body{margin:0}a{color:#8AB4FF}a:hover{color:#B4CEFF}</style><style data-dc-tpl="3">body{margin:0}a{color:#8AB4FF}a:hover{color:#B4CEFF}</style></head>
+<body>
+<div id="dc-root"><div class="sc-host" data-sc-name="Recenti"><div data-dc-tpl="4" class="screen long recent" style="height: 1820px;"><div class="sc-host" data-sc-name="CrewHomeHeader" data-dc-tpl="5"><header data-dc-tpl="4" style="color: rgb(245, 246, 249); font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 6px; padding: 0px 4px;"><div data-dc-tpl="5" style="display: flex; align-items: center; gap: 10px; padding-bottom: 14px;"><span data-dc-tpl="6" class="brand" style="flex: 1 1 0%;">CASA CREW</span><span data-dc-tpl="7" class="st ne">Platinum</span><button data-dc-tpl="8" type="button" class="ib" aria-label="Personalizza aspetto"><svg data-dc-tpl="9" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path data-dc-tpl="10" d="M12 3a9 9 0 100 18c2 0 1-3 3-3h3c2 0 3-2 3-4a9 9 0 00-9-11zM7.5 11h.01M10 7h.01M15 7h.01"></path></svg></button></div><span data-dc-tpl="11" class="eyebrow"><span class="sc-interp">IL TUO SPAZIO, IL TUO RITMO</span></span><h1 data-dc-tpl="12" class="h-lg" style="margin: 0px;"><span class="sc-interp">Riprendiamo da qui.</span></h1><p data-dc-tpl="13" class="b" style="margin: 0px;"><span class="sc-interp"></span></p></header></div><div data-dc-tpl="6" class="new-work"><div class="sc-host" data-sc-name="CrewButton" data-dc-tpl="7"><div data-dc-tpl="4" style="color: rgb(245, 246, 249); font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column;"><button data-dc-tpl="8" type="button" class="btn pri  block"><span class="sc-interp">Nuovo lavoro</span></button></div></div></div><div class="sc-host" data-sc-name="CrewAgendaCard" data-dc-tpl="8"><section data-dc-tpl="4" class="glass agenda" aria-label="Riepilogo della tua agenda" style="color: rgb(245, 246, 249); font-family: Inter, system-ui, sans-serif;"><span data-dc-tpl="5" class="orb"><svg data-dc-tpl="6" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path data-dc-tpl="7" d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"></path></svg></span><div data-dc-tpl="8" class="col agenda-body" style="gap: 6px;"><div data-dc-tpl="9" class="agenda-label"><strong data-dc-tpl="10"><span class="sc-interp">IL PROSSIMO IMPEGNO</span></strong><span data-dc-tpl="11" class="s"><span class="sc-interp">Oggi · 1 dicembre</span></span></div><h2 data-dc-tpl="13" class="agenda-title"><span class="sc-interp">15:30 · Visita a Villa indipendente</span></h2><p data-dc-tpl="14" class="b" role="status" style="margin: 0px;"><span class="sc-interp">Fino alle 16:15 · Aci Castello</span></p><span data-dc-tpl="16" class="s"><span class="sc-interp">Google Calendar · principale</span></span></div><div data-dc-tpl="17" class="agenda-actions"><div class="sc-host" data-sc-name="CrewButton" data-dc-tpl="20"><div data-dc-tpl="4" style="color: rgb(245, 246, 249); font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column;"><button data-dc-tpl="8" type="button" class="btn sc  "><span class="sc-interp">Apri agenda</span></button></div></div></div></section></div><section data-dc-tpl="9" class="block-group"><div class="sc-host" data-sc-name="CrewSectionHeader" data-dc-tpl="10"><div data-dc-tpl="4" class="section-head" style="color: rgb(245, 246, 249); font-family: Inter, system-ui, sans-serif;"><h2 data-dc-tpl="5"><span class="sc-interp">I tuoi lavori recenti</span></h2><a data-dc-tpl="7" href="#"><span class="sc-interp">Tutte le bozze</span></a></div></div><div data-dc-tpl="11" class="works-grid"><div class="sc-host" data-sc-name="CrewRecentWorkTile" data-dc-tpl="12"><a data-dc-tpl="4" class="glass rw rw-featured" href="#" style="color: rgb(245, 246, 249); font-family: Inter, system-ui, sans-serif;"><span data-dc-tpl="5" class="rw-thumb"><div class="sc-host" data-sc-name="CrewGraphicThumb" data-dc-tpl="6"><div data-dc-tpl="4" style="width: 100%;"><svg data-dc-tpl="6" role="img" aria-label="Grafica classico" viewBox="0 0 108 135" width="100%" style="display: block; font-family: Inter, sans-serif;"><rect data-dc-tpl="7" width="108" height="135" fill="#051B50"></rect><rect data-dc-tpl="8" width="37" height="15" fill="#F6F4EE"></rect><text data-dc-tpl="9" x="18.5" y="9" fill="#051B50" font-size="3.4" font-weight="700" text-anchor="middle">MARCO ROSSI</text><text data-dc-tpl="10" x="40" y="7" fill="#FFFFFF" font-size="4.4" font-weight="700">IN VENDITA</text><rect data-dc-tpl="11" x="0" y="15" width="108" height="78" fill="#C9C6C1"></rect><path data-dc-tpl="12" d="M0 68.04h108v24.96H0z" fill="#8F8C87"></path><text data-dc-tpl="13" x="54.0" y="50.1" fill="#4A4742" font-size="5" text-anchor="middle">Foto immobile</text><text data-dc-tpl="14" x="26" y="101" fill="#FFFFFF" font-size="4.8" font-weight="700">VILLA INDIPENDENTE</text><text data-dc-tpl="15" x="26" y="108" fill="#FFFFFF" font-size="3.2">Scogliera · Aci Castello</text><text data-dc-tpl="16" x="3" y="104" fill="#FFFFFF" font-size="3.2">• 180 MQ</text><text data-dc-tpl="17" x="3" y="109" fill="#FFFFFF" font-size="3.2">• 5 locali</text><text data-dc-tpl="18" x="3" y="114" fill="#FFFFFF" font-size="3.2">• 3 bagni</text><text data-dc-tpl="19" x="3" y="124" fill="#FFFFFF" font-size="4" font-weight="700">€ 420.000</text><text data-dc-tpl="20" x="26" y="125" fill="#FFFFFF" font-size="3.2" font-weight="700">Marco Rossi</text><text data-dc-tpl="21" x="26" y="130" fill="#FFFFFF" font-size="3">Agente immobiliare</text></svg></div></div></span><span data-dc-tpl="7" class="col rw-copy"><span data-dc-tpl="8" class="t clamp"><span class="sc-interp">Villa indipendente · Aci Castello</span></span><span data-dc-tpl="9" class="s"><span class="sc-interp">Instagram · Post</span></span><span data-dc-tpl="10" class="s"><span class="sc-interp">Oggi · 11:42</span></span></span></a></div><div class="sc-host" data-sc-name="CrewRecentWorkTile" data-dc-tpl="13"><a data-dc-tpl="4" class="glass rw rw-tile" href="#" style="color: rgb(245, 246, 249); font-family: Inter, system-ui, sans-serif;"><span data-dc-tpl="5" class="rw-thumb"><div class="sc-host" data-sc-name="CrewGraphicThumb" data-dc-tpl="6"><div data-dc-tpl="4" style="width: 100%;"><svg data-dc-tpl="53" role="img" aria-label="Grafica editorial" viewBox="0 0 108 135" width="100%" style="display: block; font-family: Inter, sans-serif;"><rect data-dc-tpl="54" width="108" height="135" fill="#FAF8F4"></rect><rect data-dc-tpl="55" x="0" y="0" width="108" height="91" fill="#C9C6C1"></rect><path data-dc-tpl="56" d="M0 61.88h108v29.12H0z" fill="#8F8C87"></path><text data-dc-tpl="57" x="54.0" y="40.95" fill="#4A4742" font-size="5" text-anchor="middle">Foto immobile</text><path data-dc-tpl="58" d="M0 91.6H108" stroke="#9D353E" stroke-width="1.2"></path><rect data-dc-tpl="59" x="5" y="5" width="22" height="6" fill="#9D353E"></rect><text data-dc-tpl="60" x="16" y="9.3" fill="#FAF8F4" font-size="3" font-weight="700" text-anchor="middle">IN VENDITA</text><text data-dc-tpl="61" x="5" y="101" fill="#212E3B" font-size="5.6" font-weight="700" font-family="Georgia, serif">VILLA INDIPENDENTE</text><text data-dc-tpl="62" x="5" y="108" fill="#212E3B" font-size="3.2" font-family="Georgia, serif">Scogliera · Aci Castello</text><text data-dc-tpl="63" x="5" y="123" fill="#212E3B" font-size="3" font-family="Georgia, serif">180 MQ · 5 locali · 3 bagni</text><text data-dc-tpl="64" x="103" y="123" fill="#9D353E" font-size="3.8" font-weight="700" text-anchor="end" font-family="Georgia, serif">€ 420.000</text><text data-dc-tpl="65" x="5" y="129" fill="#212E3B" font-size="3" font-family="Georgia, serif">Marco Rossi · Agente immobiliare</text></svg></div></div></span><span data-dc-tpl="7" class="col rw-copy"><span data-dc-tpl="8" class="t clamp"><span class="sc-interp">Tre cose da sapere prima di vendere casa</span></span><span data-dc-tpl="9" class="s"><span class="sc-interp">Instagram · Facebook · Post</span></span><span data-dc-tpl="10" class="s"><span class="sc-interp">Ieri</span></span></span></a></div><div class="sc-host" data-sc-name="CrewRecentWorkTile" data-dc-tpl="14"><a data-dc-tpl="4" class="glass rw rw-tile" href="#" style="color: rgb(245, 246, 249); font-family: Inter, system-ui, sans-serif;"><span data-dc-tpl="5" class="rw-thumb"><div class="sc-host" data-sc-name="CrewGraphicThumb" data-dc-tpl="6"><div data-dc-tpl="4" style="width: 100%;"><svg data-dc-tpl="39" role="img" aria-label="Grafica notte" viewBox="0 0 108 135" width="100%" style="display: block; font-family: Inter, sans-serif;"><rect data-dc-tpl="40" width="108" height="135" fill="#121619"></rect><rect data-dc-tpl="41" x="0" y="0" width="108" height="91" fill="#C9C6C1"></rect><path data-dc-tpl="42" d="M0 61.88h108v29.12H0z" fill="#8F8C87"></path><text data-dc-tpl="43" x="54.0" y="40.95" fill="#4A4742" font-size="5" text-anchor="middle">Foto immobile</text><path data-dc-tpl="44" d="M0 91.6H108" stroke="#D1EBB0" stroke-width="1.2"></path><rect data-dc-tpl="45" x="5" y="5" width="22" height="6" fill="#D1EBB0"></rect><text data-dc-tpl="46" x="16" y="9.3" fill="#121619" font-size="3" font-weight="700" text-anchor="middle">IN VENDITA</text><text data-dc-tpl="47" x="5" y="101" fill="#F5F5F2" font-size="5.6" font-weight="700" font-family="Inter, sans-serif">VILLA INDIPENDENTE</text><text data-dc-tpl="48" x="5" y="108" fill="#F5F5F2" font-size="3.2" font-family="Inter, sans-serif">Scogliera · Aci Castello</text><text data-dc-tpl="49" x="5" y="123" fill="#F5F5F2" font-size="3" font-family="Inter, sans-serif">180 MQ · 5 locali · 3 bagni</text><text data-dc-tpl="50" x="103" y="123" fill="#D1EBB0" font-size="3.8" font-weight="700" text-anchor="end" font-family="Inter, sans-serif">€ 420.000</text><text data-dc-tpl="51" x="5" y="129" fill="#F5F5F2" font-size="3" font-family="Inter, sans-serif">Marco Rossi · Agente immobiliare</text></svg></div></div></span><span data-dc-tpl="7" class="col rw-copy"><span data-dc-tpl="8" class="t clamp"><span class="sc-interp">Trilocale con terrazzo · Catania</span></span><span data-dc-tpl="9" class="s"><span class="sc-interp">Instagram · Storia</span></span><span data-dc-tpl="10" class="s"><span class="sc-interp">1 dicembre</span></span></span></a></div><div class="sc-host" data-sc-name="CrewRecentWorkTile" data-dc-tpl="15"><a data-dc-tpl="4" class="glass rw rw-tile" href="#" style="color: rgb(245, 246, 249); font-family: Inter, system-ui, sans-serif;"><span data-dc-tpl="5" class="rw-thumb"><div class="sc-host" data-sc-name="CrewGraphicThumb" data-dc-tpl="6"><div data-dc-tpl="4" style="width: 100%;"><svg data-dc-tpl="23" role="img" aria-label="Grafica firma" viewBox="0 0 108 135" width="100%" style="display: block; font-family: Inter, sans-serif;"><rect data-dc-tpl="24" width="108" height="135" fill="#FFFFFF"></rect><text data-dc-tpl="25" x="6" y="10" fill="#162434" font-size="3.4" font-weight="700">MARCO ROSSI</text><rect data-dc-tpl="26" x="82" y="6" width="21" height="6" fill="#E52529"></rect><text data-dc-tpl="27" x="92.5" y="10.3" fill="#FFFFFF" font-size="3" font-weight="700" text-anchor="middle">IN VENDITA</text><rect data-dc-tpl="28" x="6" y="16" width="97" height="76" fill="#C9C6C1"></rect><path data-dc-tpl="29" d="M6 67.68h97v24.32H6z" fill="#8F8C87"></path><text data-dc-tpl="30" x="54.5" y="50.2" fill="#4A4742" font-size="5" text-anchor="middle">Foto immobile</text><text data-dc-tpl="31" x="6" y="101" fill="#162434" font-size="5.6" font-weight="700">VILLA INDIPENDENTE</text><text data-dc-tpl="32" x="6" y="107" fill="#162434" font-size="3.2">Scogliera · Aci Castello</text><text data-dc-tpl="33" x="6" y="113" fill="#5A6472" font-size="3">180 MQ · 5 locali · 3 bagni</text><text data-dc-tpl="34" x="102" y="113" fill="#E52529" font-size="3.8" font-weight="700" text-anchor="end">€ 420.000</text><path data-dc-tpl="35" d="M6 117H102" stroke="#E52529" stroke-width="0.6"></path><text data-dc-tpl="36" x="6" y="124" fill="#162434" font-size="3.4" font-weight="700">Marco Rossi</text><text data-dc-tpl="37" x="6" y="129" fill="#5A6472" font-size="3">Agente immobiliare</text></svg></div></div></span><span data-dc-tpl="7" class="col rw-copy"><span data-dc-tpl="8" class="t clamp"><span class="sc-interp">Open house in centro</span></span><span data-dc-tpl="9" class="s"><span class="sc-interp">Facebook · Post</span></span><span data-dc-tpl="10" class="s"><span class="sc-interp">29 novembre</span></span></span></a></div><div class="sc-host" data-sc-name="CrewRecentWorkTile" data-dc-tpl="16"><a data-dc-tpl="4" class="glass rw rw-tile" href="#" style="color: rgb(245, 246, 249); font-family: Inter, system-ui, sans-serif;"><span data-dc-tpl="5" class="rw-thumb"><div class="sc-host" data-sc-name="CrewGraphicThumb" data-dc-tpl="6"><div data-dc-tpl="4" style="width: 100%;"><svg data-dc-tpl="53" role="img" aria-label="Grafica editorial" viewBox="0 0 108 135" width="100%" style="display: block; font-family: Inter, sans-serif;"><rect data-dc-tpl="54" width="108" height="135" fill="#FAF8F4"></rect><rect data-dc-tpl="55" x="0" y="0" width="108" height="91" fill="#C9C6C1"></rect><path data-dc-tpl="56" d="M0 61.88h108v29.12H0z" fill="#8F8C87"></path><text data-dc-tpl="57" x="54.0" y="40.95" fill="#4A4742" font-size="5" text-anchor="middle">Foto immobile</text><path data-dc-tpl="58" d="M0 91.6H108" stroke="#9D353E" stroke-width="1.2"></path><rect data-dc-tpl="59" x="5" y="5" width="22" height="6" fill="#9D353E"></rect><text data-dc-tpl="60" x="16" y="9.3" fill="#FAF8F4" font-size="3" font-weight="700" text-anchor="middle">IN VENDITA</text><text data-dc-tpl="61" x="5" y="101" fill="#212E3B" font-size="5.6" font-weight="700" font-family="Georgia, serif">VILLA INDIPENDENTE</text><text data-dc-tpl="62" x="5" y="108" fill="#212E3B" font-size="3.2" font-family="Georgia, serif">Scogliera · Aci Castello</text><text data-dc-tpl="63" x="5" y="123" fill="#212E3B" font-size="3" font-family="Georgia, serif">180 MQ · 5 locali · 3 bagni</text><text data-dc-tpl="64" x="103" y="123" fill="#9D353E" font-size="3.8" font-weight="700" text-anchor="end" font-family="Georgia, serif">€ 420.000</text><text data-dc-tpl="65" x="5" y="129" fill="#212E3B" font-size="3" font-family="Georgia, serif">Marco Rossi · Agente immobiliare</text></svg></div></div></span><span data-dc-tpl="7" class="col rw-copy"><span data-dc-tpl="8" class="t clamp"><span class="sc-interp">Come preparare casa per una visita</span></span><span data-dc-tpl="9" class="s"><span class="sc-interp">Instagram · Post</span></span><span data-dc-tpl="10" class="s"><span class="sc-interp">27 novembre</span></span></span></a></div></div></section><section data-dc-tpl="17" class="block-group"><div class="sc-host" data-sc-name="CrewSectionHeader" data-dc-tpl="18"><div data-dc-tpl="4" class="section-head" style="color: rgb(245, 246, 249); font-family: Inter, system-ui, sans-serif;"><h2 data-dc-tpl="5"><span class="sc-interp">La tua squadra</span></h2><a data-dc-tpl="7" href="#"><span class="sc-interp">Gestisci il team</span></a></div></div><div data-dc-tpl="19" class="team"><div class="sc-host" data-sc-name="CrewPersonCard" data-dc-tpl="20"><a data-dc-tpl="4" class="glass person" href="#" style="color: rgb(245, 246, 249); font-family: Inter, system-ui, sans-serif;"><span data-dc-tpl="5" class="av"><span class="sc-interp">M</span></span><span data-dc-tpl="6" class="col" style="flex: 1 1 0%;"><span data-dc-tpl="7" class="t"><span class="sc-interp">Mia</span></span><span data-dc-tpl="8" class="s"><span class="sc-interp">Marketing</span></span></span><svg data-dc-tpl="9" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path data-dc-tpl="10" d="M9 6l6 6-6 6"></path></svg></a></div><div class="sc-host" data-sc-name="CrewPersonCard" data-dc-tpl="21"><a data-dc-tpl="4" class="glass person" href="#" style="color: rgb(245, 246, 249); font-family: Inter, system-ui, sans-serif;"><span data-dc-tpl="5" class="av"><span class="sc-interp">L</span></span><span data-dc-tpl="6" class="col" style="flex: 1 1 0%;"><span data-dc-tpl="7" class="t"><span class="sc-interp">Leo</span></span><span data-dc-tpl="8" class="s"><span class="sc-interp">Clienti</span></span></span><svg data-dc-tpl="9" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path data-dc-tpl="10" d="M9 6l6 6-6 6"></path></svg></a></div><div class="sc-host" data-sc-name="CrewPersonCard" data-dc-tpl="22"><a data-dc-tpl="4" class="glass person" href="#" style="color: rgb(245, 246, 249); font-family: Inter, system-ui, sans-serif;"><span data-dc-tpl="5" class="av"><span class="sc-interp">N</span></span><span data-dc-tpl="6" class="col" style="flex: 1 1 0%;"><span data-dc-tpl="7" class="t"><span class="sc-interp">Nico</span></span><span data-dc-tpl="8" class="s"><span class="sc-interp">Visite</span></span></span><svg data-dc-tpl="9" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path data-dc-tpl="10" d="M9 6l6 6-6 6"></path></svg></a></div></div></section><div data-dc-tpl="23" style="margin-top: auto;"><div class="sc-host" data-sc-name="CrewBottomNav" data-dc-tpl="24"><div data-dc-tpl="4" style="display: flex; gap: 10px; align-items: center; font-family: Inter, system-ui, sans-serif;"><nav data-dc-tpl="5" aria-label="Sezioni" class="glass" style="flex: 1 1 0%; display: flex; height: 68px; padding: 5px; box-sizing: border-box; border-radius: 999px;"><a data-dc-tpl="6" href="#" class="nav on" aria-current="page"><svg data-dc-tpl="7" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path data-dc-tpl="8" d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"></path></svg>Recenti</a><a data-dc-tpl="9" href="#" class="nav" aria-current="false"><svg data-dc-tpl="10" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path data-dc-tpl="11" d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 20c1-4 4-6 7-6s6 2 7 6M16 4a4 4 0 010 7M18 14c2 1 3.500 3 4 6"></path></svg>Team</a><a data-dc-tpl="12" href="#" class="nav" aria-current="false"><svg data-dc-tpl="13" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path data-dc-tpl="14" d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"></path></svg>Studio</a><a data-dc-tpl="15" href="#" class="nav" aria-current="false"><svg data-dc-tpl="16" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path data-dc-tpl="17" d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"></path></svg>Bozze</a></nav><button data-dc-tpl="18" class="glass" aria-label="Altro" style="width: 68px; height: 68px; flex-shrink: 0; border-radius: 50%; color: rgb(209, 213, 223); display: flex; align-items: center; justify-content: center;"><svg data-dc-tpl="19" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path data-dc-tpl="20" d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button></div></div></div></div></div></div>
+
+
+
+</body></html>

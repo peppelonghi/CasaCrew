@@ -22,8 +22,9 @@ supabase/
     ..._purge_deleted_social_drafts.sql  pulizia bozze con deleted_at > 1 giorno
     ..._enable_pg_cron_purge_drafts.sql  abilita pg_cron e schedula pulizia bozze
   functions/
-    chat/                        chatbot
+    chat/                        chatbot (TODO: da rifare, usa tabelle tolte)
     import-listing/              import annuncio RE/MAX
+    crew-generate/               testi della squadra scritti dall'AI (Team)
   seed.sql                       3 template globali neutri
 ```
 
@@ -56,7 +57,7 @@ select public.create_organization('Nome Agenzia', '<uuid utente owner>');
 - **Chat private:** le conversazioni le vede solo chi le ha scritte, nemmeno il manager.
 - **Conflitti di salvataggio:** immobili e bozze hanno `revision`. Il client manda la revisione che ha letto; se nel frattempo è cambiata, Postgres risponde con l'errore `40001` e non sovrascrive. L'app lo usa per il sync local-first: [`docs/SYNC.md`](../docs/SYNC.md).
 - **Abbonamento:** creare o modificare contenuti richiede abbonamento personale attivo e agenzia attiva (policy `*_paywall_*`); leggere i propri dati resta sempre possibile.
-- **Budget AI:** `reserve_ai_usage` prenota il costo prima della chiamata e `settle_ai_usage` registra il costo reale. Il tetto è per agenzia e per mese (fuso Europe/Rome), con una quota personale opzionale. Le richieste parallele sono serializzate, quindi il budget non si sfora.
+- **Budget AI** (**TODO**: tolto da `20261202000019_drop_unused_tables`, da rivedere; la descrizione qui sotto è dello schema iniziale): `reserve_ai_usage` prenota il costo prima della chiamata e `settle_ai_usage` registra il costo reale. Il tetto è per agenzia e per mese (fuso Europe/Rome), con una quota personale opzionale. Le richieste parallele sono serializzate, quindi il budget non si sfora.
 - **Riferimenti tra agenzie:** le chiavi esterne composte `(organization_id, id)` impediscono a una bozza di puntare a un immobile o a un file di un'altra agenzia.
 - **Creazione agenzie:** solo dal backend (`create_organization`). Gli utenti entrano tramite invito (`create_invitation` / `accept_invitation`), e l'email dell'account deve coincidere con quella dell'invito.
 
@@ -83,3 +84,30 @@ select public.create_organization('Nome Agenzia', '<uuid utente owner>');
 - Edge Function `index-document` (documenti per il chatbot).
 - Cron per `release_stale_ai_reservations`.
 - Script di import dei dati dal backup v19, se serve davvero.
+
+## Edge Function `crew-generate`
+
+Scrive con l'AI (**Google Gemini**) un testo della squadra, quando il
+consulente sceglie "AI". Riceve id della bozza, tipo di attività, tono,
+persona ed eventuale nome del cliente; i dati dell'immobile li legge da
+`social_drafts` con la RLS dell'utente. Se risponde con un errore, l'app usa
+il testo da modello.
+
+Non c'è un budget AI: tabella e funzioni (`ai_usage`, `reserve_ai_usage`) sono
+state tolte da `20261202000019_drop_unused_tables`. I token usati finiscono
+solo nei log della funzione. **TODO**: rivedere il budget AI (tetto, prenotazione,
+costo reale) prima di aprire l'AI ai consulenti.
+
+Secrets (per progetto, staging e prod separati):
+
+| Secret | Obbligatorio | Cosa |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | sì | Chiave della Gemini API (Google AI Studio) |
+| `GEMINI_MODEL` | sì | Modello, es. `gemini-3.5-flash-lite` |
+
+```bash
+supabase secrets set --project-ref <ref> GEMINI_API_KEY=... GEMINI_MODEL=gemini-3.5-flash-lite
+supabase functions deploy crew-generate --project-ref <ref>
+```
+
+Il chatbot (`chat`) usa ancora OpenAI.

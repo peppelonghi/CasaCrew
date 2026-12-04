@@ -54,7 +54,7 @@ class PostData {
   };
 
   DraftTopic get topic => subject.topic;
-  String get title => subject.title ?? '';
+  String get title => subject.title;
   String get body => subject.body ?? '';
   String? get coverImageUrl => subject.coverImageUrl;
   DraftSignature get signature => draft.signature;

@@ -1,20 +1,25 @@
 import 'package:casacrew_core/casacrew_core.dart';
 import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_navigation/casacrew_navigation.dart';
+
 import '../../../routing/home_routing_module.dart';
 import '../event/recent_event.dart';
 import '../uimodel/recent_state.dart';
 
-/// Recent tab: latest drafts from [DraftRepository], ordered newest first.
+/// Recent tab: coordinates independent states for agenda, latest drafts
+/// (first 5 generic drafts from [DraftRepository]), team agents
+/// ([CrewRepository]), and materials.
 class RecentViewModel extends BaseViewModel<UiState<RecentData>, RecentIntent> {
   /// Total number of drafts shown, including the featured one.
   static const recentLimit = 5;
 
   final DraftRepository _draftRepository;
+  final CrewRepository _crewRepository;
 
   RecentViewModel(
     ConnectivityService connectivityService,
     this._draftRepository,
+    this._crewRepository,
   ) : super(
         const UiState<RecentData>(isLoading: false, data: RecentData()),
         connectivityService,
@@ -26,61 +31,176 @@ class RecentViewModel extends BaseViewModel<UiState<RecentData>, RecentIntent> {
   void registerIntents() {
     onIntent<InitRecent>(_onInit);
     onIntent<RecentRefreshRequested>(_onRefresh);
+    onIntent<RecentWorksRetryRequested>(_onWorksRetry);
     onIntent<RecentNewWorkRequested>(_onNewWork);
+    onIntent<RecentNewTeamActivityRequested>(_onNewTeamActivity);
     onIntent<RecentDraftResumeRequested>(_onResume);
     onIntent<RecentShowAllDraftsRequested>(_onShowAll);
+    onIntent<RecentAgendaConnectRequested>(_onAgendaConnect);
+    onIntent<RecentAgendaOpenRequested>(_onAgendaOpen);
+    onIntent<RecentAgendaRetryRequested>(_onAgendaRetry);
+    onIntent<RecentManageTeamRequested>(_onManageTeam);
+    onIntent<RecentAgentSelected>(_onAgentSelected);
+    onIntent<RecentTeamRetryRequested>(_onTeamRetry);
+    onIntent<RecentMaterialSelected>(_onMaterialSelected);
+    onIntent<RecentShowAllMaterialsRequested>(_onShowAllMaterials);
+    onIntent<RecentGuideRequested>(_onGuide);
   }
+
+  RecentData get _current => state.data ?? const RecentData();
 
   Future<void> _onInit(
     InitRecent event,
     Emitter<UiState<RecentData>> emit,
   ) async {
-    await emit.forEach<Result<List<Draft>>>(
-      _draftRepository.watchAll(),
-      onData: (result) {
-        final current = state.data ?? const RecentData();
-        return switch (result) {
-          Success(:final data) => state.copyWith(data: _recent(data)),
-          Failure() => state.copyWith(
-            data: current.copyWith(status: RecentStatus.error),
+    _loadAgenda(emit);
+    _loadMaterials(emit);
+
+    await Future.wait([_watchWorks(emit), _watchTeam(emit)]);
+  }
+
+  Future<void> _watchWorks(Emitter<UiState<RecentData>> emit) =>
+      emit.forEach<Result<List<Draft>>>(
+        _draftRepository.watchAll(),
+        onData: (result) => switch (result) {
+          Success(:final data) => state.copyWith(
+            data: _current.copyWith(works: _recentWorks(data)),
           ),
-        };
-      },
-      onError: (_, _) {
-        final current = state.data ?? const RecentData();
-        return state.copyWith(
-          data: current.copyWith(status: RecentStatus.error),
-        );
-      },
+          Failure() => state.copyWith(
+            data: _current.copyWith(
+              works: _current.works.copyWith(status: RecentStatus.error),
+            ),
+          ),
+        },
+        onError: (_, _) => state.copyWith(
+          data: _current.copyWith(
+            works: _current.works.copyWith(status: RecentStatus.error),
+          ),
+        ),
+      );
+
+  Future<void> _watchTeam(Emitter<UiState<RecentData>> emit) =>
+      emit.forEach<Result<List<CrewMember>>>(
+        _crewRepository.watchAll(),
+        onData: (result) => switch (result) {
+          Success(:final data) => state.copyWith(
+            data: _current.copyWith(team: _recentTeam(data)),
+          ),
+          Failure() => state.copyWith(
+            data: _current.copyWith(
+              team: _current.team.copyWith(status: RecentSectionStatus.error),
+            ),
+          ),
+        },
+        onError: (_, _) => state.copyWith(
+          data: _current.copyWith(
+            team: _current.team.copyWith(status: RecentSectionStatus.error),
+          ),
+        ),
+      );
+
+  void _loadAgenda(Emitter<UiState<RecentData>> emit) {
+    emit(
+      state.copyWith(
+        data: _current.copyWith(
+          agenda: const RecentAgendaState(
+            status: RecentAgendaStatus.disconnected,
+          ),
+        ),
+      ),
     );
   }
 
-  RecentData _recent(List<Draft> drafts) {
-    if (drafts.isEmpty) return const RecentData(status: RecentStatus.empty);
+  void _loadMaterials(Emitter<UiState<RecentData>> emit) {
+    emit(
+      state.copyWith(
+        data: _current.copyWith(
+          materials: const RecentMaterialsState(
+            status: RecentSectionStatus.empty,
+          ),
+        ),
+      ),
+    );
+  }
+
+  RecentWorksState _recentWorks(List<Draft> drafts) {
+    if (drafts.isEmpty) {
+      return const RecentWorksState(status: RecentStatus.empty);
+    }
     final recent = drafts.take(recentLimit).toList();
-    return RecentData(
+    return RecentWorksState(
       status: RecentStatus.list,
       featured: recent.first,
       others: recent.skip(1).toList(),
     );
   }
 
+  RecentTeamState _recentTeam(List<CrewMember> members) {
+    final active = members.where((m) => m.active).toList();
+    if (active.isEmpty) {
+      return const RecentTeamState(status: RecentSectionStatus.empty);
+    }
+    return RecentTeamState(
+      status: RecentSectionStatus.loaded,
+      agents: [
+        for (final m in active)
+          RecentAgentItem(
+            role: m.role,
+            name: m.name,
+            initial: _initials(m.name),
+          ),
+      ],
+    );
+  }
+
+  String _initials(String name) {
+    final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+    if (words.isEmpty) return '?';
+    if (words.length == 1) {
+      final w = words.first;
+      return w.substring(0, w.length < 2 ? w.length : 2).toUpperCase();
+    }
+    return words.take(2).map((w) => w[0]).join().toUpperCase();
+  }
+
   Future<void> _onRefresh(
     RecentRefreshRequested event,
     Emitter<UiState<RecentData>> emit,
   ) async {
-    final current = state.data ?? const RecentData();
-    final hasDrafts = current.featured != null;
-    if (!hasDrafts) {
+    _loadAgenda(emit);
+    _loadMaterials(emit);
+    await _refreshWorks(emit);
+  }
+
+  Future<void> _onWorksRetry(
+    RecentWorksRetryRequested event,
+    Emitter<UiState<RecentData>> emit,
+  ) async {
+    await _refreshWorks(emit);
+  }
+
+  Future<void> _refreshWorks(Emitter<UiState<RecentData>> emit) async {
+    final works = _current.works;
+    if (works.featured == null) {
       emit(
-        state.copyWith(data: current.copyWith(status: RecentStatus.loading)),
+        state.copyWith(
+          data: _current.copyWith(
+            works: works.copyWith(status: RecentStatus.loading),
+          ),
+        ),
       );
     }
     final result = await _draftRepository.refresh();
     if (result is Failure<void>) {
-      final latest = state.data ?? const RecentData();
-      if (latest.featured == null) {
-        emit(state.copyWith(data: latest.copyWith(status: RecentStatus.error)));
+      final latestWorks = _current.works;
+      if (latestWorks.featured == null) {
+        emit(
+          state.copyWith(
+            data: _current.copyWith(
+              works: latestWorks.copyWith(status: RecentStatus.error),
+            ),
+          ),
+        );
       }
     }
   }
@@ -97,14 +217,21 @@ class RecentViewModel extends BaseViewModel<UiState<RecentData>, RecentIntent> {
     );
   }
 
+  Future<void> _onNewTeamActivity(
+    RecentNewTeamActivityRequested event,
+    Emitter<UiState<RecentData>> emit,
+  ) async {
+    emitEvent(NavigationEffect.go(HomeRoutingModule.teamNode));
+  }
+
   Future<void> _onResume(
     RecentDraftResumeRequested event,
     Emitter<UiState<RecentData>> emit,
   ) async {
+    // A saved work opens in the separate draft screen, never in the Studio.
     emitEvent(
-      NavigationEffect.go(
-        // Open Graphics or Post based on the draft kind.
-        HomeRoutingModule.studioNodeFor(event.draft.kind),
+      NavigationEffect.push(
+        HomeRoutingModule.draftDetailNode,
         extra: StudioDraftArgs(event.draft),
       ),
     );
@@ -117,4 +244,80 @@ class RecentViewModel extends BaseViewModel<UiState<RecentData>, RecentIntent> {
     emitEvent(NavigationEffect.go(HomeRoutingModule.draftNode));
   }
 
+  Future<void> _onAgendaConnect(
+    RecentAgendaConnectRequested event,
+    Emitter<UiState<RecentData>> emit,
+  ) async {
+    // Calendar integration will be wired once CalendarRepository is defined.
+  }
+
+  Future<void> _onAgendaOpen(
+    RecentAgendaOpenRequested event,
+    Emitter<UiState<RecentData>> emit,
+  ) async {
+    // Agenda screen navigation will be wired when the route is added.
+  }
+
+  Future<void> _onAgendaRetry(
+    RecentAgendaRetryRequested event,
+    Emitter<UiState<RecentData>> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        data: _current.copyWith(
+          agenda: const RecentAgendaState(status: RecentAgendaStatus.loading),
+        ),
+      ),
+    );
+    _loadAgenda(emit);
+  }
+
+  Future<void> _onManageTeam(
+    RecentManageTeamRequested event,
+    Emitter<UiState<RecentData>> emit,
+  ) async {
+    emitEvent(NavigationEffect.go(HomeRoutingModule.teamNode));
+  }
+
+  Future<void> _onAgentSelected(
+    RecentAgentSelected event,
+    Emitter<UiState<RecentData>> emit,
+  ) async {
+    emitEvent(NavigationEffect.go(HomeRoutingModule.teamNode));
+  }
+
+  Future<void> _onTeamRetry(
+    RecentTeamRetryRequested event,
+    Emitter<UiState<RecentData>> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        data: _current.copyWith(
+          team: const RecentTeamState(status: RecentSectionStatus.loading),
+        ),
+      ),
+    );
+    await _watchTeam(emit);
+  }
+
+  Future<void> _onMaterialSelected(
+    RecentMaterialSelected event,
+    Emitter<UiState<RecentData>> emit,
+  ) async {
+    emitEvent(NavigationEffect.go(HomeRoutingModule.teamNode));
+  }
+
+  Future<void> _onShowAllMaterials(
+    RecentShowAllMaterialsRequested event,
+    Emitter<UiState<RecentData>> emit,
+  ) async {
+    emitEvent(NavigationEffect.go(HomeRoutingModule.teamNode));
+  }
+
+  Future<void> _onGuide(
+    RecentGuideRequested event,
+    Emitter<UiState<RecentData>> emit,
+  ) async {
+    // Guides & Lab route will be wired when available.
+  }
 }

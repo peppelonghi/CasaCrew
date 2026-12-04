@@ -650,22 +650,26 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
       expect(snack.style, SnackBarStyle.success);
     });
 
+    test('passare ad Affitto da Open House imposta In affitto', () async {
+      await pump();
+
+      vm.dispatch(const StudioPostOptionsChanged(postKind: PostKind.openHouse));
+      await pump();
+      expect(vm.state.data?.postKind, PostKind.openHouse);
+
+      vm.dispatch(const StudioFieldChanged(contract: ListingContract.rent));
+      await pump();
+
+      expect(vm.state.data?.contract, ListingContract.rent);
+      expect(vm.state.data?.postKind, PostKind.newListing);
+    });
+
     test('StudioExportRequested blocca export se la validazione del post fallisce', () async {
       await pump();
 
       final emitted = <Object?>[];
       final sub = vm.uiEvents.listen(emitted.add);
       addTearDown(sub.cancel);
-
-      vm.dispatch(const StudioFieldChanged(contract: ListingContract.rent));
-      vm.dispatch(const StudioExportRequested());
-      await pump();
-
-      verifyNever(() => exporter.exportAndSave(any(), any()));
-      expect(
-        (emitted.whereType<MessageEvent>().last.message as ShowSnackBar).style,
-        SnackBarStyle.warning,
-      );
 
       vm.dispatch(const StudioFieldChanged(contract: ListingContract.sale));
       vm.dispatch(const StudioPostOptionsChanged(postKind: PostKind.sold));

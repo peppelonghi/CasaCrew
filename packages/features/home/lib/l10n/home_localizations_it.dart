@@ -949,10 +949,6 @@ class HomeLocalizationsIt extends HomeLocalizations {
   String get recentHeading => 'Riprendiamo da qui.';
 
   @override
-  String get recentSubtitle =>
-      'I tuoi lavori più recenti, pronti da riprendere.';
-
-  @override
   String get recentNewWork => 'Nuovo lavoro';
 
   @override
@@ -965,29 +961,20 @@ class HomeLocalizationsIt extends HomeLocalizations {
   String get recentLoading => 'Recupero i tuoi lavori…';
 
   @override
-  String get recentErrorTitle => 'Lavori non disponibili';
-
-  @override
-  String get recentErrorMessage => 'Non riesco a recuperare i lavori. Riprova.';
-
-  @override
-  String get recentEmptyTitle => 'Inizia da qui';
+  String get recentErrorMessage => 'Non riesco a recuperare i lavori.';
 
   @override
   String get recentEmptyMessage =>
-      'Crea una grafica o un contenuto: lo ritroverai qui.';
+      'Nessun lavoro recente. Salva una bozza dallo Studio o dai Contenuti social e la ritrovi qui.';
 
   @override
-  String get recentShowAll => 'Vedi tutte le bozze';
+  String get recentShowAll => 'Tutte le bozze';
 
   @override
   String get recentPropertyFallback => 'La tua prossima grafica immobiliare';
 
   @override
   String get recentTopicFallback => 'Il tuo prossimo contenuto social';
-
-  @override
-  String get recentNoCaption => 'Bozza da completare';
 
   @override
   String get studioSignatureMediaNote =>
@@ -1018,8 +1005,7 @@ class HomeLocalizationsIt extends HomeLocalizations {
   String get recentNewWorkModalTitle => 'Cosa creiamo?';
 
   @override
-  String get recentNewWorkModalSubtitle =>
-      'Puoi iniziare da una grafica o da un contenuto.';
+  String get recentNewWorkModalSubtitle => 'Scegli il punto di partenza.';
 
   @override
   String get recentNewWorkProperty => 'Una grafica immobiliare';
@@ -1028,6 +1014,175 @@ class HomeLocalizationsIt extends HomeLocalizations {
   String get recentNewWorkTopic => 'Un contenuto social';
 
   @override
+  String get recentNewWorkTeamActivity => 'Un’attività con il team';
+
+  @override
+  String get recentAgendaLabelToday => 'LA TUA GIORNATA';
+
+  @override
+  String get recentAgendaLabelNext => 'IL PROSSIMO IMPEGNO';
+
+  @override
+  String get recentAgendaLoading => 'Controllo il tuo prossimo impegno…';
+
+  @override
+  String get recentAgendaDisconnectedTitle =>
+      'La tua agenda, a colpo d’occhio.';
+
+  @override
+  String get recentAgendaDisconnectedBody =>
+      'Collega Google Calendar per vedere qui il prossimo appuntamento.';
+
+  @override
+  String get recentAgendaConnectCta => 'Collega calendario';
+
+  @override
+  String get recentAgendaOpenCta => 'Apri agenda';
+
+  @override
+  String get recentAgendaErrorTitle => 'Agenda da aggiornare';
+
+  @override
+  String get recentAgendaErrorBody =>
+      'Il calendario non risponde. Riprova tra poco.';
+
+  @override
+  String get recentEmptyFeaturedTag => 'Inizia da qui';
+
+  @override
+  String get recentEmptyFeaturedEyebrow =>
+      'Una foto, il tuo prossimo risultato';
+
+  @override
+  String get recentEmptyFeaturedTitle => 'La tua prossima casa da raccontare.';
+
+  @override
+  String get recentEmptyFeaturedBody =>
+      'Importa un annuncio o carica una foto.';
+
+  @override
+  String get recentEmptyFeaturedCta => 'Crea';
+
+  @override
+  String get recentTeamSection => 'La tua squadra';
+
+  @override
+  String get recentTeamManage => 'Gestisci il team';
+
+  @override
+  String get recentTeamLoading => 'Recupero il tuo team…';
+
+  @override
+  String get recentTeamError => 'Non riesco a recuperare il team.';
+
+  @override
+  String get recentMaterialsSection => 'Materiali del team';
+
+  @override
+  String get recentMaterialsShowAll => 'Vedi tutti';
+
+  @override
+  String get recentGuideTitle => 'Un passo alla volta.';
+
+  @override
+  String get recentGuideBody =>
+      'Tutorial e percorsi per usare al meglio Casa Crew.';
+
+  @override
+  String get recentGuideCta => 'Guide e Lab';
+
+  @override
+  String get studioPostKindRentNew => 'In affitto';
+
+  @override
+  String get studioPostKindRented => 'Affittato';
+
+  @override
+  String get studioGraphicHeadingRentNew => 'APPENA MESSO IN AFFITTO';
+
+  @override
+  String studioGraphicHeadingRentedDays(int days) {
+    return 'AFFITTATO IN $days GIORNI';
+  }
+
+  @override
+  String get studioGraphicHeadingRentedPlaceholder => 'AFFITTATO IN XX GIORNI';
+
+  @override
   String get recentOfflineNote =>
       'Le bozze salvate restano accessibili anche senza rete. Studio e contenuti recuperano i lavori in corso.';
+
+  @override
+  String get teamEyebrow => 'LA TUA SQUADRA';
+
+  @override
+  String get teamHeading => 'Cosa prepariamo?';
+
+  @override
+  String get teamSubtitle =>
+      'Scegli un’attività. Rivedi tu ogni testo prima di usarlo.';
+
+  @override
+  String get teamLoadError => 'Non riesco a caricare la squadra.';
+
+  @override
+  String get teamLoading => 'Carico la squadra…';
+
+  @override
+  String get teamRetry => 'Riprova';
+
+  @override
+  String teamEditMember(String name) {
+    return 'Modifica $name';
+  }
+
+  @override
+  String teamMemberSubtitle(String role, String character) {
+    return '$role · $character';
+  }
+
+  @override
+  String get teamRoleMarketing => 'Marketing';
+
+  @override
+  String get teamRoleClients => 'Assistente clienti';
+
+  @override
+  String get teamRoleVisits => 'Assistente visite';
+
+  @override
+  String get teamCharacterPrecise => 'Preciso';
+
+  @override
+  String get teamCharacterEmpathetic => 'Empatico';
+
+  @override
+  String get teamCharacterBrilliant => 'Brillante';
+
+  @override
+  String get teamTaskListing => 'Annuncio immobiliare';
+
+  @override
+  String get teamTaskSocialPost => 'Post social';
+
+  @override
+  String get teamTaskReelScript => 'Copione reel';
+
+  @override
+  String get teamTaskFirstReply => 'Prima risposta';
+
+  @override
+  String get teamTaskAfterVisit => 'Dopo la visita';
+
+  @override
+  String get teamTaskPriceRequest => 'Richiesta sul prezzo';
+
+  @override
+  String get teamTaskVisitSheet => 'Scheda visita';
+
+  @override
+  String get teamTaskPitch => 'Presentazione in 60 secondi';
+
+  @override
+  String get teamTaskBuyerQuestions => 'Domande per l’acquirente';
 }

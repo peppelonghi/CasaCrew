@@ -13,6 +13,9 @@ class CasacrewLogo extends StatelessWidget {
     this.color,
   });
 
+  /// Logo size on the splash screen.
+  static const double splashSize = 140;
+
   static const _name = 'Casacrew';
 
   static const _asset = 'assets/branding/casacrew_logo.png';

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../atomic/crew_text.dart';
 import '../components/crew_button.dart';
+import '../particles/crew_dashed_border.dart';
 import '../particles/crew_glass.dart';
 import '../theme/app_theme.dart';
 import '../tokens/casacrew_icon_size.dart';
@@ -84,6 +85,75 @@ class CrewEmptyState extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// What a [CrewStateView] is telling the user.
+enum CrewStateKind { loading, empty, error }
+
+/// Dashed placeholder shown in place of a section's content while it loads,
+/// when it has nothing to show, or when it could not be fetched.
+class CrewStateView extends StatelessWidget {
+  final CrewStateKind kind;
+  final String message;
+  final String? retryLabel;
+  final VoidCallback? onRetry;
+
+  const CrewStateView({
+    super.key,
+    required this.kind,
+    required this.message,
+    this.retryLabel,
+    this.onRetry,
+  });
+
+  static const double _minHeight = 160;
+
+  @override
+  Widget build(BuildContext context) {
+    final crew = Theme.of(context).extension<CrewColors>() ?? CrewColors.dark;
+    final showRetry =
+        kind == CrewStateKind.error && retryLabel != null && onRetry != null;
+
+    return Semantics(
+      liveRegion: true,
+      child: CustomPaint(
+        foregroundPainter: CrewDashedBorderPainter(color: crew.fieldBorder),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: _minHeight),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          decoration: BoxDecoration(
+            color: crew.fieldFill,
+            borderRadius: CasacrewRadius.brField,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (kind == CrewStateKind.loading) ...[
+                SizedBox(
+                  width: 32,
+                  height: 32,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 3,
+                    valueColor: AlwaysStoppedAnimation<Color>(crew.link),
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
+              CrewText.bodyMedium(message, textAlign: TextAlign.center),
+              if (showRetry) ...[
+                const SizedBox(height: 10),
+                CrewButton(
+                  label: retryLabel!,
+                  style: CrewButtonStyle.secondary,
+                  onPressed: onRetry,
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

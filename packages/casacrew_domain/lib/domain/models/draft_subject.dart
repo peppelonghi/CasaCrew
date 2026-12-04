@@ -57,7 +57,6 @@ final class PropertySubject extends DraftSubject {
 
   @override
   List<DraftIssue> validate() {
-    final isSale = (contract ?? ListingContract.sale) == ListingContract.sale;
     return [
       if (title.trim().isEmpty) DraftIssue.missingTitle,
       if ((city ?? '').trim().isEmpty) DraftIssue.missingCity,
@@ -66,10 +65,9 @@ final class PropertySubject extends DraftSubject {
       if (!_isPositiveInt(baths)) DraftIssue.invalidBaths,
       if (!_isPositiveDecimal(price)) DraftIssue.invalidPrice,
       ...switch (post) {
-        NewListingPost() => [if (!isSale) DraftIssue.newListingRequiresSale],
+        NewListingPost() => const <DraftIssue>[],
         SoldPost(:final inDays) => [
             if (!_isDaysInRange(inDays)) DraftIssue.soldRequiresDays,
-            if (!isSale) DraftIssue.soldRequiresSale,
           ],
         OpenHousePost(:final date, :final start, :final end) => [
             if (date == null) DraftIssue.openHouseMissingDate,

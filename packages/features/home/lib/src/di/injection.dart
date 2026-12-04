@@ -32,11 +32,15 @@ abstract class HomeInjectionModule {
   RecentViewModel recentViewModel(
     ConnectivityService connectivityService,
     DraftRepository draftRepository,
-  ) => RecentViewModel(connectivityService, draftRepository);
+    CrewRepository crewRepository,
+  ) => RecentViewModel(connectivityService, draftRepository, crewRepository);
 
   @injectable
-  TeamViewModel teamViewModel(ConnectivityService connectivityService) =>
-      TeamViewModel(connectivityService);
+  TeamViewModel teamViewModel(
+    CrewRepository crewRepository,
+    HomeCoordinator coordinator,
+    ConnectivityService connectivityService,
+  ) => TeamViewModel(crewRepository, coordinator, connectivityService);
 
   @injectable
   StudioViewModel studioViewModel(

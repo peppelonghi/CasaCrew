@@ -1,4 +1,3 @@
-import 'package:casacrew_common/casacrew_common.dart';
 import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:injectable/injectable.dart';
 
@@ -9,8 +8,9 @@ import '../datasource/graphic_template/graphic_template_remote_client.dart';
 class GraphicTemplateRepositoryImpl implements GraphicTemplateRepository {
   final GraphicTemplateRemoteClient _remoteClient;
 
-  GraphicTemplateRepositoryImpl({required GraphicTemplateRemoteClient remoteClient})
-      : _remoteClient = remoteClient;
+  GraphicTemplateRepositoryImpl({
+    required GraphicTemplateRemoteClient remoteClient,
+  }) : _remoteClient = remoteClient;
 
   @override
   Future<Result<List<GraphicTemplate>>> getTemplates() async {

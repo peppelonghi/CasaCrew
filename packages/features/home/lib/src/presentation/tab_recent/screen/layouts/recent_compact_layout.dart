@@ -5,6 +5,8 @@ import '../../event/recent_event.dart';
 import '../../uimodel/recent_state.dart';
 import '../widgets/recent_content.dart';
 
+/// Mobile: the first work spans the full width, the others sit below it in
+/// two columns.
 class RecentCompactLayout extends StatelessWidget {
   const RecentCompactLayout({
     super.key,
@@ -20,15 +22,22 @@ class RecentCompactLayout extends StatelessWidget {
     data: data,
     onIntent: onIntent,
     bottomInset: CasacrewSpacing.kCasacrewSpacingXXL * 2,
-    layoutBuilder: (header, sectionHeader, featured, otherWorks) => Column(
+    worksGridBuilder: (featured, tiles) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        header,
-        sectionHeader,
         featured,
-        if (otherWorks != null) ...[
-          const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
-          otherWorks,
+        for (var i = 0; i < tiles.length; i += 2) ...[
+          const SizedBox(height: CasacrewSpacing.kCasacrewSpacingSM),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: tiles[i]),
+              const SizedBox(width: CasacrewSpacing.kCasacrewSpacingSM),
+              Expanded(
+                child: i + 1 < tiles.length ? tiles[i + 1] : const SizedBox(),
+              ),
+            ],
+          ),
         ],
       ],
     ),

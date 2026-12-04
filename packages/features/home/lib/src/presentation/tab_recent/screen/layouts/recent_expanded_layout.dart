@@ -5,6 +5,8 @@ import '../../event/recent_event.dart';
 import '../../uimodel/recent_state.dart';
 import '../widgets/recent_content.dart';
 
+/// Web / tablet: the first work takes two rows on the left, the others fill
+/// two columns by two rows on the right.
 class RecentExpandedLayout extends StatelessWidget {
   const RecentExpandedLayout({
     super.key,
@@ -21,22 +23,45 @@ class RecentExpandedLayout extends StatelessWidget {
     onIntent: onIntent,
     bottomInset: CasacrewSpacing.kCasacrewSpacingL,
     isWide: true,
-    layoutBuilder: (header, sectionHeader, featured, otherWorks) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        header,
-        sectionHeader,
-        otherWorks == null
-            ? featured
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    worksGridBuilder: (featured, tiles) {
+      if (tiles.isEmpty) return featured;
+      return IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(flex: 7, child: featured),
+            const SizedBox(width: CasacrewSpacing.kCasacrewSpacingM),
+            Expanded(
+              flex: 10,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(flex: 6, child: featured),
-                  const SizedBox(width: CasacrewSpacing.kCasacrewSpacingM),
-                  Expanded(flex: 5, child: otherWorks),
+                  for (var row = 0; row < tiles.length; row += 2) ...[
+                    if (row > 0)
+                      const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
+                    Expanded(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(child: tiles[row]),
+                          const SizedBox(
+                            width: CasacrewSpacing.kCasacrewSpacingM,
+                          ),
+                          Expanded(
+                            child: row + 1 < tiles.length
+                                ? tiles[row + 1]
+                                : const SizedBox(),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
               ),
-      ],
-    ),
+            ),
+          ],
+        ),
+      );
+    },
   );
 }

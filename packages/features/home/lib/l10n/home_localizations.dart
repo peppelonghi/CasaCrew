@@ -1825,12 +1825,6 @@ abstract class HomeLocalizations {
   /// **'Pick up where you left off.'**
   String get recentHeading;
 
-  /// No description provided for @recentSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your latest work, ready to continue.'**
-  String get recentSubtitle;
-
   /// No description provided for @recentNewWork.
   ///
   /// In en, this message translates to:
@@ -1855,34 +1849,22 @@ abstract class HomeLocalizations {
   /// **'Loading your work…'**
   String get recentLoading;
 
-  /// No description provided for @recentErrorTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Work unavailable'**
-  String get recentErrorTitle;
-
   /// No description provided for @recentErrorMessage.
   ///
   /// In en, this message translates to:
-  /// **'We couldn\'t load your work. Try again.'**
+  /// **'I can\'t load your work.'**
   String get recentErrorMessage;
-
-  /// No description provided for @recentEmptyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Start here'**
-  String get recentEmptyTitle;
 
   /// No description provided for @recentEmptyMessage.
   ///
   /// In en, this message translates to:
-  /// **'Create a graphic or social content and find it here.'**
+  /// **'No recent work yet. Save a draft from Studio or Social content and you will find it here.'**
   String get recentEmptyMessage;
 
   /// No description provided for @recentShowAll.
   ///
   /// In en, this message translates to:
-  /// **'See all drafts'**
+  /// **'All drafts'**
   String get recentShowAll;
 
   /// No description provided for @recentPropertyFallback.
@@ -1896,12 +1878,6 @@ abstract class HomeLocalizations {
   /// In en, this message translates to:
   /// **'Your next social post'**
   String get recentTopicFallback;
-
-  /// No description provided for @recentNoCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'Draft to finish'**
-  String get recentNoCaption;
 
   /// No description provided for @studioSignatureMediaNote.
   ///
@@ -1960,7 +1936,7 @@ abstract class HomeLocalizations {
   /// No description provided for @recentNewWorkModalSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Start from a graphic or a social post.'**
+  /// **'Choose where to start.'**
   String get recentNewWorkModalSubtitle;
 
   /// No description provided for @recentNewWorkProperty.
@@ -1975,11 +1951,323 @@ abstract class HomeLocalizations {
   /// **'A social post'**
   String get recentNewWorkTopic;
 
+  /// No description provided for @recentNewWorkTeamActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'A team activity'**
+  String get recentNewWorkTeamActivity;
+
+  /// No description provided for @recentAgendaLabelToday.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR DAY'**
+  String get recentAgendaLabelToday;
+
+  /// No description provided for @recentAgendaLabelNext.
+  ///
+  /// In en, this message translates to:
+  /// **'NEXT APPOINTMENT'**
+  String get recentAgendaLabelNext;
+
+  /// No description provided for @recentAgendaLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your next appointment…'**
+  String get recentAgendaLoading;
+
+  /// No description provided for @recentAgendaDisconnectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your schedule, at a glance.'**
+  String get recentAgendaDisconnectedTitle;
+
+  /// No description provided for @recentAgendaDisconnectedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Google Calendar to see your next appointment here.'**
+  String get recentAgendaDisconnectedBody;
+
+  /// No description provided for @recentAgendaConnectCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect calendar'**
+  String get recentAgendaConnectCta;
+
+  /// No description provided for @recentAgendaOpenCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Open schedule'**
+  String get recentAgendaOpenCta;
+
+  /// No description provided for @recentAgendaErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule unavailable'**
+  String get recentAgendaErrorTitle;
+
+  /// No description provided for @recentAgendaErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The calendar is not responding. Try again shortly.'**
+  String get recentAgendaErrorBody;
+
+  /// No description provided for @recentEmptyFeaturedTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Start here'**
+  String get recentEmptyFeaturedTag;
+
+  /// No description provided for @recentEmptyFeaturedEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'One photo, your next result'**
+  String get recentEmptyFeaturedEyebrow;
+
+  /// No description provided for @recentEmptyFeaturedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next home to showcase.'**
+  String get recentEmptyFeaturedTitle;
+
+  /// No description provided for @recentEmptyFeaturedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a listing or upload a photo.'**
+  String get recentEmptyFeaturedBody;
+
+  /// No description provided for @recentEmptyFeaturedCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get recentEmptyFeaturedCta;
+
+  /// No description provided for @recentTeamSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Your team'**
+  String get recentTeamSection;
+
+  /// No description provided for @recentTeamManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage team'**
+  String get recentTeamManage;
+
+  /// No description provided for @recentTeamLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your team…'**
+  String get recentTeamLoading;
+
+  /// No description provided for @recentTeamError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load your team.'**
+  String get recentTeamError;
+
+  /// No description provided for @recentMaterialsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Team materials'**
+  String get recentMaterialsSection;
+
+  /// No description provided for @recentMaterialsShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get recentMaterialsShowAll;
+
+  /// No description provided for @recentGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One step at a time.'**
+  String get recentGuideTitle;
+
+  /// No description provided for @recentGuideBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tutorials and guides to get the most out of Casa Crew.'**
+  String get recentGuideBody;
+
+  /// No description provided for @recentGuideCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Guides & Lab'**
+  String get recentGuideCta;
+
+  /// No description provided for @studioPostKindRentNew.
+  ///
+  /// In en, this message translates to:
+  /// **'For rent'**
+  String get studioPostKindRentNew;
+
+  /// No description provided for @studioPostKindRented.
+  ///
+  /// In en, this message translates to:
+  /// **'Rented'**
+  String get studioPostKindRented;
+
+  /// No description provided for @studioGraphicHeadingRentNew.
+  ///
+  /// In en, this message translates to:
+  /// **'FOR RENT'**
+  String get studioGraphicHeadingRentNew;
+
+  /// No description provided for @studioGraphicHeadingRentedDays.
+  ///
+  /// In en, this message translates to:
+  /// **'RENTED IN {days} DAYS'**
+  String studioGraphicHeadingRentedDays(int days);
+
+  /// No description provided for @studioGraphicHeadingRentedPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'RENTED IN XX DAYS'**
+  String get studioGraphicHeadingRentedPlaceholder;
+
   /// No description provided for @recentOfflineNote.
   ///
   /// In en, this message translates to:
   /// **'Saved drafts stay available offline. Studio and Social Content keep your work in progress.'**
   String get recentOfflineNote;
+
+  /// No description provided for @teamEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'YOUR CREW'**
+  String get teamEyebrow;
+
+  /// No description provided for @teamHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'What shall we prepare?'**
+  String get teamHeading;
+
+  /// No description provided for @teamSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a task. You review every text before using it.'**
+  String get teamSubtitle;
+
+  /// No description provided for @teamLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your crew.'**
+  String get teamLoadError;
+
+  /// No description provided for @teamLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your crew…'**
+  String get teamLoading;
+
+  /// No description provided for @teamRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get teamRetry;
+
+  /// No description provided for @teamEditMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {name}'**
+  String teamEditMember(String name);
+
+  /// No description provided for @teamMemberSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{role} · {character}'**
+  String teamMemberSubtitle(String role, String character);
+
+  /// No description provided for @teamRoleMarketing.
+  ///
+  /// In en, this message translates to:
+  /// **'Marketing'**
+  String get teamRoleMarketing;
+
+  /// No description provided for @teamRoleClients.
+  ///
+  /// In en, this message translates to:
+  /// **'Client assistant'**
+  String get teamRoleClients;
+
+  /// No description provided for @teamRoleVisits.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing assistant'**
+  String get teamRoleVisits;
+
+  /// No description provided for @teamCharacterPrecise.
+  ///
+  /// In en, this message translates to:
+  /// **'Precise'**
+  String get teamCharacterPrecise;
+
+  /// No description provided for @teamCharacterEmpathetic.
+  ///
+  /// In en, this message translates to:
+  /// **'Empathetic'**
+  String get teamCharacterEmpathetic;
+
+  /// No description provided for @teamCharacterBrilliant.
+  ///
+  /// In en, this message translates to:
+  /// **'Brilliant'**
+  String get teamCharacterBrilliant;
+
+  /// No description provided for @teamTaskListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Property listing'**
+  String get teamTaskListing;
+
+  /// No description provided for @teamTaskSocialPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Social post'**
+  String get teamTaskSocialPost;
+
+  /// No description provided for @teamTaskReelScript.
+  ///
+  /// In en, this message translates to:
+  /// **'Reel script'**
+  String get teamTaskReelScript;
+
+  /// No description provided for @teamTaskFirstReply.
+  ///
+  /// In en, this message translates to:
+  /// **'First reply'**
+  String get teamTaskFirstReply;
+
+  /// No description provided for @teamTaskAfterVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'After the viewing'**
+  String get teamTaskAfterVisit;
+
+  /// No description provided for @teamTaskPriceRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Price enquiry'**
+  String get teamTaskPriceRequest;
+
+  /// No description provided for @teamTaskVisitSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing sheet'**
+  String get teamTaskVisitSheet;
+
+  /// No description provided for @teamTaskPitch.
+  ///
+  /// In en, this message translates to:
+  /// **'60-second pitch'**
+  String get teamTaskPitch;
+
+  /// No description provided for @teamTaskBuyerQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions for the buyer'**
+  String get teamTaskBuyerQuestions;
 }
 
 class _HomeLocalizationsDelegate

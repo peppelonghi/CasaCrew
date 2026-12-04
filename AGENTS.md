@@ -1,5 +1,24 @@
 # Casacrew — istruzioni per gli agenti
 
+## Prima di toccare il codice
+
+Scegli il ruolo dal tipo di lavoro e leggi il suo file e la sua memoria prima di
+iniziare. Valgono anche se lavori senza subagent: in quel caso applichi tu le
+regole del ruolo e chiudi con il suo blocco YAML.
+
+| Lavoro | Leggi prima |
+|---|---|
+| Analisi di una richiesta, specifica | `docs/agents/analyst.md` + `docs/agents/memory/analyst.md` |
+| Domain, data, DI, routing, stato, intent, ViewModel | `docs/agents/feature-builder.md` + `docs/agents/memory/feature-builder.md` |
+| UI: schermate, componenti, token, tema, testi `.arb` | `docs/agents/designer.md` + `docs/agents/memory/designer.md` |
+| Test dei ViewModel | `docs/agents/tester.md` + `docs/agents/memory/tester.md` |
+| Revisione prima di commit o PR | `docs/agents/reviewer.md` + `docs/agents/memory/reviewer.md` |
+
+Un lavoro che tocca più livelli segue i ruoli nell'ordine analista → feature
+builder → designer → tester → reviewer. Prima di dire che hai finito lancia i
+check della sezione *Comandi*. In Claude Code la catena intera si lancia con
+`/feature <nome>: <descrizione>` (`.claude/skills/feature/SKILL.md`).
+
 Progetto Flutter (pub workspace) generato da Stackloom. Architettura e package:
 vedi `README.md`. Scaffolding: `./generate feature|screen|repository` (dagli agenti sempre con `--json`). Su Windows: `generate.bat`, stessi argomenti.
 

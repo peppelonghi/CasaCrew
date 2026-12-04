@@ -63,8 +63,8 @@ Raggi: pannelli 22, dialog/menu/sidebar 28, campi 14, pulsanti e navigazione a p
 - Studio grafiche: CrewSwitchRow, CrewSwitchCard, CrewUploadTile, CrewImportCard, CrewListingFormCard, CrewPreviewCard, CrewSlider, CrewGraphicThumb, CrewTemplateCarousel, CrewPostOptionsCard, CrewSignatureCard, CrewPortraitControlsCard, CrewLogoCard (le ultime sette per ora solo nel canvas)
 - Azioni: CrewButton, CrewIconButton, CrewAssistantLauncher
 - Filtri e stato: CrewSegmentedControl, CrewFilterChips, CrewStatusChip, CrewRoleBadge
-- Righe e card: CrewListRow, CrewKeyValueRow, CrewMediaCard, CrewHighlightCard, CrewInlineNotice, CrewActionCard
+- Righe e card: CrewListRow, CrewKeyValueRow, CrewMediaCard, CrewDraftCard, CrewRecentWorkTile (lavori recenti: in evidenza o tile, `wide` per web), CrewHighlightCard, CrewInlineNotice, CrewActionCard
 - Campi: CrewTextField (anche password), CrewCheckbox, CrewDropdownField, CrewTextArea
-- Feedback: CrewLoading, CrewEmptyState, CrewErrorState, CrewDialog, CrewToast
+- Feedback: CrewLoading, CrewEmptyState, CrewErrorState, CrewStateView (riquadro tratteggiato per caricamento, vuoto ed errore dentro una sezione), CrewDialog, CrewToast
 - Platinotto: CrewChatBubble, CrewSuggestionChips, CrewChatComposer, CrewVoiceBar, CrewAssistantContentCard
 - Navigazione: CrewBottomNav (sotto 600 dp), CrewSidebar (largo 232), CrewMoreMenu

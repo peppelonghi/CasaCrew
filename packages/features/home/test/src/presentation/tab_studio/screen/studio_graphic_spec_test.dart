@@ -1,5 +1,4 @@
 import 'package:casacrew_domain/casacrew_domain.dart';
-import 'package:casacrew_graphics/casacrew_graphics.dart';
 import 'package:casacrew_home/l10n/home_localizations_it.dart';
 import 'package:casacrew_home/src/presentation/tab_studio/screen/studio_graphic_spec.dart';
 import 'package:casacrew_home/src/presentation/tab_studio/uimodel/studio_state.dart';

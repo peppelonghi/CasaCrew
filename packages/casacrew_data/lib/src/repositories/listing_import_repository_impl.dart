@@ -17,7 +17,7 @@ class ListingImportRepositoryImpl implements ListingImportRepository {
         ImportListingRequestDto(url: url.trim()),
       );
       return Success(mapScrapedListingDtoToDomain(dto));
-    } on DioException catch (e) {
+    } on FunctionException catch (e) {
       return Failure(GenericError(_extractErrorCode(e)));
     } catch (e) {
       return Failure(GenericError(e.toString()));
@@ -31,18 +31,20 @@ class ListingImportRepositoryImpl implements ListingImportRepository {
         ImportListingRequestDto(url: url.trim()),
       );
       return Success(dto.coverImageUrl);
-    } on DioException catch (e) {
+    } on FunctionException catch (e) {
       return Failure(GenericError(_extractErrorCode(e)));
     } catch (e) {
       return Failure(GenericError(e.toString()));
     }
   }
 
-  String _extractErrorCode(DioException e) {
-    final data = e.response?.data;
-    if (data is Map && data[SupabaseApiKeys.code] is String) {
-      return data[SupabaseApiKeys.code] as String;
+  /// Il `code` che la Edge Function mette nel corpo dell'errore, altrimenti
+  /// lo status HTTP.
+  String _extractErrorCode(FunctionException e) {
+    final details = e.details;
+    if (details is Map && details[SupabaseApiKeys.code] is String) {
+      return details[SupabaseApiKeys.code] as String;
     }
-    return e.message ?? e.type.name;
+    return e.reasonPhrase ?? 'http_${e.status}';
   }
 }

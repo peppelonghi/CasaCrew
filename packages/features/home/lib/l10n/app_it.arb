@@ -372,19 +372,15 @@
   "studioCreateSignatureButton": "Crea la tua firma",
   "recentEyebrow": "IL TUO SPAZIO, IL TUO RITMO",
   "recentHeading": "Riprendiamo da qui.",
-  "recentSubtitle": "I tuoi lavori più recenti, pronti da riprendere.",
   "recentNewWork": "Nuovo lavoro",
   "recentResume": "Riprendi",
   "recentWorkSection": "I tuoi lavori recenti",
   "recentLoading": "Recupero i tuoi lavori…",
-  "recentErrorTitle": "Lavori non disponibili",
-  "recentErrorMessage": "Non riesco a recuperare i lavori. Riprova.",
-  "recentEmptyTitle": "Inizia da qui",
-  "recentEmptyMessage": "Crea una grafica o un contenuto: lo ritroverai qui.",
-  "recentShowAll": "Vedi tutte le bozze",
+  "recentErrorMessage": "Non riesco a recuperare i lavori.",
+  "recentEmptyMessage": "Nessun lavoro recente. Salva una bozza dallo Studio o dai Contenuti social e la ritrovi qui.",
+  "recentShowAll": "Tutte le bozze",
   "recentPropertyFallback": "La tua prossima grafica immobiliare",
   "recentTopicFallback": "Il tuo prossimo contenuto social",
-  "recentNoCaption": "Bozza da completare",
   "studioSignatureMediaNote": "La firma predefinita si gestisce dal Profilo. Le modifiche qui valgono solo per questa grafica.",
   "studioEditMediaInProfileButton": "Gestisci firma nel Profilo",
   "studioShowPortraitLabel": "Mostra ritratto",
@@ -394,8 +390,84 @@
   "draftDetailEditGraphic": "Modifica grafica",
   "draftDetailEditTopic": "Modifica contenuto",
   "recentNewWorkModalTitle": "Cosa creiamo?",
-  "recentNewWorkModalSubtitle": "Puoi iniziare da una grafica o da un contenuto.",
+  "recentNewWorkModalSubtitle": "Scegli il punto di partenza.",
   "recentNewWorkProperty": "Una grafica immobiliare",
   "recentNewWorkTopic": "Un contenuto social",
-  "recentOfflineNote": "Le bozze salvate restano accessibili anche senza rete. Studio e contenuti recuperano i lavori in corso."
+  "recentNewWorkTeamActivity": "Un’attività con il team",
+  "recentAgendaLabelToday": "LA TUA GIORNATA",
+  "recentAgendaLabelNext": "IL PROSSIMO IMPEGNO",
+  "recentAgendaLoading": "Controllo il tuo prossimo impegno…",
+  "recentAgendaDisconnectedTitle": "La tua agenda, a colpo d’occhio.",
+  "recentAgendaDisconnectedBody": "Collega Google Calendar per vedere qui il prossimo appuntamento.",
+  "recentAgendaConnectCta": "Collega calendario",
+  "recentAgendaOpenCta": "Apri agenda",
+  "recentAgendaErrorTitle": "Agenda da aggiornare",
+  "recentAgendaErrorBody": "Il calendario non risponde. Riprova tra poco.",
+  "recentEmptyFeaturedTag": "Inizia da qui",
+  "recentEmptyFeaturedEyebrow": "Una foto, il tuo prossimo risultato",
+  "recentEmptyFeaturedTitle": "La tua prossima casa da raccontare.",
+  "recentEmptyFeaturedBody": "Importa un annuncio o carica una foto.",
+  "recentEmptyFeaturedCta": "Crea",
+  "recentTeamSection": "La tua squadra",
+  "recentTeamManage": "Gestisci il team",
+  "recentTeamLoading": "Recupero il tuo team…",
+  "recentTeamError": "Non riesco a recuperare il team.",
+  "recentMaterialsSection": "Materiali del team",
+  "recentMaterialsShowAll": "Vedi tutti",
+  "recentGuideTitle": "Un passo alla volta.",
+  "recentGuideBody": "Tutorial e percorsi per usare al meglio Casa Crew.",
+  "recentGuideCta": "Guide e Lab",
+  "studioPostKindRentNew": "In affitto",
+  "studioPostKindRented": "Affittato",
+  "studioGraphicHeadingRentNew": "APPENA MESSO IN AFFITTO",
+  "studioGraphicHeadingRentedDays": "AFFITTATO IN {days} GIORNI",
+  "@studioGraphicHeadingRentedDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "studioGraphicHeadingRentedPlaceholder": "AFFITTATO IN XX GIORNI",
+  "recentOfflineNote": "Le bozze salvate restano accessibili anche senza rete. Studio e contenuti recuperano i lavori in corso.",
+  "teamEyebrow": "LA TUA SQUADRA",
+  "teamHeading": "Cosa prepariamo?",
+  "teamSubtitle": "Scegli un’attività. Rivedi tu ogni testo prima di usarlo.",
+  "teamLoadError": "Non riesco a caricare la squadra.",
+  "teamLoading": "Carico la squadra…",
+  "teamRetry": "Riprova",
+  "teamEditMember": "Modifica {name}",
+  "teamMemberSubtitle": "{role} · {character}",
+  "teamRoleMarketing": "Marketing",
+  "teamRoleClients": "Assistente clienti",
+  "teamRoleVisits": "Assistente visite",
+  "teamCharacterPrecise": "Preciso",
+  "teamCharacterEmpathetic": "Empatico",
+  "teamCharacterBrilliant": "Brillante",
+  "teamTaskListing": "Annuncio immobiliare",
+  "teamTaskSocialPost": "Post social",
+  "teamTaskReelScript": "Copione reel",
+  "teamTaskFirstReply": "Prima risposta",
+  "teamTaskAfterVisit": "Dopo la visita",
+  "teamTaskPriceRequest": "Richiesta sul prezzo",
+  "teamTaskVisitSheet": "Scheda visita",
+  "teamTaskPitch": "Presentazione in 60 secondi",
+  "teamTaskBuyerQuestions": "Domande per l’acquirente",
+  "@teamEditMember": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@teamMemberSubtitle": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "character": {
+        "type": "String"
+      }
+    }
+  }
 }

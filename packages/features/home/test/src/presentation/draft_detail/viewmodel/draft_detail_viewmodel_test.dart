@@ -42,7 +42,7 @@ class DraftDetailViewModelTest extends ViewModelTest<DraftDetailViewModel> {
     registerFallbackValue(GraphicExportFormat.jpg);
     when(() => connectivity.hasConnection()).thenAnswer((_) async => true);
     when(() => draftRepository.update(any()))
-        .thenAnswer((_) async => Success(_sampleDraft));
+        .thenAnswer((_) async => const Success(null));
     when(() => draftRepository.delete(any()))
         .thenAnswer((_) async => const Success(null));
     when(
@@ -156,13 +156,13 @@ class DraftDetailViewModelTest extends ViewModelTest<DraftDetailViewModel> {
       expect(nav.node, HomeRoutingModule.postNode);
       expect((nav.extra as StudioDraftArgs).draft, _sampleDraft);
 
-      final propertyDraft = Draft(
+      const propertyDraft = Draft(
         id: 'draft-2',
         caption: 'Immobile',
         format: DraftFormat.square,
-        subject: const PropertySubject(title: 'Attico'),
+        subject: PropertySubject(title: 'Attico'),
       );
-      vm.dispatch(InitDraftDetail(propertyDraft));
+      vm.dispatch(const InitDraftDetail(propertyDraft));
       await pump();
       vm.dispatch(const DraftDetailEditGraphicRequested());
       await pump();

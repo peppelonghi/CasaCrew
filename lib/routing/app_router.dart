@@ -1,6 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:injectable/injectable.dart';
+import 'package:casacrew_crew/casacrew_crew.dart';
 import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_home/casacrew_home.dart';
 import 'package:casacrew_navigation/casacrew_navigation.dart';
@@ -43,7 +44,19 @@ class AppRouter {
         routes: const GoRouterNavigationAdapter().buildRoutes(
           [...GetIt.I.getAll<NavigationGraph>(), _PlaceholderGraph()],
         ),
-      );
+      ) {
+    registerNavigationArgs();
+  }
+
+  /// Argomenti che passano da una feature all'altra.
+  static void registerNavigationArgs() {
+    NavigationArgsRegistry.register<TeamTaskArgs, CrewTaskArgs>(
+      (source) => CrewTaskArgs(role: source.role, kind: source.kind),
+    );
+    NavigationArgsRegistry.register<TeamMemberArgs, CrewMemberArgs>(
+      (source) => CrewMemberArgs(source.role),
+    );
+  }
 
   @disposeMethod
   void dispose() => router.dispose();

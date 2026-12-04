@@ -1,4 +1,3 @@
-import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_graphics/casacrew_graphics.dart';
 import '../../../../l10n/home_localizations.dart';
 import 'studio_state.dart';
@@ -30,20 +29,36 @@ extension ListingContractL10n on ListingContract {
 }
 
 extension PostKindL10n on PostKind {
-  String label(HomeLocalizations l10n) => switch (this) {
-    PostKind.newListing => l10n.studioPostKindNew,
+  String label(
+    HomeLocalizations l10n, {
+    ListingContract contract = ListingContract.sale,
+  }) => switch (this) {
+    PostKind.newListing => contract == ListingContract.rent
+        ? l10n.studioPostKindRentNew
+        : l10n.studioPostKindNew,
     PostKind.openHouse => l10n.studioPostKindOpenHouse,
-    PostKind.sold => l10n.studioPostKindSold,
+    PostKind.sold => contract == ListingContract.rent
+        ? l10n.studioPostKindRented
+        : l10n.studioPostKindSold,
   };
 }
 
 extension PropertyPostL10n on PropertyPost {
-  String heading(HomeLocalizations l10n) => switch (this) {
-    NewListingPost() => l10n.studioGraphicHeadingNew,
+  String heading(
+    HomeLocalizations l10n, {
+    ListingContract contract = ListingContract.sale,
+  }) => switch (this) {
+    NewListingPost() => contract == ListingContract.rent
+        ? l10n.studioGraphicHeadingRentNew
+        : l10n.studioGraphicHeadingNew,
     OpenHousePost() => l10n.studioGraphicHeadingOpenHouse,
     SoldPost(:final inDays) => switch (int.tryParse(inDays.trim())) {
-      final days? when days > 0 => l10n.studioGraphicHeadingSoldDays(days),
-      _ => l10n.studioGraphicHeadingSoldPlaceholder,
+      final days? when days > 0 => contract == ListingContract.rent
+          ? l10n.studioGraphicHeadingRentedDays(days)
+          : l10n.studioGraphicHeadingSoldDays(days),
+      _ => contract == ListingContract.rent
+          ? l10n.studioGraphicHeadingRentedPlaceholder
+          : l10n.studioGraphicHeadingSoldPlaceholder,
     },
   };
 
@@ -76,9 +91,12 @@ extension ListingDataL10n on ListingData {
           : l10n.studioFactBathsPlural(bathrooms!),
   ];
 
-  GraphicCopy toGraphicCopy(HomeLocalizations l10n, PropertyPost post) =>
-      GraphicCopy(
-        heading: post.heading(l10n),
+  GraphicCopy toGraphicCopy(
+    HomeLocalizations l10n,
+    PropertyPost post, {
+    ListingContract contract = ListingContract.sale,
+  }) => GraphicCopy(
+    heading: post.heading(l10n, contract: contract),
         openHouseDetail: post.openHouseDetail(l10n),
         formattedPrice: formattedPrice(l10n),
         facts: facts(l10n),
@@ -109,7 +127,7 @@ extension StudioDataL10n on StudioData {
     final formattedFacts = listing.facts(l10n, shortSqm: true).join(' · ');
 
     return [
-      post.heading(l10n),
+      post.heading(l10n, contract: contract),
       if (openHouseDetail.isNotEmpty) openHouseDetail,
       if (location.isNotEmpty) location,
       if (formattedPrice.isNotEmpty) formattedPrice,

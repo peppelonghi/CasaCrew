@@ -4,7 +4,7 @@
 /// domain models; nothing above the data layer imports this package directly.
 library;
 
-export 'package:dio/dio.dart' show DioException;
+export 'package:dio/dio.dart' show DioException, RequestOptions;
 export 'package:supabase_flutter/supabase_flutter.dart';
 export 'injection.module.dart' show CasacrewNetworkPackageModule;
 export 'src/auth/auth_remote_data_source.dart';
@@ -14,6 +14,8 @@ export 'src/config/app_environment.dart';
 export 'src/config/network_config.dart';
 export 'src/config/supabase_constants.dart';
 export 'src/scraping/api/listing_scraping_api_client.dart';
+export 'src/crew/api/crew_generate_api_client.dart';
+export 'src/crew/dto/crew_generate_dto.dart';
 export 'src/scraping/dto/import_listing_request_dto.dart';
 export 'src/scraping/scraped_listing_dto.dart';
 export 'src/draft/dto/response/draft_dto.dart';

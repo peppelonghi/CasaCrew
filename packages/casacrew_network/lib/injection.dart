@@ -3,13 +3,15 @@ import 'package:injectable/injectable.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'src/config/app_environment.dart';
+import 'src/crew/api/crew_generate_api_client.dart';
 import 'src/scraping/api/listing_scraping_api_client.dart';
 
 /// Build-time marker for this package's Injectable registrations.
 @InjectableInit.microPackage()
 void generateNetworkModule() {}
 
-/// Shared [Dio] instance, [SupabaseClient], and Retrofit clients.
+/// Shared [Dio] instance, [SupabaseClient] e i client delle Edge Function
+/// (che usano `functions.invoke` del client Supabase).
 @module
 abstract class NetworkInjectionModule {
   @lazySingleton
@@ -30,27 +32,10 @@ abstract class NetworkInjectionModule {
   }
 
   @lazySingleton
-  ListingScrapingApiClient listingScrapingApiClient(
-    Dio dio,
-    SupabaseClient supabase,
-  ) {
-    final edgeDio = Dio(dio.options)
-      ..interceptors.addAll(dio.interceptors)
-      ..interceptors.add(
-        InterceptorsWrapper(
-          onRequest: (options, handler) {
-            final token =
-                supabase.auth.currentSession?.accessToken ??
-                AppEnvironment.supabaseAnonKey;
-            options.headers['apikey'] = AppEnvironment.supabaseAnonKey;
-            options.headers['Authorization'] = 'Bearer $token';
-            handler.next(options);
-          },
-        ),
-      );
-    return ListingScrapingApiClient(
-      edgeDio,
-      baseUrl: AppEnvironment.supabaseUrl,
-    );
-  }
+  ListingScrapingApiClient listingScrapingApiClient(SupabaseClient supabase) =>
+      ListingScrapingApiClient(supabase);
+
+  @lazySingleton
+  CrewGenerateApiClient crewGenerateApiClient(SupabaseClient supabase) =>
+      CrewGenerateApiClient(supabase);
 }

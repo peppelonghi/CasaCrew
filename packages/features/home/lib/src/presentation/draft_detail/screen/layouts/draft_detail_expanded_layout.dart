@@ -21,7 +21,7 @@ class DraftDetailExpandedLayout extends StatelessWidget {
     onIntent: onIntent,
     layoutBuilder: (header, previewCard, details) => Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1080),
+        constraints: const BoxConstraints(maxWidth: CrewBreakpoints.detailMaxWidth),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

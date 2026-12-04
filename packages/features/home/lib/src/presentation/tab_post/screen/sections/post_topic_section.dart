@@ -144,7 +144,7 @@ class _PostTopicSectionState extends State<PostTopicSection> {
                 const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
                 GraphicImageThumbnail(
                   ref: coverUrl,
-                  height: 180,
+                  height: CrewBreakpoints.photoPreviewHeight,
                   fit: BoxFit.contain,
                 ),
                 const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),

@@ -1,5 +1,4 @@
 import 'package:casacrew_data/casacrew_data.dart';
-import 'package:casacrew_local/casacrew_local.dart';
 import 'package:casacrew_network/casacrew_network.dart';
 import 'package:casacrew_test_utils/casacrew_test_utils.dart';
 
@@ -52,30 +51,41 @@ class ThreeWayMergeTest extends BaseTest {
         expect(result, isA<Merged<TestBoat>>());
       });
 
-      test('senza base o con base illeggibile ogni differenza è un conflitto', () {
-        for (final missing in [null, 'non json']) {
-          final result = threeWayMerge(
-            fields,
-            missing,
-            mine: base.copyWith(name: 'R6 mio'),
-            theirs: base.copyWith(capacity: 10),
-          );
+      test(
+        'senza base o con base illeggibile ogni differenza è un conflitto',
+        () {
+          for (final missing in [null, 'non json']) {
+            final result = threeWayMerge(
+              fields,
+              missing,
+              mine: base.copyWith(name: 'R6 mio'),
+              theirs: base.copyWith(capacity: 10),
+            );
 
-          expect((result as Conflicting<TestBoat>).fields, ['name', 'capacity']);
-        }
-      });
+            expect((result as Conflicting<TestBoat>).fields, [
+              'name',
+              'capacity',
+            ]);
+          }
+        },
+      );
     });
 
     group('rejectionReason', () {
       test('prende il nome del vincolo violato', () {
         expect(
-          rejectionReason('new row violates check constraint "social_draft_caption_length"'),
+          rejectionReason(
+            'new row violates check constraint "social_draft_caption_length"',
+          ),
           'social_draft_caption_length',
         );
       });
 
       test('senza vincolo prende la prima riga (codice del trigger)', () {
-        expect(rejectionReason('social_draft_limit\nCONTEXT: PL/pgSQL function'), 'social_draft_limit');
+        expect(
+          rejectionReason('social_draft_limit\nCONTEXT: PL/pgSQL function'),
+          'social_draft_limit',
+        );
       });
     });
 
@@ -86,7 +96,9 @@ class ThreeWayMergeTest extends BaseTest {
             conflicts: ['Villa al mare'],
             rejections: [Rejection('Attico', 'social_draft_limit')],
           ),
-          reasonText: (reason) => reason == 'social_draft_limit' ? 'hai raggiunto il limite di bozze' : null,
+          reasonText: (reason) => reason == 'social_draft_limit'
+              ? 'hai raggiunto il limite di bozze'
+              : null,
         );
 
         expect(

@@ -889,11 +889,16 @@ class StudioViewModel extends BaseViewModel<UiState<StudioData>, StudioIntent> {
     Emitter<UiState<StudioData>> emit,
   ) async {
     final current = state.data ?? const StudioData();
+    final nextContract = event.contract ?? current.contract;
+    final clearOpenHouseOnRent =
+        nextContract == ListingContract.rent &&
+        current.postKind == PostKind.openHouse;
     emit(
       state.copyWith(
         data: current.copyWith(
           title: event.title,
           contract: event.contract,
+          postKind: clearOpenHouseOnRent ? PostKind.newListing : null,
           city: event.city,
           area: _clamp(event.area, StudioFieldLimits.area),
           sqm: _clamp(event.sqm, StudioFieldLimits.sqm),
