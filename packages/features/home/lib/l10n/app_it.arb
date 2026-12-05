@@ -403,6 +403,8 @@
   "recentAgendaOpenCta": "Apri agenda",
   "recentAgendaErrorTitle": "Agenda da aggiornare",
   "recentAgendaErrorBody": "Il calendario non risponde. Riprova tra poco.",
+  "recentAgendaNoEventsTitle": "Nessun impegno in programma",
+  "recentAgendaNoEventsBody": "Google Calendar è collegato: qui vedrai il prossimo appuntamento.",
   "recentEmptyFeaturedTag": "Inizia da qui",
   "recentEmptyFeaturedEyebrow": "Una foto, il tuo prossimo risultato",
   "recentEmptyFeaturedTitle": "La tua prossima casa da raccontare.",

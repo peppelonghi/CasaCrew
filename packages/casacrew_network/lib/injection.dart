@@ -1,8 +1,11 @@
 import 'package:dio/dio.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:injectable/injectable.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'src/calendar/api/google_calendar_api_client.dart';
 import 'src/config/app_environment.dart';
+import 'src/config/network_config.dart';
 import 'src/crew/api/crew_generate_api_client.dart';
 import 'src/scraping/api/listing_scraping_api_client.dart';
 
@@ -38,4 +41,14 @@ abstract class NetworkInjectionModule {
   @lazySingleton
   CrewGenerateApiClient crewGenerateApiClient(SupabaseClient supabase) =>
       CrewGenerateApiClient(supabase);
+
+  @lazySingleton
+  GoogleSignIn get googleSignIn => GoogleSignIn.instance;
+
+  @lazySingleton
+  GoogleCalendarApiClient googleCalendarApiClient(Dio dio) =>
+      GoogleCalendarApiClient(
+        dio,
+        baseUrl: const NetworkConfig.googleCalendar().versionedBaseUrl,
+      );
 }

@@ -9,22 +9,6 @@ enum RecentAgendaStatus { loading, connected, disconnected, error }
 /// Generic section status for independent sections (team, materials).
 enum RecentSectionStatus { loading, empty, loaded, error }
 
-class RecentAgendaEvent {
-  const RecentAgendaEvent({
-    required this.id,
-    required this.dateLabel,
-    required this.title,
-    required this.subtitle,
-    required this.sourceLabel,
-  });
-
-  final String id;
-  final String dateLabel;
-  final String title;
-  final String subtitle;
-  final String sourceLabel;
-}
-
 class RecentAgendaState {
   const RecentAgendaState({
     this.status = RecentAgendaStatus.loading,
@@ -32,11 +16,11 @@ class RecentAgendaState {
   });
 
   final RecentAgendaStatus status;
-  final RecentAgendaEvent? nextEvent;
+  final CalendarEvent? nextEvent;
 
   RecentAgendaState copyWith({
     RecentAgendaStatus? status,
-    RecentAgendaEvent? nextEvent,
+    CalendarEvent? nextEvent,
     bool clearEvent = false,
   }) => RecentAgendaState(
     status: status ?? this.status,
@@ -70,35 +54,21 @@ class RecentWorksState {
   );
 }
 
-class RecentAgentItem {
-  const RecentAgentItem({
-    required this.role,
-    required this.name,
-    required this.initial,
-  });
-
-  final CrewRole role;
-  final String name;
-  final String initial;
-
-  String get id => role.name;
-}
-
 class RecentTeamState {
   const RecentTeamState({
     this.status = RecentSectionStatus.loading,
-    this.agents = const [],
+    this.members = const [],
   });
 
   final RecentSectionStatus status;
-  final List<RecentAgentItem> agents;
+  final List<CrewMember> members;
 
   RecentTeamState copyWith({
     RecentSectionStatus? status,
-    List<RecentAgentItem>? agents,
+    List<CrewMember>? members,
   }) => RecentTeamState(
     status: status ?? this.status,
-    agents: agents ?? this.agents,
+    members: members ?? this.members,
   );
 }
 

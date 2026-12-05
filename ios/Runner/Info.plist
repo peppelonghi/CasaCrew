@@ -33,9 +33,12 @@
 			<array>
 				<string>io.supabase.casacrew</string>
 				<string>ShareMedia-$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+				<string>com.googleusercontent.apps.79590240322-ebj91jq95gmtd9l7ccl6dc63ae02kvmd</string>
 			</array>
 		</dict>
 	</array>
+	<key>GIDClientID</key>
+	<string>79590240322-ebj91jq95gmtd9l7ccl6dc63ae02kvmd.apps.googleusercontent.com</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSPhotoLibraryUsageDescription</key>

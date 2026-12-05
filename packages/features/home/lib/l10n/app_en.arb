@@ -403,6 +403,8 @@
   "recentAgendaOpenCta": "Open schedule",
   "recentAgendaErrorTitle": "Schedule unavailable",
   "recentAgendaErrorBody": "The calendar is not responding. Try again shortly.",
+  "recentAgendaNoEventsTitle": "No upcoming appointments",
+  "recentAgendaNoEventsBody": "Google Calendar is connected: your next appointment will appear here.",
   "recentEmptyFeaturedTag": "Start here",
   "recentEmptyFeaturedEyebrow": "One photo, your next result",
   "recentEmptyFeaturedTitle": "Your next home to showcase.",

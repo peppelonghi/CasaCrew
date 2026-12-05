@@ -60,11 +60,6 @@ class CasacrewDataPackageModule extends _i526.MicroPackageModule {
         () => _i316.GraphicTemplateRemoteClientImpl());
     gh.lazySingleton<_i400.CrewLocalDataSource>(
         () => _i400.CrewLocalDataSourceImpl());
-    gh.lazySingleton<_i383.CalendarRemoteClient>(
-        () => _i383.CalendarRemoteClientImpl());
-    gh.lazySingleton<_i139.CalendarRepository>(() =>
-        _i1014.CalendarRepositoryImpl(
-            remoteClient: gh<_i383.CalendarRemoteClient>()));
     gh.lazySingleton<_i139.ListingImportRepository>(() =>
         _i193.ListingImportRepositoryImpl(
             gh<_i145.ListingScrapingApiClient>()));
@@ -73,8 +68,6 @@ class CasacrewDataPackageModule extends _i526.MicroPackageModule {
               gh<_i80.UserDatabase>(),
               gh<_i145.SupabaseClient>(),
             ));
-    gh.lazySingleton<_i139.AuthStrategyFactory>(
-        () => _i199.AuthStrategyFactoryImpl(gh<_i145.AuthRemoteDataSource>()));
     gh.lazySingleton<_i139.CrewRepository>(() => _i254.CrewRepositoryImpl(
         localDataSource: gh<_i400.CrewLocalDataSource>()));
     gh.lazySingleton<_i189.SignatureLocalDataSource>(
@@ -88,12 +81,20 @@ class CasacrewDataPackageModule extends _i526.MicroPackageModule {
         () => _i590.ProfileLocalDataSourceImpl(gh<_i80.UserDatabase>()));
     gh.lazySingleton<_i195.SignatureRemoteClient>(
         () => _i195.SignatureRemoteClientImpl(gh<_i145.SupabaseClient>()));
+    gh.lazySingleton<_i139.AuthStrategyFactory>(
+        () => _i199.AuthStrategyFactoryImpl(
+              gh<_i145.AuthRemoteDataSource>(),
+              gh<_i145.GoogleNativeLoginClient>(),
+            ));
+    gh.lazySingleton<_i383.CalendarRemoteClient>(
+        () => _i383.CalendarRemoteClientImpl(
+              authClient: gh<_i145.GoogleCalendarAuthClient>(),
+              apiClient: gh<_i145.GoogleCalendarApiClient>(),
+            ));
     gh.lazySingleton<_i825.DraftRemoteClient>(() => _i825.DraftRemoteClientImpl(
           gh<_i145.SupabaseClient>(),
           gh<_i80.UserDatabase>(),
         ));
-    gh.lazySingleton<_i139.SessionRepository>(
-        () => _i197.SessionRepositoryImpl(gh<_i145.AuthRemoteDataSource>()));
     gh.lazySingleton<_i139.ProfileRepository>(() => _i34.ProfileRepositoryImpl(
           localDataSource: gh<_i590.ProfileLocalDataSource>(),
           remoteClient: gh<_i743.ProfileRemoteClient>(),
@@ -110,6 +111,15 @@ class CasacrewDataPackageModule extends _i526.MicroPackageModule {
     gh.lazySingleton<_i139.CrewTaskRunner>(() => crewDataModule.crewTaskRunner(
           gh<_i145.CrewGenerateApiClient>(),
           gh<_i139.DraftRepository>(),
+        ));
+    gh.lazySingleton<_i139.CalendarRepository>(
+        () => _i1014.CalendarRepositoryImpl(
+              remoteClient: gh<_i383.CalendarRemoteClient>(),
+              localDataSource: gh<_i80.CalendarLocalDataSource>(),
+            ));
+    gh.lazySingleton<_i139.SessionRepository>(() => _i197.SessionRepositoryImpl(
+          gh<_i145.AuthRemoteDataSource>(),
+          gh<_i139.CalendarRepository>(),
         ));
     gh.lazySingleton<_i139.SyncRepository>(
       () => _i36.SyncScheduler(

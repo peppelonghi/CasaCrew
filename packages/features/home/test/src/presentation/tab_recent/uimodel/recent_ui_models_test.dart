@@ -188,6 +188,30 @@ class RecentUiModelsTest extends BaseTest {
         );
       });
     });
+
+    testWidgets('connected agenda formats CalendarEvent into UI labels', (
+      tester,
+    ) async {
+      final state = RecentAgendaState(
+        status: RecentAgendaStatus.connected,
+        nextEvent: CalendarEvent(
+          id: 'ev-1',
+          title: 'Visita',
+          start: DateTime(2026, 12, 4, 15, 30),
+          end: DateTime(2026, 12, 4, 16, 15),
+          location: 'Catania',
+          calendarName: 'principale',
+        ),
+      );
+      final ui = state.agendaUi;
+
+      expect(ui.dateLabel, '04/12/2026');
+      expect(ui.sourceLabel, 'Google Calendar · principale');
+      await _inItalian(tester, (context) {
+        expect(ui.title!.asText(context), '15:30 · Visita');
+        expect(ui.message.asText(context), '15:30 – 16:15 · Catania');
+      });
+    });
   }
 }
 

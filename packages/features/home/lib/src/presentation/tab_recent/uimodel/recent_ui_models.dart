@@ -252,25 +252,52 @@ extension RecentAgendaUiMapper on RecentAgendaState {
           (l) => l.recentAgendaLabelToday,
         ),
         title: ResourceTextUiModel<HomeLocalizations>(
-          (l) => l.recentAgendaDisconnectedTitle,
+          (l) => l.recentAgendaNoEventsTitle,
         ),
         message: ResourceTextUiModel<HomeLocalizations>(
-          (l) => l.recentAgendaDisconnectedBody,
+          (l) => l.recentAgendaNoEventsBody,
         ),
-        actions: [connectAction],
-      ),
-      RecentAgendaStatus.connected => RecentAgendaUiModel(
-        label: ResourceTextUiModel<HomeLocalizations>(
-          (l) => l.recentAgendaLabelNext,
-        ),
-        dateLabel: event!.dateLabel,
-        title: PlainTextUiModel(event.title),
-        message: PlainTextUiModel(event.subtitle),
-        sourceLabel: event.sourceLabel,
         actions: [openAction],
       ),
+      RecentAgendaStatus.connected => _connectedEventUi(event!, openAction),
     };
   }
+
+  RecentAgendaUiModel _connectedEventUi(
+    CalendarEvent event,
+    RecentAgendaActionUiModel openAction,
+  ) {
+    final start = event.start;
+    final dateLabel =
+        '${start.day.toString().padLeft(2, '0')}/'
+        '${start.month.toString().padLeft(2, '0')}/${start.year}';
+    final title = event.isAllDay
+        ? event.title
+        : '${_hm(event.start)} · ${event.title}';
+    final location = event.location?.trim() ?? '';
+    final subtitle = event.isAllDay
+        ? location
+        : '${_hm(event.start)} – ${_hm(event.end)}'
+              '${location.isEmpty ? '' : ' · $location'}';
+    final calendar = event.calendarName?.trim() ?? '';
+    final sourceLabel = calendar.isEmpty
+        ? 'Google Calendar'
+        : 'Google Calendar · $calendar';
+
+    return RecentAgendaUiModel(
+      label: ResourceTextUiModel<HomeLocalizations>(
+        (l) => l.recentAgendaLabelNext,
+      ),
+      dateLabel: dateLabel,
+      title: PlainTextUiModel(title),
+      message: PlainTextUiModel(subtitle),
+      sourceLabel: sourceLabel,
+      actions: [openAction],
+    );
+  }
+
+  static String _hm(DateTime dt) =>
+      '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
 }
 
 sealed class RecentTeamUiModel {
@@ -293,6 +320,20 @@ class RecentTeamStateUiModel extends RecentTeamUiModel {
   final ResourceTextUiModel<HomeLocalizations>? retryLabel;
 }
 
+class RecentAgentItem {
+  const RecentAgentItem({
+    required this.role,
+    required this.name,
+    required this.initial,
+  });
+
+  final CrewRole role;
+  final String name;
+  final String initial;
+
+  String get id => role.name;
+}
+
 class RecentTeamLoadedUiModel extends RecentTeamUiModel {
   const RecentTeamLoadedUiModel(this.agents);
 
@@ -311,6 +352,23 @@ extension RecentTeamUiMapper on RecentTeamState {
       message: ResourceTextUiModel<HomeLocalizations>((l) => l.recentTeamError),
       retryLabel: ResourceTextUiModel<HomeLocalizations>((l) => l.studioRetry),
     ),
-    RecentSectionStatus.loaded => RecentTeamLoadedUiModel(agents),
+    RecentSectionStatus.loaded => RecentTeamLoadedUiModel([
+      for (final m in members)
+        RecentAgentItem(
+          role: m.role,
+          name: m.name,
+          initial: _initials(m.name),
+        ),
+    ]),
   };
+
+  static String _initials(String name) {
+    final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+    if (words.isEmpty) return '?';
+    if (words.length == 1) {
+      final w = words.first;
+      return w.substring(0, w.length < 2 ? w.length : 2).toUpperCase();
+    }
+    return words.take(2).map((w) => w[0]).join().toUpperCase();
+  }
 }

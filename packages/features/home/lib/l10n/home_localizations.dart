@@ -2011,6 +2011,18 @@ abstract class HomeLocalizations {
   /// **'The calendar is not responding. Try again shortly.'**
   String get recentAgendaErrorBody;
 
+  /// No description provided for @recentAgendaNoEventsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming appointments'**
+  String get recentAgendaNoEventsTitle;
+
+  /// No description provided for @recentAgendaNoEventsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Calendar is connected: your next appointment will appear here.'**
+  String get recentAgendaNoEventsBody;
+
   /// No description provided for @recentEmptyFeaturedTag.
   ///
   /// In en, this message translates to:

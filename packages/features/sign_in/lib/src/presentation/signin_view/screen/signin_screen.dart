@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:casacrew_design_system/casacrew_design_system.dart';
 import '../../../../l10n/signin_localizations.dart';
 import '../event/signin_event.dart';
+import 'widgets/google_sign_in_button.dart';
 import '../uimodel/signin_state.dart';
 import '../viewmodel/signin_viewmodel.dart';
 
@@ -119,13 +120,11 @@ class _SigninContentState extends State<_SigninContent> {
           onSubmit: () => widget.onIntent(const SigninSubmitted()),
         ),
         const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
-        CrewButton(
+        GoogleSignInButton(
           label: l10n.signinWithGoogle,
-          style: CrewButtonStyle.secondary,
-          size: CrewButtonSize.large,
-          icon: Icons.g_mobiledata,
-          expand: true,
           onPressed: () => widget.onIntent(const SigninWithGoogleRequested()),
+          onIdToken: (idToken) =>
+              widget.onIntent(SigninWithGoogleRequested(idToken: idToken)),
         ),
         if (widget.errorMessage != null && widget.errorMessage!.isNotEmpty) ...[
           const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),

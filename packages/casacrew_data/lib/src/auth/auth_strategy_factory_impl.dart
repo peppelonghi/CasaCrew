@@ -27,19 +27,25 @@ class EmailAuthStrategy implements AuthStrategy {
 /// Concrete [AuthStrategy] for Google authentication.
 class GoogleAuthStrategy implements AuthStrategy {
   final AuthRemoteDataSource _remote;
+  final GoogleNativeLoginClient? _nativeLoginClient;
   final String? idToken;
   final String? accessToken;
 
   const GoogleAuthStrategy(
     this._remote, {
+    GoogleNativeLoginClient? nativeLoginClient,
     this.idToken,
     this.accessToken,
-  });
+  }) : _nativeLoginClient = nativeLoginClient;
 
   @override
   Future<UserSession> authenticate() async {
     final dto = await _remote.signIn(
-      SupabaseGoogleAuthStrategy(idToken: idToken, accessToken: accessToken),
+      SupabaseGoogleAuthStrategy(
+        idToken: idToken,
+        accessToken: accessToken,
+        nativeLoginClient: _nativeLoginClient,
+      ),
     );
     return mapAuthSessionDtoToDomain(dto);
   }
@@ -49,8 +55,9 @@ class GoogleAuthStrategy implements AuthStrategy {
 @LazySingleton(as: AuthStrategyFactory)
 class AuthStrategyFactoryImpl implements AuthStrategyFactory {
   final AuthRemoteDataSource _remote;
+  final GoogleNativeLoginClient _nativeLoginClient;
 
-  AuthStrategyFactoryImpl(this._remote);
+  AuthStrategyFactoryImpl(this._remote, this._nativeLoginClient);
 
   @override
   AuthStrategy emailPassword({
@@ -62,5 +69,10 @@ class AuthStrategyFactoryImpl implements AuthStrategyFactory {
   AuthStrategy google({
     String? idToken,
     String? accessToken,
-  }) => GoogleAuthStrategy(_remote, idToken: idToken, accessToken: accessToken);
+  }) => GoogleAuthStrategy(
+    _remote,
+    nativeLoginClient: _nativeLoginClient,
+    idToken: idToken,
+    accessToken: accessToken,
+  );
 }

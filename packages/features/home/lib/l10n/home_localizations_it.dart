@@ -1047,6 +1047,13 @@ class HomeLocalizationsIt extends HomeLocalizations {
       'Il calendario non risponde. Riprova tra poco.';
 
   @override
+  String get recentAgendaNoEventsTitle => 'Nessun impegno in programma';
+
+  @override
+  String get recentAgendaNoEventsBody =>
+      'Google Calendar è collegato: qui vedrai il prossimo appuntamento.';
+
+  @override
   String get recentEmptyFeaturedTag => 'Inizia da qui';
 
   @override

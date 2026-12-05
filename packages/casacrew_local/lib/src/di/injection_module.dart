@@ -1,4 +1,5 @@
 import 'package:injectable/injectable.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../database/user_database.dart';
 
@@ -9,4 +10,7 @@ abstract class LocalInjectionModule {
   /// l'utente.
   @singleton
   UserDatabase get userDatabase => UserDatabase();
+
+  @lazySingleton
+  SharedPreferencesAsync get sharedPreferences => SharedPreferencesAsync();
 }

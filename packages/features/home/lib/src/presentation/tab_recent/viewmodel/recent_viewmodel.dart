@@ -6,8 +6,8 @@ import '../../../routing/home_routing_module.dart';
 import '../event/recent_event.dart';
 import '../uimodel/recent_state.dart';
 
-/// Recent tab: coordinates independent states for agenda, latest drafts
-/// (first 5 generic drafts from [DraftRepository]), team agents
+/// Recent tab: coordinates independent states for agenda ([CalendarRepository]),
+/// latest drafts (first 5 generic drafts from [DraftRepository]), team agents
 /// ([CrewRepository]), and materials.
 class RecentViewModel extends BaseViewModel<UiState<RecentData>, RecentIntent> {
   /// Total number of drafts shown, including the featured one.
@@ -15,11 +15,13 @@ class RecentViewModel extends BaseViewModel<UiState<RecentData>, RecentIntent> {
 
   final DraftRepository _draftRepository;
   final CrewRepository _crewRepository;
+  final CalendarRepository _calendarRepository;
 
   RecentViewModel(
     ConnectivityService connectivityService,
     this._draftRepository,
     this._crewRepository,
+    this._calendarRepository,
   ) : super(
         const UiState<RecentData>(isLoading: false, data: RecentData()),
         connectivityService,
@@ -53,10 +55,13 @@ class RecentViewModel extends BaseViewModel<UiState<RecentData>, RecentIntent> {
     InitRecent event,
     Emitter<UiState<RecentData>> emit,
   ) async {
-    _loadAgenda(emit);
     _loadMaterials(emit);
 
-    await Future.wait([_watchWorks(emit), _watchTeam(emit)]);
+    await Future.wait([
+      _watchWorks(emit),
+      _watchTeam(emit),
+      _runAgendaAction(emit, _calendarRepository.getNextEvent),
+    ]);
   }
 
   Future<void> _watchWorks(Emitter<UiState<RecentData>> emit) =>
@@ -99,15 +104,34 @@ class RecentViewModel extends BaseViewModel<UiState<RecentData>, RecentIntent> {
         ),
       );
 
-  void _loadAgenda(Emitter<UiState<RecentData>> emit) {
+  Future<void> _runAgendaAction(
+    Emitter<UiState<RecentData>> emit,
+    Future<Result<CalendarSummary>> Function() action,
+  ) async {
     emit(
       state.copyWith(
         data: _current.copyWith(
-          agenda: const RecentAgendaState(
-            status: RecentAgendaStatus.disconnected,
-          ),
+          agenda: const RecentAgendaState(status: RecentAgendaStatus.loading),
         ),
       ),
+    );
+    final result = await action();
+    final nextAgenda = switch (result) {
+      Success(:final data) => _mapAgenda(data),
+      Failure() => const RecentAgendaState(status: RecentAgendaStatus.error),
+    };
+    emit(state.copyWith(data: _current.copyWith(agenda: nextAgenda)));
+  }
+
+  RecentAgendaState _mapAgenda(CalendarSummary summary) {
+    if (summary.status == CalendarConnectionStatus.disconnected) {
+      return const RecentAgendaState(
+        status: RecentAgendaStatus.disconnected,
+      );
+    }
+    return RecentAgendaState(
+      status: RecentAgendaStatus.connected,
+      nextEvent: summary.nextEvent,
     );
   }
 
@@ -142,34 +166,19 @@ class RecentViewModel extends BaseViewModel<UiState<RecentData>, RecentIntent> {
     }
     return RecentTeamState(
       status: RecentSectionStatus.loaded,
-      agents: [
-        for (final m in active)
-          RecentAgentItem(
-            role: m.role,
-            name: m.name,
-            initial: _initials(m.name),
-          ),
-      ],
+      members: active,
     );
-  }
-
-  String _initials(String name) {
-    final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
-    if (words.isEmpty) return '?';
-    if (words.length == 1) {
-      final w = words.first;
-      return w.substring(0, w.length < 2 ? w.length : 2).toUpperCase();
-    }
-    return words.take(2).map((w) => w[0]).join().toUpperCase();
   }
 
   Future<void> _onRefresh(
     RecentRefreshRequested event,
     Emitter<UiState<RecentData>> emit,
   ) async {
-    _loadAgenda(emit);
     _loadMaterials(emit);
-    await _refreshWorks(emit);
+    await Future.wait([
+      _refreshWorks(emit),
+      _runAgendaAction(emit, _calendarRepository.getNextEvent),
+    ]);
   }
 
   Future<void> _onWorksRetry(
@@ -248,28 +257,21 @@ class RecentViewModel extends BaseViewModel<UiState<RecentData>, RecentIntent> {
     RecentAgendaConnectRequested event,
     Emitter<UiState<RecentData>> emit,
   ) async {
-    // Calendar integration will be wired once CalendarRepository is defined.
+    await _runAgendaAction(emit, _calendarRepository.connect);
   }
 
   Future<void> _onAgendaOpen(
     RecentAgendaOpenRequested event,
     Emitter<UiState<RecentData>> emit,
   ) async {
-    // Agenda screen navigation will be wired when the route is added.
+    // Dedicated agenda view will be wired when the route is added.
   }
 
   Future<void> _onAgendaRetry(
     RecentAgendaRetryRequested event,
     Emitter<UiState<RecentData>> emit,
   ) async {
-    emit(
-      state.copyWith(
-        data: _current.copyWith(
-          agenda: const RecentAgendaState(status: RecentAgendaStatus.loading),
-        ),
-      ),
-    );
-    _loadAgenda(emit);
+    await _runAgendaAction(emit, _calendarRepository.getNextEvent);
   }
 
   Future<void> _onManageTeam(

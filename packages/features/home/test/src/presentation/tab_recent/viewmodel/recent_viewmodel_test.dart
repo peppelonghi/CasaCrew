@@ -12,6 +12,8 @@ class MockDraftRepository extends Mock implements DraftRepository {}
 
 class MockCrewRepository extends Mock implements CrewRepository {}
 
+class MockCalendarRepository extends Mock implements CalendarRepository {}
+
 const _defaultMembers = [
   CrewMember(
     role: CrewRole.marketing,
@@ -42,6 +44,7 @@ class RecentViewModelTest extends ViewModelTest<RecentViewModel> {
   late MockConnectivityService connectivity;
   late MockDraftRepository draftRepository;
   late MockCrewRepository crewRepository;
+  late MockCalendarRepository calendarRepository;
   late StreamController<Result<List<Draft>>> draftsController;
   late StreamController<Result<List<CrewMember>>> crewController;
 
@@ -50,6 +53,7 @@ class RecentViewModelTest extends ViewModelTest<RecentViewModel> {
     connectivity = MockConnectivityService();
     draftRepository = MockDraftRepository();
     crewRepository = MockCrewRepository();
+    calendarRepository = MockCalendarRepository();
     draftsController = StreamController<Result<List<Draft>>>.broadcast();
     crewController = StreamController<Result<List<CrewMember>>>.broadcast();
     when(() => connectivity.hasConnection()).thenAnswer((_) async => true);
@@ -62,11 +66,21 @@ class RecentViewModelTest extends ViewModelTest<RecentViewModel> {
     when(
       () => crewRepository.watchAll(),
     ).thenAnswer((_) => crewController.stream);
+    when(
+      () => calendarRepository.getNextEvent(),
+    ).thenAnswer((_) async => const Success(CalendarSummary.disconnected()));
+    when(
+      () => calendarRepository.connect(),
+    ).thenAnswer((_) async => const Success(CalendarSummary.disconnected()));
   }
 
   @override
-  RecentViewModel createViewModel() =>
-      RecentViewModel(connectivity, draftRepository, crewRepository);
+  RecentViewModel createViewModel() => RecentViewModel(
+    connectivity,
+    draftRepository,
+    crewRepository,
+    calendarRepository,
+  );
 
   List<Object?> _listen() {
     final emitted = <Object?>[];
@@ -93,7 +107,7 @@ class RecentViewModelTest extends ViewModelTest<RecentViewModel> {
         await pump();
 
         expect(vm.state.data?.team.status, RecentSectionStatus.loaded);
-        expect(vm.state.data?.team.agents, hasLength(3));
+        expect(vm.state.data?.team.members, hasLength(3));
       },
     );
 
@@ -250,11 +264,48 @@ class RecentViewModelTest extends ViewModelTest<RecentViewModel> {
     });
 
     test('RecentAgendaRetryRequested reloads the agenda section', () async {
+      when(
+        () => calendarRepository.getNextEvent(),
+      ).thenAnswer((_) async => const Failure(GenericError('offline')));
       await pump();
+      expect(vm.state.data?.agenda.status, RecentAgendaStatus.error);
+
+      when(() => calendarRepository.getNextEvent()).thenAnswer(
+        (_) async => Success(
+          CalendarSummary(
+            status: CalendarConnectionStatus.connected,
+            nextEvent: CalendarEvent(
+              id: 'ev-1',
+              title: 'Visita',
+              start: DateTime(2026, 12, 4, 15, 30),
+              end: DateTime(2026, 12, 4, 16, 15),
+              location: 'Catania',
+              calendarName: 'principale',
+            ),
+          ),
+        ),
+      );
       vm.dispatch(const RecentAgendaRetryRequested());
       await pump();
 
-      expect(vm.state.data?.agenda.status, RecentAgendaStatus.disconnected);
+      expect(vm.state.data?.agenda.status, RecentAgendaStatus.connected);
+      expect(vm.state.data?.agenda.nextEvent?.title, 'Visita');
+    });
+
+    test('RecentAgendaConnectRequested connects Google Calendar', () async {
+      await pump();
+      when(() => calendarRepository.connect()).thenAnswer(
+        (_) async => const Success(
+          CalendarSummary(status: CalendarConnectionStatus.connected),
+        ),
+      );
+
+      vm.dispatch(const RecentAgendaConnectRequested());
+      await pump();
+
+      verify(() => calendarRepository.connect()).called(1);
+      expect(vm.state.data?.agenda.status, RecentAgendaStatus.connected);
+      expect(vm.state.data?.agenda.nextEvent, isNull);
     });
 
     test('RecentTeamRetryRequested reloads the team agents section', () async {
@@ -270,7 +321,7 @@ class RecentViewModelTest extends ViewModelTest<RecentViewModel> {
       crewController.add(const Success(_defaultMembers));
       await pump();
       expect(vm.state.data?.team.status, RecentSectionStatus.loaded);
-      expect(vm.state.data?.team.agents, hasLength(3));
+      expect(vm.state.data?.team.members, hasLength(3));
     });
   }
 }

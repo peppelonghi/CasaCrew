@@ -10,13 +10,22 @@ import 'dart:async' as _i687;
 import 'package:casacrew_network/injection.dart' as _i630;
 import 'package:casacrew_network/src/auth/auth_remote_data_source.dart'
     as _i452;
+import 'package:casacrew_network/src/auth/google_calendar_auth_client.dart'
+    as _i294;
+import 'package:casacrew_network/src/auth/google_native_login_client.dart'
+    as _i282;
+import 'package:casacrew_network/src/auth/google_sign_in_initializer.dart'
+    as _i674;
 import 'package:casacrew_network/src/auth/supabase_auth_remote_data_source.dart'
     as _i669;
+import 'package:casacrew_network/src/calendar/api/google_calendar_api_client.dart'
+    as _i290;
 import 'package:casacrew_network/src/crew/api/crew_generate_api_client.dart'
     as _i342;
 import 'package:casacrew_network/src/scraping/api/listing_scraping_api_client.dart'
     as _i256;
 import 'package:dio/dio.dart' as _i361;
+import 'package:google_sign_in/google_sign_in.dart' as _i116;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:supabase_flutter/supabase_flutter.dart' as _i454;
 
@@ -30,13 +39,24 @@ class CasacrewNetworkPackageModule extends _i526.MicroPackageModule {
       () => networkInjectionModule.supabaseClient,
       preResolve: true,
     );
+    gh.lazySingleton<_i116.GoogleSignIn>(
+        () => networkInjectionModule.googleSignIn);
+    gh.lazySingleton<_i674.GoogleSignInInitializer>(
+        () => _i674.GoogleSignInInitializer(gh<_i116.GoogleSignIn>()));
     gh.lazySingleton<_i452.AuthRemoteDataSource>(
         () => _i669.SupabaseAuthRemoteDataSource(gh<_i454.SupabaseClient>()));
+    gh.lazySingleton<_i290.GoogleCalendarApiClient>(
+        () => networkInjectionModule.googleCalendarApiClient(gh<_i361.Dio>()));
     gh.lazySingleton<_i256.ListingScrapingApiClient>(() =>
         networkInjectionModule
             .listingScrapingApiClient(gh<_i454.SupabaseClient>()));
     gh.lazySingleton<_i342.CrewGenerateApiClient>(() => networkInjectionModule
         .crewGenerateApiClient(gh<_i454.SupabaseClient>()));
+    gh.lazySingleton<_i282.GoogleNativeLoginClient>(() =>
+        _i282.GoogleNativeLoginClientImpl(gh<_i674.GoogleSignInInitializer>()));
+    gh.lazySingleton<_i294.GoogleCalendarAuthClient>(() =>
+        _i294.GoogleCalendarAuthClientImpl.create(
+            gh<_i674.GoogleSignInInitializer>()));
   }
 }
 

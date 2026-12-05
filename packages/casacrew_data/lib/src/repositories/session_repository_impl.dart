@@ -1,3 +1,5 @@
+import 'dart:developer' as dev;
+
 import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_network/casacrew_network.dart';
 import 'package:injectable/injectable.dart';
@@ -9,9 +11,10 @@ import '../auth/supabase_session_mapper.dart';
 @LazySingleton(as: SessionRepository)
 class SessionRepositoryImpl implements SessionRepository {
   final AuthRemoteDataSource _remote;
+  final CalendarRepository _calendarRepository;
   final _verified = BehaviorSubject<UserSession?>.seeded(null);
 
-  SessionRepositoryImpl(this._remote) {
+  SessionRepositoryImpl(this._remote, this._calendarRepository) {
     // Se la sessione Supabase finisce o cambia utente, l'accesso verificato
     // non vale più.
     _remote.watchSession().listen((dto) {
@@ -91,6 +94,7 @@ class SessionRepositoryImpl implements SessionRepository {
     try {
       _setVerified(null);
       await _remote.signOut();
+      await _disconnectCalendarQuietly();
       return const Success(null);
     } on NoInvitationException catch (e) {
       return Failure(NoInvitation(e.message));
@@ -98,6 +102,16 @@ class SessionRepositoryImpl implements SessionRepository {
       return Failure(GenericError(e.message));
     } catch (e) {
       return Failure(GenericError(e.toString()));
+    }
+  }
+
+  Future<void> _disconnectCalendarQuietly() async {
+    final result = await _calendarRepository.disconnect();
+    if (result is Failure<void>) {
+      dev.log(
+        'Calendar disconnect during signOut failed: ${result.error.message}',
+        name: 'Casacrew.Calendar',
+      );
     }
   }
 

@@ -29,5 +29,25 @@ class AppEnvironment {
     defaultValue: 'your-dev-supabase-anon-key',
   );
 
+  static const String googleCalendarBaseUrl = String.fromEnvironment(
+    'GOOGLE_CALENDAR_BASE_URL',
+    defaultValue: 'https://www.googleapis.com/calendar',
+  );
+
+  static const String googleCalendarApiVersion = String.fromEnvironment(
+    'GOOGLE_CALENDAR_API_VERSION',
+    defaultValue: 'v3',
+  );
+
+  static const String googleCalendarClientId = String.fromEnvironment(
+    'GOOGLE_CALENDAR_CLIENT_ID',
+    defaultValue: '',
+  );
+
+  static const String googleCalendarWebClientId = String.fromEnvironment(
+    'GOOGLE_CALENDAR_WEB_CLIENT_ID',
+    defaultValue: '',
+  );
+
   static bool get isProd => name == 'prod';
 }

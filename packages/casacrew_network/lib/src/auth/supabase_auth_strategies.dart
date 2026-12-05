@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'auth_remote_data_source.dart';
 import 'auth_session_dto.dart';
+import 'google_native_login_client.dart';
 
 /// Maps a Supabase [User] to a provider-agnostic [AuthSessionDto].
 AuthSessionDto mapSupabaseUserToDto(
@@ -47,20 +48,35 @@ class SupabaseEmailAuthStrategy implements RemoteAuthStrategy {
 class SupabaseGoogleAuthStrategy implements RemoteAuthStrategy {
   final String? idToken;
   final String? accessToken;
+  final GoogleNativeLoginClient? nativeLoginClient;
 
   const SupabaseGoogleAuthStrategy({
     this.idToken,
     this.accessToken,
+    this.nativeLoginClient,
   });
 
   @override
   Future<AuthSessionDto> execute(SupabaseClient client) async {
-    final token = idToken;
-    if (token != null && token.isNotEmpty) {
+    var resolvedIdToken = idToken;
+    var resolvedAccessToken = accessToken;
+
+    if ((resolvedIdToken == null || resolvedIdToken.isEmpty) &&
+        !kIsWeb &&
+        nativeLoginClient != null) {
+      final tokens = await nativeLoginClient!.authenticate();
+      if (tokens == null) {
+        throw const AuthRemoteException('Accesso con Google annullato.');
+      }
+      resolvedIdToken = tokens.idToken;
+      resolvedAccessToken = tokens.accessToken;
+    }
+
+    if (resolvedIdToken != null && resolvedIdToken.isNotEmpty) {
       final response = await client.auth.signInWithIdToken(
         provider: OAuthProvider.google,
-        idToken: token,
-        accessToken: accessToken,
+        idToken: resolvedIdToken,
+        accessToken: resolvedAccessToken,
       );
       final user = response.user;
       if (user == null) {

@@ -1,19 +1,16 @@
-/// Repository interface for CalendarEvent domain operations.
-///
-/// Coordinates remote data sources.
+import 'package:casacrew_common/casacrew_common.dart';
 
+import '../models/calendar_event.dart';
 
-/// Uses simple future-based pattern.
-
+/// Google Calendar connection and upcoming events.
 abstract class CalendarRepository {
-  // TODO: Define your repository methods here using Result<T> for error handling.
-  // Example:
+  /// Restores an existing Google Calendar session if present and returns the
+  /// next upcoming appointment.
+  Future<Result<CalendarSummary>> getNextEvent();
 
+  /// Prompts the user to connect Google Calendar and fetches the next event.
+  Future<Result<CalendarSummary>> connect();
 
-  // Future<Result<List<CalendarEvent>>> getAll();
-  // Future<Result<CalendarEvent>> getById(String id);
-  // Future<Result<void>> create(CalendarEvent item);
-  // Future<Result<void>> update(CalendarEvent item);
-  // Future<Result<void>> delete(String id);
-
+  /// Signs out from the Google Calendar session on this device.
+  Future<Result<void>> disconnect();
 }
