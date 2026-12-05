@@ -49,3 +49,26 @@ class CalendarSummary extends Equatable {
   @override
   List<Object?> get props => [status, nextEvent];
 }
+
+/// Snapshot of the user's Google Calendar connection and upcoming events.
+class CalendarAgenda extends Equatable {
+  const CalendarAgenda({
+    required this.status,
+    this.events = const [],
+    this.nextPageToken,
+  });
+
+  const CalendarAgenda.disconnected()
+    : status = CalendarConnectionStatus.disconnected,
+      events = const [],
+      nextPageToken = null;
+
+  final CalendarConnectionStatus status;
+  final List<CalendarEvent> events;
+  final String? nextPageToken;
+
+  bool get hasMore => nextPageToken != null && nextPageToken!.isNotEmpty;
+
+  @override
+  List<Object?> get props => [status, events, nextPageToken];
+}

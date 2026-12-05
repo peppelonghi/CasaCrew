@@ -264,7 +264,7 @@ class RecentViewModel extends BaseViewModel<UiState<RecentData>, RecentIntent> {
     RecentAgendaOpenRequested event,
     Emitter<UiState<RecentData>> emit,
   ) async {
-    // Dedicated agenda view will be wired when the route is added.
+    emitEvent(NavigationEffect.go(HomeRoutingModule.agendaNode));
   }
 
   Future<void> _onAgendaRetry(

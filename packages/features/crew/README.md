@@ -5,8 +5,9 @@ posti: il tab **Team** nella feature `home`, le schermate **Attività** e
 **Modifica membro** nella feature `crew` (questo package), modelli e
 generazione dei testi in `casacrew_domain` e `casacrew_data`.
 
-Mia, Leo e Nico **non sono agenti**: sono profili (nome, carattere) che danno
-il tono ai testi. L'unico agente AI dell'app sarà Platinotto.
+Mia, Leo e Nico **non sono agenti AI separati**: sono profili (nome, carattere)
+che danno il tono ai testi. La generazione AI usa `crew-generate`; la chat
+libera di Platinotto è ancora da realizzare.
 
 - [Funzionalità](#funzionalità)
   - [1. Squadra (tab Team)](#1-squadra-tab-team)
@@ -147,7 +148,8 @@ troppo lungo.
   `CrewRepositoryImpl` in `casacrew_data`
 - **Oggi**: in memoria, riparte da Mia (Brillante), Leo (Empatico), Nico
   (Preciso) a ogni avvio
-- **Poi**: Supabase, una riga per utente con i membri in jsonb `assistants`
+- **Poi**: collegare la tabella Supabase `crews`, una riga per utente con i
+  membri in jsonb `members`
 
 ## Esempio: Prima risposta con Leo
 
@@ -430,7 +432,7 @@ clienti sono in italiano, nei generator.
 
 ## Da fare
 
-- [ ] Squadra su Supabase (jsonb `assistants`, una riga per utente)
+- [ ] Collegare la squadra a Supabase (`crews.members`, una riga per utente)
 - [x] Testi con l'AI: `AiTaskGenerator` + Edge Function `crew-generate`, con il
       modello come ripiego
 - [x] Il consulente sceglie Modello o AI per ogni testo

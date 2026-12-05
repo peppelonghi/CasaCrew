@@ -8,6 +8,8 @@ import '../presentation/draft_detail/screen/draft_detail_screen.dart';
 import '../presentation/draft_detail/viewmodel/draft_detail_viewmodel.dart';
 import '../presentation/home_shell/screen/home_shell_screen.dart';
 import '../presentation/home_shell/viewmodel/home_shell_viewmodel.dart';
+import '../presentation/tab_agenda/screen/agenda_screen.dart';
+import '../presentation/tab_agenda/viewmodel/agenda_viewmodel.dart';
 import '../presentation/tab_recent/screen/recent_screen.dart';
 import '../presentation/tab_recent/viewmodel/recent_viewmodel.dart';
 import '../presentation/tab_draft/screen/draft_screen.dart';
@@ -50,6 +52,7 @@ class HomeRoutingModule implements NavigationGraph {
   static const String pathStudio = '/home/studio';
   static const String pathPost = '/home/post';
   static const String pathDraft = '/home/draft';
+  static const String pathAgenda = '/home/agenda';
   static const String pathDraftDetail = '/home/draft/detail';
 
   static final homeNode = GraphNode(
@@ -117,6 +120,15 @@ class HomeRoutingModule implements NavigationGraph {
           builder: (_, viewModel) => DraftScreen(viewModel: viewModel),
         ),
   );
+
+  static final agendaNode = GraphNode(
+    path: pathAgenda,
+    builder: (context, routeContext) =>
+        ViewModelProvider<AgendaViewModel>.withBuilder(
+          create: () => GetIt.I<AgendaViewModel>(),
+          builder: (_, viewModel) => AgendaScreen(viewModel: viewModel),
+        ),
+  );
   // MASON: screen-nodes (home)
 
   @override
@@ -126,6 +138,7 @@ class HomeRoutingModule implements NavigationGraph {
     studioNode,
     postNode,
     draftNode,
+    agendaNode,
     // MASON: screen-nodes-list (home)
   ];
 

@@ -4,6 +4,7 @@ import 'package:casacrew_core/casacrew_core.dart';
 import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_navigation/casacrew_navigation.dart';
 import '../../../routing/home_coordinator.dart';
+import '../../../routing/home_routing_module.dart';
 import '../event/home_shell_event.dart';
 import '../uimodel/home_shell_state.dart';
 
@@ -84,8 +85,15 @@ class HomeShellViewModel
     Emitter<UiState<HomeShellData>> emit,
   ) async {
     logDiagnostic('MoreMenuDestinationSelected: ${event.destination.name}');
-    if (event.destination == HomeMoreDestination.debug) {
-      emitNavigation(NavigationEffect.push(_coordinator.getDebugDestination()));
+    switch (event.destination) {
+      case HomeMoreDestination.agenda:
+        emitNavigation(NavigationEffect.go(HomeRoutingModule.agendaNode));
+      case HomeMoreDestination.debug:
+        emitNavigation(NavigationEffect.push(_coordinator.getDebugDestination()));
+      case HomeMoreDestination.materials:
+      case HomeMoreDestination.gallery:
+      case HomeMoreDestination.admin:
+        break;
     }
   }
 

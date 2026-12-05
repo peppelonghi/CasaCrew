@@ -10,6 +10,7 @@ CalendarEventsResponseDto _$CalendarEventsResponseDtoFromJson(
   Map<String, dynamic> json,
 ) => CalendarEventsResponseDto(
   summary: json['summary'] as String?,
+  nextPageToken: json['nextPageToken'] as String?,
   items:
       (json['items'] as List<dynamic>?)
           ?.map((e) => CalendarEventDto.fromJson(e as Map<String, dynamic>))

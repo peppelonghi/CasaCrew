@@ -1185,4 +1185,47 @@ class HomeLocalizationsEn extends HomeLocalizations {
 
   @override
   String get teamTaskBuyerQuestions => 'Questions for the buyer';
+
+  @override
+  String get agendaEyebrow => 'SCHEDULE';
+
+  @override
+  String get agendaHeading => 'Your upcoming schedule';
+
+  @override
+  String get agendaSubtitle =>
+      'Appointments and deadlines synced from your Google Calendar.';
+
+  @override
+  String get agendaLoading => 'Loading your upcoming appointments…';
+
+  @override
+  String get agendaEmptyTitle => 'No upcoming appointments';
+
+  @override
+  String get agendaEmptyBody =>
+      'Google Calendar is connected: your upcoming appointments will appear here.';
+
+  @override
+  String get agendaDisconnectedTitle => 'Connect your calendar';
+
+  @override
+  String get agendaDisconnectedBody =>
+      'Connect Google Calendar to see your upcoming appointments here.';
+
+  @override
+  String get agendaErrorBody =>
+      'Unable to load appointments from your calendar.';
+
+  @override
+  String get agendaToday => 'Today';
+
+  @override
+  String get agendaTomorrow => 'Tomorrow';
+
+  @override
+  String get agendaAllDay => 'All day';
+
+  @override
+  String get agendaDisconnectCta => 'Disconnect calendar';
 }

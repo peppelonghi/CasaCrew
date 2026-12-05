@@ -8,6 +8,14 @@ abstract class CalendarRepository {
   /// next upcoming appointment.
   Future<Result<CalendarSummary>> getNextEvent();
 
+  /// Restores an existing Google Calendar session if present and returns the
+  /// upcoming appointments (up to [maxResults]), optionally continuing from
+  /// [pageToken].
+  Future<Result<CalendarAgenda>> getUpcomingEvents({
+    int maxResults = 20,
+    String? pageToken,
+  });
+
   /// Prompts the user to connect Google Calendar and fetches the next event.
   Future<Result<CalendarSummary>> connect();
 

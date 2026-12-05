@@ -131,6 +131,60 @@ class CalendarRepositoryImplTest extends BaseTest {
 
       expect(result, isA<Failure<CalendarSummary>>());
     });
+
+    test('getUpcomingEvents stays disconnected when local flag is false', () async {
+      when(() => localDataSource.isConnected()).thenAnswer((_) async => false);
+
+      final result = await repository.getUpcomingEvents();
+
+      final agenda = (result as Success<CalendarAgenda>).data;
+      expect(agenda.status, CalendarConnectionStatus.disconnected);
+      expect(agenda.events, isEmpty);
+      verifyNever(() => authClient.tryRestoreAccessToken());
+    });
+
+    test('getUpcomingEvents maps multiple events when connected', () async {
+      when(
+        () => authClient.tryRestoreAccessToken(),
+      ).thenAnswer((_) async => 'tok-123');
+      when(
+        () => apiClient.listPrimaryEvents(
+          authorization: 'Bearer tok-123',
+          timeMin: any(named: 'timeMin'),
+          maxResults: 20,
+          pageToken: 'page-1',
+        ),
+      ).thenAnswer(
+        (_) async => const CalendarEventsResponseDto(
+          summary: 'principale',
+          nextPageToken: 'page-2',
+          items: [
+            CalendarEventDto(
+              id: 'ev-1',
+              summary: 'Visita Villa',
+              start: CalendarEventTimeDto(dateTime: '2026-12-05T10:00:00Z'),
+              end: CalendarEventTimeDto(dateTime: '2026-12-05T11:00:00Z'),
+            ),
+            CalendarEventDto(
+              id: 'ev-2',
+              summary: 'Rogito',
+              start: CalendarEventTimeDto(date: '2026-12-06'),
+              end: CalendarEventTimeDto(date: '2026-12-07'),
+            ),
+          ],
+        ),
+      );
+
+      final result = await repository.getUpcomingEvents(pageToken: 'page-1');
+
+      final agenda = (result as Success<CalendarAgenda>).data;
+      expect(agenda.status, CalendarConnectionStatus.connected);
+      expect(agenda.events, hasLength(2));
+      expect(agenda.events[0].id, 'ev-1');
+      expect(agenda.events[1].isAllDay, isTrue);
+      expect(agenda.nextPageToken, 'page-2');
+      expect(agenda.hasMore, isTrue);
+    });
   }
 }
 

@@ -455,6 +455,19 @@
   "teamTaskVisitSheet": "Scheda visita",
   "teamTaskPitch": "Presentazione in 60 secondi",
   "teamTaskBuyerQuestions": "Domande per l’acquirente",
+  "agendaEyebrow": "AGENDA",
+  "agendaHeading": "I tuoi prossimi impegni",
+  "agendaSubtitle": "Appuntamenti e scadenze sincronizzati dal tuo calendario Google.",
+  "agendaLoading": "Carico i prossimi impegni…",
+  "agendaEmptyTitle": "Nessun impegno in programma",
+  "agendaEmptyBody": "Google Calendar è collegato: i prossimi appuntamenti appariranno qui.",
+  "agendaDisconnectedTitle": "Collega il tuo calendario",
+  "agendaDisconnectedBody": "Collega Google Calendar per vedere qui la lista dei tuoi appuntamenti.",
+  "agendaErrorBody": "Non riesco a caricare gli impegni dal calendario.",
+  "agendaToday": "Oggi",
+  "agendaTomorrow": "Domani",
+  "agendaAllDay": "Tutto il giorno",
+  "agendaDisconnectCta": "Scollega calendario",
   "@teamEditMember": {
     "placeholders": {
       "name": {

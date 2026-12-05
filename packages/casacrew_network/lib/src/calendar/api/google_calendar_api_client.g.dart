@@ -27,6 +27,7 @@ class _GoogleCalendarApiClient implements GoogleCalendarApiClient {
     bool singleEvents = true,
     String orderBy = 'startTime',
     int maxResults = 1,
+    String? pageToken,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
@@ -34,7 +35,9 @@ class _GoogleCalendarApiClient implements GoogleCalendarApiClient {
       r'singleEvents': singleEvents,
       r'orderBy': orderBy,
       r'maxResults': maxResults,
+      r'pageToken': pageToken,
     };
+    queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{r'Authorization': authorization};
     _headers.removeWhere((k, v) => v == null);
     const Map<String, dynamic>? _data = null;

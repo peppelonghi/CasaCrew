@@ -6,7 +6,7 @@ Feature `casacrew_home`: lo shell dopo il login con la navigazione principale
 | Tab     | Cartella                   | Stato                                                          |
 | ------- | -------------------------- | -------------------------------------------------------------- |
 | Recenti | `presentation/tab_recent/` | Bozze recenti collegate; Agenda, Team e Materiali da integrare |
-| Team    | `presentation/tab_team/`   | Squadra e attività da modello; AI sul post da fare             |
+| Team    | `presentation/tab_team/`   | Squadra e nove attività con scelta Modello / AI                |
 | Studio  | `presentation/tab_studio/` | In corso, vedi sotto                                           |
 | Bozze   | `presentation/tab_draft/`  | Fatto, vedi sotto                                              |
 
@@ -35,7 +35,9 @@ TODO
 
 La squadra del consulente: da uno a tre membri (Mia, Leo, Nico di default),
 uno per ruolo. **Non sono agenti**: sono profili (nome, carattere) che danno
-il tono ai testi. L'unico agente AI dell'app sarà Platinotto.
+il tono ai testi. Non sono tre agenti AI separati: quando il
+consulente sceglie AI, `crew-generate` usa ruolo, nome e carattere del membro
+per produrre il testo. La chat libera di Platinotto è ancora da realizzare.
 
 ### Cosa vede il consulente
 
@@ -43,8 +45,9 @@ il tono ai testi. L'unico agente AI dell'app sarà Platinotto.
    matita per modificarlo.
 2. **Tap su un'attività** → schermata Attività (feature `crew`): sceglie
    l'immobile tra le sue bozze, scrive il nome del cliente se serve, il tono
-   parte dal carattere del membro. "Prepara il testo" → testo modificabile,
-   "Rigenera", "Copia". Cambiando tono un testo da modello si riscrive subito.
+   parte dal carattere del membro. Sceglie Modello o AI e preme
+   "Prepara il testo" → testo modificabile, "Rigenera", "Copia". Cambiando
+   tono un testo da modello si riscrive subito; con l'AI serve "Rigenera".
 3. **Matita** → Modifica membro (feature `crew`): nome e carattere.
 
 | Ruolo              | Attività                                                                            |
@@ -61,7 +64,7 @@ il tono ai testi. L'unico agente AI dell'app sarà Platinotto.
 | `CrewTaskKind` (catalogo ruolo → attività, `needsClient`), `CrewTask` sealed + `CrewTask.of` | `casacrew_domain/.../models/crew_task.dart`                     |
 | `TaskGenerator<T>`, `CrewTaskRunner`, `GeneratedText`                                        | `casacrew_domain/.../generators/`, `models/generated_text.dart` |
 | `CrewRepository`                                                                             | contratto in domain, `CrewRepositoryImpl` in `casacrew_data`    |
-| Generator da modello e runner                                                                | `casacrew_data/lib/src/crew/`                                   |
+| Generator da modello e AI, runner                                                            | `casacrew_data/lib/src/crew/`                                   |
 | Tab Team (squadra)                                                                           | `home/.../tab_team/`                                            |
 | Attività e Modifica membro                                                                   | `packages/features/crew/`                                       |
 
@@ -73,16 +76,15 @@ il tono ai testi. L'unico agente AI dell'app sarà Platinotto.
   per eseguirla (immobile come `PropertySubject`, tono, nome del cliente per i
   `ClientTask`). `CrewTask.of(kind, …)` è la Factory che crea quello giusto.
 - **Strategy**: `TaskGenerator<T>` dice _come_ si produce il testo di un tipo
-  di attività. Oggi sono tutti da modello (`TemplateTaskGenerator`); un
-  generator AI ha lo stesso contratto.
+  di attività. Tutte le nove attività hanno un generator da modello e uno AI
+  (`AiTaskGenerator`), con lo stesso contratto.
 - **Template Method**: `TemplateTaskGenerator.generate` è fisso (dati
   dell'immobile in `PropertyFacts`, frasi del tono in `CrewVoice`), ogni
   attività scrive solo `compose`. I messaggi ai clienti
   (`ClientMessageGenerator`) fissano apertura e chiusura e scrivono il `body`.
-- **Registry**: `CrewTaskRunnerImpl` tiene un generator per ogni
-  `CrewTaskKind`. Nuova attività = nuovo generator + una riga in `defaults()`;
-  passare un'attività all'AI = cambiare la sua riga. Un test controlla che ogni
-  tipo abbia il suo generator.
+- **Registry**: `CrewTaskRunnerImpl` tiene un generator da modello e uno AI
+  per ogni `CrewTaskKind`. Se l'AI non risponde, usa il modello come ripiego.
+  Un test controlla la copertura di tutte le attività.
 
 ### Navigazione tra home e crew
 
@@ -102,10 +104,13 @@ Le etichette di ruoli, caratmateri e attività stanno in tutte e due le feature
 
 ### Da fare
 
-- [ ] Squadra su Supabase (jsonb `assistants`, una riga per utente): oggi
-      `CrewRepositoryImpl` vive in memoria e riparte da Mia, Leo e Nico
-- [ ] Post social con l'AI: Edge Function di Platinotto + `AiSocialPostGenerator`,
-      con il modello come ripiego se l'AI non risponde
+- [ ] Collegare la squadra alla tabella `crews` (`members` jsonb, una riga per
+      utente): oggi `CrewRepositoryImpl` vive in memoria e riparte da Mia, Leo
+      e Nico
+- [x] AI per le nove attività del Team tramite `AiTaskGenerator` e
+      `crew-generate`, con il modello come ripiego se l'AI non risponde
+- [ ] Chat libera di Platinotto: la vecchia Edge Function `chat` dipende da
+      tabelle eliminate e va riprogettata
 - [ ] Salvare i testi nelle Bozze (nuovo caso di `DraftSubject`); poi
       "Materiali del team" in Recenti li legge da lì
 - [ ] Mockup in `schermate/team/`: sono del vecchio flusso, da sostituire

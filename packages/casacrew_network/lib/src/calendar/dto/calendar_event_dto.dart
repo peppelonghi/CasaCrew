@@ -4,9 +4,14 @@ part 'calendar_event_dto.g.dart';
 
 @JsonSerializable(createToJson: false)
 class CalendarEventsResponseDto {
-  const CalendarEventsResponseDto({this.summary, this.items = const []});
+  const CalendarEventsResponseDto({
+    this.summary,
+    this.nextPageToken,
+    this.items = const [],
+  });
 
   final String? summary;
+  final String? nextPageToken;
   final List<CalendarEventDto> items;
 
   factory CalendarEventsResponseDto.fromJson(Map<String, dynamic> json) =>

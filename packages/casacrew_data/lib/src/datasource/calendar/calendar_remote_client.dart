@@ -5,6 +5,10 @@ import 'package:injectable/injectable.dart';
 /// Remote datasource for Google Calendar (OAuth + Retrofit API).
 abstract class CalendarRemoteClient {
   Future<CalendarSummary> getNextEvent();
+  Future<CalendarAgenda> getUpcomingEvents({
+    int maxResults = 20,
+    String? pageToken,
+  });
   Future<CalendarSummary> connect();
   Future<void> disconnect();
 }
@@ -26,7 +30,32 @@ class CalendarRemoteClientImpl implements CalendarRemoteClient {
     if (token == null || token.isEmpty) {
       return const CalendarSummary.disconnected();
     }
-    return _fetchNextEvent(token);
+    final page = await _fetchEvents(token, maxResults: 1);
+    return CalendarSummary(
+      status: CalendarConnectionStatus.connected,
+      nextEvent: page.events.firstOrNull,
+    );
+  }
+
+  @override
+  Future<CalendarAgenda> getUpcomingEvents({
+    int maxResults = 20,
+    String? pageToken,
+  }) async {
+    final token = await _authClient.tryRestoreAccessToken();
+    if (token == null || token.isEmpty) {
+      return const CalendarAgenda.disconnected();
+    }
+    final page = await _fetchEvents(
+      token,
+      maxResults: maxResults,
+      pageToken: pageToken,
+    );
+    return CalendarAgenda(
+      status: CalendarConnectionStatus.connected,
+      events: page.events,
+      nextPageToken: page.nextPageToken,
+    );
   }
 
   @override
@@ -35,23 +64,33 @@ class CalendarRemoteClientImpl implements CalendarRemoteClient {
     if (token == null || token.isEmpty) {
       return const CalendarSummary.disconnected();
     }
-    return _fetchNextEvent(token);
+    final page = await _fetchEvents(token, maxResults: 1);
+    return CalendarSummary(
+      status: CalendarConnectionStatus.connected,
+      nextEvent: page.events.firstOrNull,
+    );
   }
 
   @override
   Future<void> disconnect() => _authClient.disconnect();
 
-  Future<CalendarSummary> _fetchNextEvent(String accessToken) async {
+  Future<({List<CalendarEvent> events, String? nextPageToken})> _fetchEvents(
+    String accessToken, {
+    required int maxResults,
+    String? pageToken,
+  }) async {
     final response = await _apiClient.listPrimaryEvents(
       authorization: 'Bearer $accessToken',
       timeMin: DateTime.now().toUtc().toIso8601String(),
+      maxResults: maxResults,
+      pageToken: pageToken,
     );
-    final item = response.items.firstOrNull;
-    return CalendarSummary(
-      status: CalendarConnectionStatus.connected,
-      nextEvent: item == null
-          ? null
-          : _toDomain(item, calendarName: response.summary),
+    return (
+      events: [
+        for (final item in response.items)
+          ?_toDomain(item, calendarName: response.summary),
+      ],
+      nextPageToken: response.nextPageToken,
     );
   }
 

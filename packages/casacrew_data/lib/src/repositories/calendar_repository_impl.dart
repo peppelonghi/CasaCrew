@@ -18,16 +18,36 @@ class CalendarRepositoryImpl implements CalendarRepository {
   final CalendarLocalDataSource _local;
 
   @override
-  Future<Result<CalendarSummary>> getNextEvent() => _run(() async {
+  Future<Result<CalendarSummary>> getNextEvent() => _run(
+    () => _withLocalFlag(
+      onDisconnected: () => const CalendarSummary.disconnected(),
+      fetch: () => _remoteClient.getNextEvent(),
+    ),
+  );
+
+  @override
+  Future<Result<CalendarAgenda>> getUpcomingEvents({
+    int maxResults = 20,
+    String? pageToken,
+  }) => _run(
+    () => _withLocalFlag(
+      onDisconnected: () => const CalendarAgenda.disconnected(),
+      fetch: () => _remoteClient.getUpcomingEvents(
+        maxResults: maxResults,
+        pageToken: pageToken,
+      ),
+    ),
+  );
+
+  Future<T> _withLocalFlag<T>({
+    required T Function() onDisconnected,
+    required Future<T> Function() fetch,
+  }) async {
     if (!await _local.isConnected()) {
-      return const CalendarSummary.disconnected();
+      return onDisconnected();
     }
-    final summary = await _remoteClient.getNextEvent();
-    if (summary.status == CalendarConnectionStatus.disconnected) {
-      await _local.setConnected(false);
-    }
-    return summary;
-  });
+    return fetch();
+  }
 
   @override
   Future<Result<CalendarSummary>> connect() => _run(() async {

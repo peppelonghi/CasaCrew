@@ -455,6 +455,19 @@
   "teamTaskVisitSheet": "Viewing sheet",
   "teamTaskPitch": "60-second pitch",
   "teamTaskBuyerQuestions": "Questions for the buyer",
+  "agendaEyebrow": "SCHEDULE",
+  "agendaHeading": "Your upcoming schedule",
+  "agendaSubtitle": "Appointments and deadlines synced from your Google Calendar.",
+  "agendaLoading": "Loading your upcoming appointments…",
+  "agendaEmptyTitle": "No upcoming appointments",
+  "agendaEmptyBody": "Google Calendar is connected: your upcoming appointments will appear here.",
+  "agendaDisconnectedTitle": "Connect your calendar",
+  "agendaDisconnectedBody": "Connect Google Calendar to see your upcoming appointments here.",
+  "agendaErrorBody": "Unable to load appointments from your calendar.",
+  "agendaToday": "Today",
+  "agendaTomorrow": "Tomorrow",
+  "agendaAllDay": "All day",
+  "agendaDisconnectCta": "Disconnect calendar",
   "@teamEditMember": {
     "placeholders": {
       "name": {

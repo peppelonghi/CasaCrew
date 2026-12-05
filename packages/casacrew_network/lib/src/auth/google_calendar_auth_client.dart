@@ -48,10 +48,9 @@ class GoogleCalendarAuthClientImpl implements GoogleCalendarAuthClient {
     final googleSignIn = await _initializer.ensureInitialized();
     final attempt = googleSignIn.attemptLightweightAuthentication();
     final account = attempt == null ? null : await attempt;
-    if (account == null) return null;
-    final auth = await account.authorizationClient.authorizationForScopes(
-      _scopeUris,
-    );
+    final authClient =
+        account?.authorizationClient ?? googleSignIn.authorizationClient;
+    final auth = await authClient.authorizationForScopes(_scopeUris);
     return auth?.accessToken;
   }
 
@@ -59,12 +58,9 @@ class GoogleCalendarAuthClientImpl implements GoogleCalendarAuthClient {
   Future<String?> connectAndGetAccessToken() async {
     final googleSignIn = await _initializer.ensureInitialized();
     try {
-      final account = await googleSignIn.authenticate(scopeHint: _scopeUris);
-      final auth =
-          await account.authorizationClient.authorizationForScopes(
-            _scopeUris,
-          ) ??
-          await account.authorizationClient.authorizeScopes(_scopeUris);
+      final auth = await googleSignIn.authorizationClient.authorizeScopes(
+        _scopeUris,
+      );
       return auth.accessToken;
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled ||

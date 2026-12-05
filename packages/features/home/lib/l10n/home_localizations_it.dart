@@ -1192,4 +1192,47 @@ class HomeLocalizationsIt extends HomeLocalizations {
 
   @override
   String get teamTaskBuyerQuestions => 'Domande per l’acquirente';
+
+  @override
+  String get agendaEyebrow => 'AGENDA';
+
+  @override
+  String get agendaHeading => 'I tuoi prossimi impegni';
+
+  @override
+  String get agendaSubtitle =>
+      'Appuntamenti e scadenze sincronizzati dal tuo calendario Google.';
+
+  @override
+  String get agendaLoading => 'Carico i prossimi impegni…';
+
+  @override
+  String get agendaEmptyTitle => 'Nessun impegno in programma';
+
+  @override
+  String get agendaEmptyBody =>
+      'Google Calendar è collegato: i prossimi appuntamenti appariranno qui.';
+
+  @override
+  String get agendaDisconnectedTitle => 'Collega il tuo calendario';
+
+  @override
+  String get agendaDisconnectedBody =>
+      'Collega Google Calendar per vedere qui la lista dei tuoi appuntamenti.';
+
+  @override
+  String get agendaErrorBody =>
+      'Non riesco a caricare gli impegni dal calendario.';
+
+  @override
+  String get agendaToday => 'Oggi';
+
+  @override
+  String get agendaTomorrow => 'Domani';
+
+  @override
+  String get agendaAllDay => 'Tutto il giorno';
+
+  @override
+  String get agendaDisconnectCta => 'Scollega calendario';
 }

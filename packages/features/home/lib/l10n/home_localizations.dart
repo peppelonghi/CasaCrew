@@ -2280,6 +2280,84 @@ abstract class HomeLocalizations {
   /// In en, this message translates to:
   /// **'Questions for the buyer'**
   String get teamTaskBuyerQuestions;
+
+  /// No description provided for @agendaEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'SCHEDULE'**
+  String get agendaEyebrow;
+
+  /// No description provided for @agendaHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Your upcoming schedule'**
+  String get agendaHeading;
+
+  /// No description provided for @agendaSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointments and deadlines synced from your Google Calendar.'**
+  String get agendaSubtitle;
+
+  /// No description provided for @agendaLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your upcoming appointments…'**
+  String get agendaLoading;
+
+  /// No description provided for @agendaEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No upcoming appointments'**
+  String get agendaEmptyTitle;
+
+  /// No description provided for @agendaEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Calendar is connected: your upcoming appointments will appear here.'**
+  String get agendaEmptyBody;
+
+  /// No description provided for @agendaDisconnectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your calendar'**
+  String get agendaDisconnectedTitle;
+
+  /// No description provided for @agendaDisconnectedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Google Calendar to see your upcoming appointments here.'**
+  String get agendaDisconnectedBody;
+
+  /// No description provided for @agendaErrorBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load appointments from your calendar.'**
+  String get agendaErrorBody;
+
+  /// No description provided for @agendaToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get agendaToday;
+
+  /// No description provided for @agendaTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get agendaTomorrow;
+
+  /// No description provided for @agendaAllDay.
+  ///
+  /// In en, this message translates to:
+  /// **'All day'**
+  String get agendaAllDay;
+
+  /// No description provided for @agendaDisconnectCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect calendar'**
+  String get agendaDisconnectCta;
 }
 
 class _HomeLocalizationsDelegate

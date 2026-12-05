@@ -19,5 +19,6 @@ abstract class GoogleCalendarApiClient {
     @Query('singleEvents') bool singleEvents = true,
     @Query('orderBy') String orderBy = 'startTime',
     @Query('maxResults') int maxResults = 1,
+    @Query('pageToken') String? pageToken,
   });
 }

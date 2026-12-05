@@ -14,6 +14,8 @@ import 'package:casacrew_home/src/presentation/draft_detail/viewmodel/draft_deta
     as _i356;
 import 'package:casacrew_home/src/presentation/home_shell/viewmodel/home_shell_viewmodel.dart'
     as _i782;
+import 'package:casacrew_home/src/presentation/tab_agenda/viewmodel/agenda_viewmodel.dart'
+    as _i797;
 import 'package:casacrew_home/src/presentation/tab_draft/viewmodel/draft_viewmodel.dart'
     as _i465;
 import 'package:casacrew_home/src/presentation/tab_post/viewmodel/post_viewmodel.dart'
@@ -69,6 +71,10 @@ class CasacrewHomePackageModule extends _i526.MicroPackageModule {
     gh.factory<_i971.TeamViewModel>(() => homeInjectionModule.teamViewModel(
           gh<_i139.CrewRepository>(),
           gh<_i73.HomeCoordinator>(),
+          gh<_i668.ConnectivityService>(),
+        ));
+    gh.factory<_i797.AgendaViewModel>(() => _i797.AgendaViewModel(
+          gh<_i139.CalendarRepository>(),
           gh<_i668.ConnectivityService>(),
         ));
     gh.factory<_i465.DraftViewModel>(() => homeInjectionModule.draftViewModel(
