@@ -14,5 +14,6 @@
   "amministrazioneOrganizationsError": "Unable to load organizations.",
   "amministrazioneRetry": "Retry",
   "amministrazioneAddCta": "Add",
-  "amministrazioneInviteSuccess": "User added to invitations."
+  "amministrazioneInviteSuccess": "User added to invitations.",
+  "amministrazioneInviteAlreadyExists": "This email has already been invited."
 }

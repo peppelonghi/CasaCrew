@@ -11,8 +11,13 @@ abstract class AmministrazioneInjectionModule {
   @injectable
   AmministrazioneViewModel amministrazioneViewModel(
     OrganizationRepository organizationRepository,
+    InvitationRepository invitationRepository,
     ConnectivityService connectivityService,
-  ) => AmministrazioneViewModel(organizationRepository, connectivityService);
+  ) => AmministrazioneViewModel(
+    organizationRepository,
+    invitationRepository,
+    connectivityService,
+  );
 
   // MASON: screen-viewmodels (amministrazione)
 }

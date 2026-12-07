@@ -190,6 +190,12 @@ abstract class AmministrazioneLocalizations {
   /// In en, this message translates to:
   /// **'User added to invitations.'**
   String get amministrazioneInviteSuccess;
+
+  /// No description provided for @amministrazioneInviteAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This email has already been invited.'**
+  String get amministrazioneInviteAlreadyExists;
 }
 
 class _AmministrazioneLocalizationsDelegate

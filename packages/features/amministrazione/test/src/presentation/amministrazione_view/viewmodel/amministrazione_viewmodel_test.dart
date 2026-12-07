@@ -8,16 +8,20 @@ import 'package:casacrew_test_utils/casacrew_test_utils.dart';
 class MockOrganizationRepository extends Mock
     implements OrganizationRepository {}
 
+class MockInvitationRepository extends Mock implements InvitationRepository {}
+
 class MockConnectivityService extends Mock implements ConnectivityService {}
 
 class AmministrazioneViewModelTest
     extends ViewModelTest<AmministrazioneViewModel> {
   late MockOrganizationRepository organizationRepository;
+  late MockInvitationRepository invitationRepository;
   late MockConnectivityService connectivityService;
 
   @override
   void setUpEach() {
     organizationRepository = MockOrganizationRepository();
+    invitationRepository = MockInvitationRepository();
     connectivityService = MockConnectivityService();
     when(() => connectivityService.hasConnection()).thenAnswer((_) async => true);
     when(() => organizationRepository.getOrganizations()).thenAnswer(
@@ -26,11 +30,20 @@ class AmministrazioneViewModelTest
         Organization(id: 'org-2', name: 'Casa Crew Catania'),
       ]),
     );
+    when(
+      () => invitationRepository.hasInvitation(
+        organizationId: any(named: 'organizationId'),
+        email: any(named: 'email'),
+      ),
+    ).thenAnswer((_) async => const Success(false));
   }
 
   @override
-  AmministrazioneViewModel createViewModel() =>
-      AmministrazioneViewModel(organizationRepository, connectivityService);
+  AmministrazioneViewModel createViewModel() => AmministrazioneViewModel(
+    organizationRepository,
+    invitationRepository,
+    connectivityService,
+  );
 
   @override
   void tests() {
@@ -106,6 +119,34 @@ class AmministrazioneViewModelTest
       expect(vm.state.data?.email, isEmpty);
       expect(vm.state.data?.isSubmitting, isFalse);
     });
+
+    test(
+      'AmministrazioneInviteSubmitted when already invited shows error and does not invite',
+      () async {
+        when(
+          () => invitationRepository.hasInvitation(
+            organizationId: 'org-1',
+            email: 'mario@agenzia.it',
+          ),
+        ).thenAnswer((_) async => const Success(true));
+
+        await pump();
+        final eventFuture = expectLater(vm.uiEvents, emits(isA<MessageEvent>()));
+
+        vm.dispatch(const AmministrazioneEmailChanged('mario@agenzia.it'));
+        vm.dispatch(const AmministrazioneInviteSubmitted());
+        await pump();
+
+        await eventFuture;
+        verifyNever(
+          () => organizationRepository.inviteUser(
+            organizationId: any(named: 'organizationId'),
+            email: any(named: 'email'),
+          ),
+        );
+        expect(vm.state.data?.isSubmitting, isFalse);
+      },
+    );
 
     test('AmministrazioneBackRequested emits NavigationEffect.pop', () async {
       await pump();

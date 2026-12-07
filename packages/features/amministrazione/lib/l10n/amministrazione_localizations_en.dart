@@ -54,4 +54,8 @@ class AmministrazioneLocalizationsEn extends AmministrazioneLocalizations {
 
   @override
   String get amministrazioneInviteSuccess => 'User added to invitations.';
+
+  @override
+  String get amministrazioneInviteAlreadyExists =>
+      'This email has already been invited.';
 }

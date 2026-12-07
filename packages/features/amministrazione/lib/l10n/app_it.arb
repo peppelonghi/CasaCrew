@@ -14,5 +14,6 @@
   "amministrazioneOrganizationsError": "Impossibile caricare le aziende.",
   "amministrazioneRetry": "Riprova",
   "amministrazioneAddCta": "Aggiungi",
-  "amministrazioneInviteSuccess": "Utente aggiunto agli inviti."
+  "amministrazioneInviteSuccess": "Utente aggiunto agli inviti.",
+  "amministrazioneInviteAlreadyExists": "Questa email è già stata invitata."
 }

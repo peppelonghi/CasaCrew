@@ -25,6 +25,7 @@ class CasacrewAmministrazionePackageModule extends _i526.MicroPackageModule {
     gh.factory<_i705.AmministrazioneViewModel>(
         () => amministrazioneInjectionModule.amministrazioneViewModel(
               gh<_i139.OrganizationRepository>(),
+              gh<_i139.InvitationRepository>(),
               gh<_i668.ConnectivityService>(),
             ));
     gh.lazySingleton<_i119.NavigationGraph>(

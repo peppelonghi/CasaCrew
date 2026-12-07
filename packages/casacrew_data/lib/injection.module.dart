@@ -21,6 +21,8 @@ import 'package:casacrew_data/src/datasource/draft/draft_remote_client.dart'
     as _i825;
 import 'package:casacrew_data/src/datasource/graphic_template/graphic_template_remote_client.dart'
     as _i316;
+import 'package:casacrew_data/src/datasource/invitation/invitation_remote_client.dart'
+    as _i793;
 import 'package:casacrew_data/src/datasource/organization/organization_remote_client.dart'
     as _i419;
 import 'package:casacrew_data/src/datasource/profile/profile_local_datasource.dart'
@@ -39,6 +41,8 @@ import 'package:casacrew_data/src/repositories/draft_repository_impl.dart'
     as _i863;
 import 'package:casacrew_data/src/repositories/graphic_template_repository_impl.dart'
     as _i839;
+import 'package:casacrew_data/src/repositories/invitation_repository_impl.dart'
+    as _i564;
 import 'package:casacrew_data/src/repositories/listing_import_repository_impl.dart'
     as _i193;
 import 'package:casacrew_data/src/repositories/organization_repository_impl.dart'
@@ -92,6 +96,8 @@ class CasacrewDataPackageModule extends _i526.MicroPackageModule {
               gh<_i145.AuthRemoteDataSource>(),
               gh<_i145.GoogleNativeLoginClient>(),
             ));
+    gh.lazySingleton<_i793.InvitationRemoteClient>(
+        () => _i793.InvitationRemoteClientImpl(gh<_i145.SupabaseClient>()));
     gh.lazySingleton<_i383.CalendarRemoteClient>(
         () => _i383.CalendarRemoteClientImpl(
               authClient: gh<_i145.GoogleCalendarAuthClient>(),
@@ -121,6 +127,9 @@ class CasacrewDataPackageModule extends _i526.MicroPackageModule {
           gh<_i145.CrewGenerateApiClient>(),
           gh<_i139.DraftRepository>(),
         ));
+    gh.lazySingleton<_i139.InvitationRepository>(() =>
+        _i564.InvitationRepositoryImpl(
+            remoteClient: gh<_i793.InvitationRemoteClient>()));
     gh.lazySingleton<_i139.CalendarRepository>(
         () => _i1014.CalendarRepositoryImpl(
               remoteClient: gh<_i383.CalendarRemoteClient>(),

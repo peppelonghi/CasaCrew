@@ -41,3 +41,5 @@ export 'domain/generators/crew_task_runner.dart';
 export 'domain/repositories/crew_repository.dart';
 export 'domain/models/organization.dart';
 export 'domain/repositories/organization_repository.dart';
+export 'domain/models/invitation.dart';
+export 'domain/repositories/invitation_repository.dart';

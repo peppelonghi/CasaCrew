@@ -10,6 +10,7 @@ class AmministrazioneViewModel
     extends BaseViewModel<UiState<AmministrazioneData>, AmministrazioneIntent> {
   AmministrazioneViewModel(
     this._organizationRepository,
+    this._invitationRepository,
     ConnectivityService connectivityService,
   ) : super(
         const UiState<AmministrazioneData>(
@@ -22,6 +23,7 @@ class AmministrazioneViewModel
   }
 
   final OrganizationRepository _organizationRepository;
+  final InvitationRepository _invitationRepository;
 
   AmministrazioneData get _current => state.data ?? const AmministrazioneData();
 
@@ -124,10 +126,10 @@ class AmministrazioneViewModel
     }
 
     emit(state.copyWith(data: _current.copyWith(isSubmitting: true)));
-    await networkAction<void>(
+    await networkAction<bool>(
       emit,
       showLoader: false,
-      action: () => _organizationRepository.inviteUser(
+      action: () => _inviteIfNew(
         organizationId: organizationId,
         email: trimmedEmail,
       ),
@@ -137,38 +139,80 @@ class AmministrazioneViewModel
           emit(state.copyWith(data: _current.copyWith(isSubmitting: false)));
         }
       },
-      onSuccess: (_) {
-        emit(
-          state.copyWith(
-            data: _current.copyWith(
-              email: '',
-              isSubmitting: false,
-              isEmailInvalid: false,
+      onSuccess: (invited) => _onInviteCompleted(emit, invited),
+      onFailure: (error) => _onInviteFailed(emit, error),
+    );
+  }
+
+  Future<Result<bool>> _inviteIfNew({
+    required String organizationId,
+    required String email,
+  }) async {
+    final exists = await _invitationRepository.hasInvitation(
+      organizationId: organizationId,
+      email: email,
+    );
+    return exists.flatMapAsync((alreadyInvited) async {
+      if (alreadyInvited) return const Success(false);
+      final invite = await _organizationRepository.inviteUser(
+        organizationId: organizationId,
+        email: email,
+      );
+      return invite.map((_) => true);
+    });
+  }
+
+  void _onInviteCompleted(
+    Emitter<UiState<AmministrazioneData>> emit,
+    bool invited,
+  ) {
+    if (!invited) {
+      emit(state.copyWith(data: _current.copyWith(isSubmitting: false)));
+      emitEvent(
+        MessageEvent(
+          ShowSnackBar(
+            message: ResourceTextUiModel<AmministrazioneLocalizations>(
+              (l) => l.amministrazioneInviteAlreadyExists,
             ),
+            style: SnackBarStyle.error,
           ),
-        );
-        emitEvent(
-          MessageEvent(
-            ShowSnackBar(
-              message: ResourceTextUiModel<AmministrazioneLocalizations>(
-                (l) => l.amministrazioneInviteSuccess,
-              ),
-              style: SnackBarStyle.success,
-            ),
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        data: _current.copyWith(
+          email: '',
+          isSubmitting: false,
+          isEmailInvalid: false,
+        ),
+      ),
+    );
+    emitEvent(
+      MessageEvent(
+        ShowSnackBar(
+          message: ResourceTextUiModel<AmministrazioneLocalizations>(
+            (l) => l.amministrazioneInviteSuccess,
           ),
-        );
-      },
-      onFailure: (error) {
-        emit(state.copyWith(data: _current.copyWith(isSubmitting: false)));
-        emitEvent(
-          MessageEvent(
-            ShowSnackBar(
-              message: TextUiModel.fromValue(error.message),
-              style: SnackBarStyle.error,
-            ),
-          ),
-        );
-      },
+          style: SnackBarStyle.success,
+        ),
+      ),
+    );
+  }
+
+  void _onInviteFailed(
+    Emitter<UiState<AmministrazioneData>> emit,
+    CasacrewError<dynamic> error,
+  ) {
+    emit(state.copyWith(data: _current.copyWith(isSubmitting: false)));
+    emitEvent(
+      MessageEvent(
+        ShowSnackBar(
+          message: TextUiModel.fromValue(error.message),
+          style: SnackBarStyle.error,
+        ),
+      ),
     );
   }
 }
