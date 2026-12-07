@@ -36,6 +36,106 @@ class HomeLocalizationsEn extends HomeLocalizations {
   String get tabMore => 'More';
 
   @override
+  String get platinottoTitle => 'Platinotto';
+
+  @override
+  String get platinottoInputHint => 'Tell me what you want to prepare';
+
+  @override
+  String get platinottoSend => 'Send';
+
+  @override
+  String get platinottoBusy => 'Preparing your response…';
+
+  @override
+  String get platinottoChooseTask => 'Which task would you like to prepare?';
+
+  @override
+  String get platinottoChooseProperty => 'Which property do you mean?';
+
+  @override
+  String get platinottoNoProperty => 'Create a property in Studio first.';
+
+  @override
+  String get platinottoAskClient => 'What is the client\'s name?';
+
+  @override
+  String platinottoRecognized(String task) {
+    return 'Task recognized: $task';
+  }
+
+  @override
+  String get platinottoError => 'Something went wrong. Try again.';
+
+  @override
+  String get platinottoRegenerate => 'Regenerate';
+
+  @override
+  String get platinottoCopy => 'Copy';
+
+  @override
+  String get platinottoRestart => 'Start over';
+
+  @override
+  String get platinottoCopied => 'Text copied';
+
+  @override
+  String get platinottoUseAsCaption => 'Use as caption';
+
+  @override
+  String get platinottoOpenGraphic => 'Open the graphic';
+
+  @override
+  String get platinottoOpenStudio => 'Open Studio';
+
+  @override
+  String get platinottoReplaceCaptionTitle => 'Replace the caption?';
+
+  @override
+  String get platinottoReplaceCaptionMessage =>
+      'The draft already has a caption: it will be replaced with this text.';
+
+  @override
+  String get platinottoCancel => 'Cancel';
+
+  @override
+  String get platinottoReplace => 'Replace';
+
+  @override
+  String platinottoGraphicReady(String title) {
+    return 'I\'ll prepare the graphic for “$title” in Studio.';
+  }
+
+  @override
+  String platinottoCaptionSaved(String title) {
+    return 'Caption saved in the “$title” draft.';
+  }
+
+  @override
+  String get platinottoAskTopicChange => 'What would you like to change?';
+  @override
+  String get platinottoTopicChangeHint => 'E.g. shorter, more formal tone';
+  @override
+  String get platinottoGenerate => 'Prepare the text';
+
+  @override
+  String get platinottoTone => 'Tone';
+
+  @override
+  String get platinottoSource => 'Who writes the text';
+
+  @override
+  String get platinottoSourceTemplate => 'Template';
+
+  @override
+  String get platinottoSourceAi => 'AI';
+
+  @override
+  String platinottoClient(String name) {
+    return 'Client: $name';
+  }
+
+  @override
   String get moreAgenda => 'Calendar';
 
   @override

@@ -45,6 +45,8 @@ import 'package:casacrew_data/src/repositories/invitation_repository_impl.dart'
     as _i564;
 import 'package:casacrew_data/src/repositories/listing_import_repository_impl.dart'
     as _i193;
+import 'package:casacrew_data/src/repositories/mock_platinotto_repository.dart'
+    as _i639;
 import 'package:casacrew_data/src/repositories/organization_repository_impl.dart'
     as _i520;
 import 'package:casacrew_data/src/repositories/profile_repository_impl.dart'
@@ -68,6 +70,8 @@ class CasacrewDataPackageModule extends _i526.MicroPackageModule {
         () => _i316.GraphicTemplateRemoteClientImpl());
     gh.lazySingleton<_i400.CrewLocalDataSource>(
         () => _i400.CrewLocalDataSourceImpl());
+    gh.lazySingleton<_i139.PlatinottoRepository>(
+        () => _i639.MockPlatinottoRepository());
     gh.lazySingleton<_i139.ListingImportRepository>(() =>
         _i193.ListingImportRepositoryImpl(
             gh<_i145.ListingScrapingApiClient>()));

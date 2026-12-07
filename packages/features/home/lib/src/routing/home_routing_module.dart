@@ -8,6 +8,7 @@ import '../presentation/draft_detail/screen/draft_detail_screen.dart';
 import '../presentation/draft_detail/viewmodel/draft_detail_viewmodel.dart';
 import '../presentation/home_shell/screen/home_shell_screen.dart';
 import '../presentation/home_shell/viewmodel/home_shell_viewmodel.dart';
+import '../presentation/platinotto_chat/viewmodel/platinotto_chat_viewmodel.dart';
 import '../presentation/tab_agenda/screen/agenda_screen.dart';
 import '../presentation/tab_agenda/viewmodel/agenda_viewmodel.dart';
 import '../presentation/tab_recent/screen/recent_screen.dart';
@@ -147,8 +148,12 @@ class HomeRoutingModule implements NavigationGraph {
       (context, routeContext, shell) =>
           ViewModelProvider<HomeShellViewModel>.withBuilder(
             create: () => GetIt.I<HomeShellViewModel>(),
-            builder: (_, viewModel) =>
-                HomeShellScreen(viewModel: viewModel, shell: shell),
+            builder: (_, viewModel) => HomeShellScreen(
+              viewModel: viewModel,
+              shell: shell,
+              createPlatinottoViewModel: () =>
+                  GetIt.I<PlatinottoChatViewModel>(),
+            ),
           );
 
   static final draftDetailNode = GraphNode(

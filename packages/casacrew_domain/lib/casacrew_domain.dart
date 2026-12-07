@@ -43,3 +43,16 @@ export 'domain/models/organization.dart';
 export 'domain/repositories/organization_repository.dart';
 export 'domain/models/invitation.dart';
 export 'domain/repositories/invitation_repository.dart';
+
+// Platinotto.
+export 'domain/platinotto/chat_message.dart';
+export 'domain/platinotto/platinotto_interpreter.dart';
+export 'domain/platinotto/platinotto_manager.dart';
+export 'domain/platinotto/platinotto_property.dart';
+export 'domain/platinotto/platinotto_repository.dart';
+export 'domain/platinotto/platinotto_request.dart';
+export 'domain/platinotto/platinotto_state.dart';
+export 'domain/platinotto/platinotto_step.dart';
+export 'domain/platinotto/remote_interpretation.dart';
+export 'domain/platinotto/task_interpretation.dart';
+export 'domain/platinotto/topic_post.dart';

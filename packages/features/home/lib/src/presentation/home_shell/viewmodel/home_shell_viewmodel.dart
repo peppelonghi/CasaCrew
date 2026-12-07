@@ -13,6 +13,7 @@ class HomeShellViewModel
   final SessionRepository _sessionRepository;
   final ProfileRepository _profileRepository;
   final HomeCoordinator _coordinator;
+  final PlatinottoManager _platinottoManager;
   StreamSubscription<Result<Profile?>>? _profileSubscription;
 
   HomeShellViewModel(
@@ -20,10 +21,11 @@ class HomeShellViewModel
     this._sessionRepository,
     this._profileRepository,
     this._coordinator,
+    this._platinottoManager,
   ) : super(
-        const UiState<HomeShellData>(isLoading: false, data: HomeShellData()),
-        connectivityService,
-      ) {
+         const UiState<HomeShellData>(isLoading: false, data: HomeShellData()),
+         connectivityService,
+       ) {
     dispatch(const InitHomeShell());
   }
 
@@ -39,6 +41,17 @@ class HomeShellViewModel
       ),
     );
     onIntent<LogoutRequested>(_onLogoutRequested);
+    onIntent<PlatinottoRequested>(
+      (_, _) => emitEvent(const ShowPlatinottoEffect()),
+    );
+    onIntent<PlatinottoDraftOpened>(
+      (e, _) => emitNavigation(
+        NavigationEffect.go(
+          HomeRoutingModule.studioNodeFor(e.draft.kind),
+          extra: StudioDraftArgs(e.draft),
+        ),
+      ),
+    );
   }
 
   Future<void> _onInit(
@@ -93,7 +106,9 @@ class HomeShellViewModel
           NavigationEffect.push(_coordinator.getAmministrazioneDestination()),
         );
       case HomeMoreDestination.debug:
-        emitNavigation(NavigationEffect.push(_coordinator.getDebugDestination()));
+        emitNavigation(
+          NavigationEffect.push(_coordinator.getDebugDestination()),
+        );
       case HomeMoreDestination.materials:
       case HomeMoreDestination.gallery:
         break;
@@ -110,6 +125,7 @@ class HomeShellViewModel
       action: () => _sessionRepository.signOut(),
       onSuccess: (_) {
         logDiagnostic('LogoutRequested success');
+        _platinottoManager.reset();
         emitNavigation(
           NavigationEffect.go(_coordinator.getSigninDestination()),
         );

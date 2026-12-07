@@ -8,6 +8,7 @@ import '../presentation/tab_draft/viewmodel/draft_viewmodel.dart';
 import '../presentation/tab_post/viewmodel/post_viewmodel.dart';
 import '../presentation/tab_studio/viewmodel/studio_viewmodel.dart';
 import '../presentation/tab_team/viewmodel/team_viewmodel.dart';
+import '../presentation/platinotto_chat/viewmodel/platinotto_chat_viewmodel.dart';
 import '../routing/home_coordinator.dart';
 
 @InjectableInit.microPackage()
@@ -15,17 +16,37 @@ void generateHomeModule() {}
 
 @module
 abstract class HomeInjectionModule {
+  @lazySingleton
+  PlatinottoManager platinottoManager(
+    PlatinottoRepository repository,
+    CrewTaskRunner runner,
+    CrewRepository crewRepository,
+    DraftRepository draftRepository,
+  ) => PlatinottoManager(
+    const RuleBasedPlatinottoInterpreter(),
+    repository,
+    runner,
+    crewRepository,
+    draftRepository,
+  );
+
+  @injectable
+  PlatinottoChatViewModel platinottoChatViewModel(PlatinottoManager manager) =>
+      PlatinottoChatViewModel(manager);
+
   @injectable
   HomeShellViewModel homeShellViewModel(
     ConnectivityService connectivityService,
     SessionRepository sessionRepository,
     ProfileRepository profileRepository,
     HomeCoordinator coordinator,
+    PlatinottoManager manager,
   ) => HomeShellViewModel(
     connectivityService,
     sessionRepository,
     profileRepository,
     coordinator,
+    manager,
   );
 
   @injectable

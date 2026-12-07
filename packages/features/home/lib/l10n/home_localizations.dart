@@ -152,6 +152,182 @@ abstract class HomeLocalizations {
   /// **'More'**
   String get tabMore;
 
+  /// No description provided for @platinottoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Platinotto'**
+  String get platinottoTitle;
+
+  /// No description provided for @platinottoInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me what you want to prepare'**
+  String get platinottoInputHint;
+
+  /// No description provided for @platinottoSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get platinottoSend;
+
+  /// No description provided for @platinottoBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your response…'**
+  String get platinottoBusy;
+
+  /// No description provided for @platinottoChooseTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Which task would you like to prepare?'**
+  String get platinottoChooseTask;
+
+  /// No description provided for @platinottoChooseProperty.
+  ///
+  /// In en, this message translates to:
+  /// **'Which property do you mean?'**
+  String get platinottoChooseProperty;
+
+  /// No description provided for @platinottoNoProperty.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a property in Studio first.'**
+  String get platinottoNoProperty;
+
+  /// No description provided for @platinottoAskClient.
+  ///
+  /// In en, this message translates to:
+  /// **'What is the client\'s name?'**
+  String get platinottoAskClient;
+
+  /// No description provided for @platinottoRecognized.
+  ///
+  /// In en, this message translates to:
+  /// **'Task recognized: {task}'**
+  String platinottoRecognized(String task);
+
+  /// No description provided for @platinottoError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get platinottoError;
+
+  /// No description provided for @platinottoRegenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate'**
+  String get platinottoRegenerate;
+
+  /// No description provided for @platinottoCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get platinottoCopy;
+
+  /// No description provided for @platinottoRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get platinottoRestart;
+
+  /// No description provided for @platinottoCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Text copied'**
+  String get platinottoCopied;
+
+  /// No description provided for @platinottoUseAsCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as caption'**
+  String get platinottoUseAsCaption;
+
+  /// No description provided for @platinottoOpenGraphic.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the graphic'**
+  String get platinottoOpenGraphic;
+
+  /// No description provided for @platinottoOpenStudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Studio'**
+  String get platinottoOpenStudio;
+
+  /// No description provided for @platinottoReplaceCaptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the caption?'**
+  String get platinottoReplaceCaptionTitle;
+
+  /// No description provided for @platinottoReplaceCaptionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The draft already has a caption: it will be replaced with this text.'**
+  String get platinottoReplaceCaptionMessage;
+
+  /// No description provided for @platinottoCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get platinottoCancel;
+
+  /// No description provided for @platinottoReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get platinottoReplace;
+
+  /// No description provided for @platinottoGraphicReady.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll prepare the graphic for “{title}” in Studio.'**
+  String platinottoGraphicReady(String title);
+
+  /// No description provided for @platinottoCaptionSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Caption saved in the “{title}” draft.'**
+  String platinottoCaptionSaved(String title);
+
+  /// No description provided for @platinottoGenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare the text'**
+  String get platinottoAskTopicChange;
+  String get platinottoTopicChangeHint;
+  String get platinottoGenerate;
+
+  /// No description provided for @platinottoTone.
+  ///
+  /// In en, this message translates to:
+  /// **'Tone'**
+  String get platinottoTone;
+
+  /// No description provided for @platinottoSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Who writes the text'**
+  String get platinottoSource;
+
+  /// No description provided for @platinottoSourceTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Template'**
+  String get platinottoSourceTemplate;
+
+  /// No description provided for @platinottoSourceAi.
+  ///
+  /// In en, this message translates to:
+  /// **'AI'**
+  String get platinottoSourceAi;
+
+  /// No description provided for @platinottoClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Client: {name}'**
+  String platinottoClient(String name);
+
   /// No description provided for @moreAgenda.
   ///
   /// In en, this message translates to:

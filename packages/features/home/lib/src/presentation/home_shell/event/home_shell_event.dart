@@ -35,10 +35,28 @@ class ProfilePressed extends HomeShellIntent {
   const ProfilePressed();
 }
 
+/// Il pulsante di Platinotto: apre la chat.
+class PlatinottoRequested extends HomeShellIntent {
+  const PlatinottoRequested();
+}
+
+/// Platinotto ha chiesto di aprire [draft]: Studio (immobile) o Post
+/// (argomento).
+class PlatinottoDraftOpened extends HomeShellIntent {
+  final Draft draft;
+
+  const PlatinottoDraftOpened(this.draft);
+}
+
 sealed class HomeShellEffect extends UiEffect {
   const HomeShellEffect();
 }
 
 class ShowMoreMenuEffect extends HomeShellEffect {
   const ShowMoreMenuEffect();
+}
+
+/// Apre la chat di Platinotto nel bottom sheet.
+class ShowPlatinottoEffect extends HomeShellEffect {
+  const ShowPlatinottoEffect();
 }

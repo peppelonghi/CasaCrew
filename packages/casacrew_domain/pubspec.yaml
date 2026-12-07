@@ -20,6 +20,8 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  casacrew_test_utils:
+    path: ../casacrew_test_utils
   flutter_lints: ^6.0.0
 
 flutter:

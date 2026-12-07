@@ -13,11 +13,14 @@ class MockProfileRepository extends Mock implements ProfileRepository {}
 
 class MockHomeCoordinator extends Mock implements HomeCoordinator {}
 
+class MockPlatinottoManager extends Mock implements PlatinottoManager {}
+
 class HomeShellViewModelTest extends ViewModelTest<HomeShellViewModel> {
   late MockConnectivityService connectivity;
   late MockSessionRepository sessionRepository;
   late MockProfileRepository profileRepository;
   late MockHomeCoordinator coordinator;
+  late MockPlatinottoManager platinottoManager;
 
   final signinDestination = GraphNode(
     path: '/signin',
@@ -30,14 +33,21 @@ class HomeShellViewModelTest extends ViewModelTest<HomeShellViewModel> {
     sessionRepository = MockSessionRepository();
     profileRepository = MockProfileRepository();
     coordinator = MockHomeCoordinator();
+    platinottoManager = MockPlatinottoManager();
+    when(() => platinottoManager.reset()).thenReturn(null);
     when(() => connectivity.hasConnection()).thenAnswer((_) async => true);
-    when(() => profileRepository.watch())
-        .thenAnswer((_) => const Stream.empty());
-    when(() => sessionRepository.signOut()).thenAnswer(
-      (_) async => const Success(null),
-    );
-    when(() => coordinator.getSigninDestination()).thenReturn(signinDestination);
-    when(() => coordinator.getProfileDestination()).thenReturn(signinDestination);
+    when(
+      () => profileRepository.watch(),
+    ).thenAnswer((_) => const Stream.empty());
+    when(
+      () => sessionRepository.signOut(),
+    ).thenAnswer((_) async => const Success(null));
+    when(
+      () => coordinator.getSigninDestination(),
+    ).thenReturn(signinDestination);
+    when(
+      () => coordinator.getProfileDestination(),
+    ).thenReturn(signinDestination);
     when(() => coordinator.getDebugDestination()).thenReturn(signinDestination);
     when(
       () => coordinator.getAmministrazioneDestination(),
@@ -50,6 +60,7 @@ class HomeShellViewModelTest extends ViewModelTest<HomeShellViewModel> {
     sessionRepository,
     profileRepository,
     coordinator,
+    platinottoManager,
   );
 
   @override
@@ -61,17 +72,54 @@ class HomeShellViewModelTest extends ViewModelTest<HomeShellViewModel> {
       expect(vm.state.error, isNull);
     });
 
-    test('MoreMenuDestinationSelected admin naviga verso amministrazione', () async {
-      await pump();
-      final future = expectLater(vm.uiEvents, emits(isA<NavigationEffect>()));
+    test(
+      'MoreMenuDestinationSelected admin naviga verso amministrazione',
+      () async {
+        await pump();
+        final future = expectLater(vm.uiEvents, emits(isA<NavigationEffect>()));
 
-      vm.dispatch(
-        const MoreMenuDestinationSelected(HomeMoreDestination.admin),
-      );
+        vm.dispatch(
+          const MoreMenuDestinationSelected(HomeMoreDestination.admin),
+        );
+        await pump();
+
+        await future;
+        verify(() => coordinator.getAmministrazioneDestination()).called(1);
+      },
+    );
+
+    test('PlatinottoRequested apre il sheet di Platinotto', () async {
       await pump();
+      final future = expectLater(
+        vm.uiEvents,
+        emits(isA<ShowPlatinottoEffect>()),
+      );
+
+      vm.dispatch(const PlatinottoRequested());
 
       await future;
-      verify(() => coordinator.getAmministrazioneDestination()).called(1);
+    });
+
+    test('PlatinottoDraftOpened apre lo Studio sulla bozza', () async {
+      await pump();
+      const draft = Draft(
+        id: 'd1',
+        caption: '',
+        format: DraftFormat.square,
+        subject: PropertySubject(title: 'Trilocale'),
+      );
+      final future = expectLater(
+        vm.uiEvents,
+        emits(
+          isA<NavigationEffect>()
+              .having((e) => e.type, 'type', NavigationType.go)
+              .having((e) => e.node?.path, 'path', '/home/studio'),
+        ),
+      );
+
+      vm.dispatch(const PlatinottoDraftOpened(draft));
+
+      await future;
     });
 
     test('InitHomeShell carica il profilo da ProfileRepository', () async {
@@ -80,8 +128,9 @@ class HomeShellViewModelTest extends ViewModelTest<HomeShellViewModel> {
         fullName: 'giuseppe longhitano',
         organizationName: 'Platinum',
       );
-      when(() => profileRepository.watch())
-          .thenAnswer((_) => Stream.value(const Success(profile)));
+      when(
+        () => profileRepository.watch(),
+      ).thenAnswer((_) => Stream.value(const Success(profile)));
 
       await pump();
 
@@ -112,6 +161,7 @@ class HomeShellViewModelTest extends ViewModelTest<HomeShellViewModel> {
       await pump();
 
       verify(() => sessionRepository.signOut()).called(1);
+      verify(() => platinottoManager.reset()).called(1);
       final nav = events.whereType<NavigationEffect>().single;
       expect(nav.type, NavigationType.go);
       expect(nav.node, same(signinDestination));

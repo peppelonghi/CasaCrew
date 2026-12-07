@@ -5,6 +5,8 @@ import 'package:casacrew_navigation/casacrew_navigation.dart';
 import '../event/home_shell_event.dart';
 import '../uimodel/home_shell_state.dart';
 import '../viewmodel/home_shell_viewmodel.dart';
+import '../../platinotto_chat/screen/platinotto_chat_sheet.dart';
+import '../../platinotto_chat/viewmodel/platinotto_chat_viewmodel.dart';
 import 'widgets/home_shell_profile_tile.dart';
 
 /// Home shell hosting the persistent bottom navigation (compact) or sidebar
@@ -15,6 +17,7 @@ class HomeShellScreen
     super.key,
     required HomeShellViewModel viewModel,
     required NavigationShell shell,
+    required PlatinottoChatViewModel Function() createPlatinottoViewModel,
   }) : super(
          viewModel: viewModel,
          safeAreaTop: false,
@@ -22,7 +25,13 @@ class HomeShellScreen
          screenPadding: EdgeInsets.zero,
          backgroundBuilder: (_, child) => CrewBackdrop(child: child),
          onEvent: (context, event) =>
-             _handleEvent(context, event, viewModel, shell),
+             _handleEvent(
+               context,
+               event,
+               viewModel,
+               shell,
+               createPlatinottoViewModel,
+             ),
          compactBuilder: (context, state, vm, _) => _HomeShellContent(
            shell: shell,
            data: state.data ?? const HomeShellData(),
@@ -31,6 +40,7 @@ class HomeShellScreen
            onMoreDestination: (d) =>
                vm.dispatch(MoreMenuDestinationSelected(d)),
            onLogout: () => vm.dispatch(const LogoutRequested()),
+           onPlatinotto: () => vm.dispatch(const PlatinottoRequested()),
          ),
        );
 
@@ -39,9 +49,17 @@ class HomeShellScreen
     UiEvent event,
     HomeShellViewModel viewModel,
     NavigationShell shell,
+    PlatinottoChatViewModel Function() createPlatinottoViewModel,
   ) {
     if (event is! HomeShellEffect) return;
     switch (event) {
+      case ShowPlatinottoEffect():
+        PlatinottoChatSheet.show(
+          context,
+          create: createPlatinottoViewModel,
+        ).then((draft) {
+          if (draft != null) viewModel.dispatch(PlatinottoDraftOpened(draft));
+        });
       case ShowMoreMenuEffect():
         _showMoreMenuSheet(
           context,
@@ -161,6 +179,7 @@ class _HomeShellContent extends StatelessWidget {
   final VoidCallback onProfile;
   final void Function(HomeMoreDestination destination) onMoreDestination;
   final VoidCallback onLogout;
+  final VoidCallback onPlatinotto;
 
   const _HomeShellContent({
     required this.shell,
@@ -169,7 +188,11 @@ class _HomeShellContent extends StatelessWidget {
     required this.onProfile,
     required this.onMoreDestination,
     required this.onLogout,
+    required this.onPlatinotto,
   });
+
+  /// Altezza della [CrewBottomNav]: il pulsante di Platinotto sta sopra.
+  static const double _bottomNavHeight = 68;
 
   void _go(List<HomeBranch> branches, int position) {
     final branch = branches[position].index;
@@ -239,7 +262,18 @@ class _HomeShellContent extends StatelessWidget {
                     ),
                   ),
                 ),
-                Expanded(child: shell),
+                Expanded(
+                  child: Stack(
+                    children: [
+                      Positioned.fill(child: shell),
+                      Positioned(
+                        right: CasacrewSpacing.kCasacrewSpacingM,
+                        bottom: CasacrewSpacing.kCasacrewSpacingM,
+                        child: _launcher(l10n),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           );
@@ -273,9 +307,19 @@ class _HomeShellContent extends StatelessWidget {
                 ),
               ),
             ),
+            Positioned(
+              right: CasacrewSpacing.kCasacrewSpacingM,
+              bottom: CasacrewSpacing.kCasacrewSpacingM * 2 + _bottomNavHeight,
+              child: SafeArea(top: false, child: _launcher(l10n)),
+            ),
           ],
         );
       },
     );
   }
+
+  Widget _launcher(HomeLocalizations l10n) => CrewAssistantLauncher(
+    label: l10n.platinottoTitle,
+    onPressed: onPlatinotto,
+  );
 }

@@ -61,12 +61,12 @@ class SupabaseRevisionSyncRemoteDataSource<R extends RemoteRow> implements SyncR
             .single();
         return SavedRow(fromJson(inserted));
       }
-      final updated = await _client
+      final rows = await _client
           .from(table)
           .update({...toWrite(row), 'revision': int.parse(expectedUpdatedAt)})
           .eq(SupabaseSyncColumns.id, row.id)
-          .select()
-          .maybeSingle();
+          .select();
+      final updated = rows.firstOrNull;
       if (updated != null) return SavedRow(fromJson(updated));
       // Nessuna riga toccata: cancellata davvero sul server (conflitto) o la
       // RLS non lascia scrivere.
@@ -74,6 +74,9 @@ class SupabaseRevisionSyncRemoteDataSource<R extends RemoteRow> implements SyncR
     } on PostgrestException catch (e) {
       if (e.code == '40001') return SaveConflict<R>();
       if (e.code == '42501') return SaveRejected<R>(writeNotAllowed);
+      if (e.code == 'PGRST116') {
+        return await fetch(row.id) == null ? SaveConflict<R>() : SaveRejected<R>(writeNotAllowed);
+      }
       if (e.code == '23505' && expectedUpdatedAt == null) {
         final existing = await fetch(row.id);
         if (existing != null) return SavedRow(existing);
