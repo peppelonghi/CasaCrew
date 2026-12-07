@@ -39,3 +39,5 @@ export 'domain/models/generated_text.dart';
 export 'domain/generators/task_generator.dart';
 export 'domain/generators/crew_task_runner.dart';
 export 'domain/repositories/crew_repository.dart';
+export 'domain/models/organization.dart';
+export 'domain/repositories/organization_repository.dart';

@@ -20,3 +20,4 @@ export 'src/sync/sync_scheduler.dart';
 export 'src/repositories/profile_repository_impl.dart';
 export 'src/repositories/calendar_repository_impl.dart';
 export 'src/repositories/crew_repository_impl.dart';
+export 'src/repositories/organization_repository_impl.dart';

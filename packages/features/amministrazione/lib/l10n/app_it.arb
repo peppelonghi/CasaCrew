@@ -1,0 +1,18 @@
+{
+  "@@locale": "it",
+  "amministrazioneTitle": "Amministrazione",
+  "amministrazioneEyebrow": "AMMINISTRAZIONE",
+  "amministrazioneHeading": "Invita un nuovo utente",
+  "amministrazioneSubtitle": "Abilita un indirizzo email ad accedere a Casa Crew associandolo alla sua agenzia.",
+  "amministrazioneSectionHeader": "NUOVO INVITO",
+  "amministrazioneEmailLabel": "Email utente",
+  "amministrazioneEmailHint": "nome@agenzia.it",
+  "amministrazioneEmailError": "Inserisci un indirizzo email valido.",
+  "amministrazioneOrganizationLabel": "Azienda",
+  "amministrazioneOrganizationHint": "Seleziona un'azienda",
+  "amministrazioneLoadingOrganizations": "Caricamento aziende…",
+  "amministrazioneOrganizationsError": "Impossibile caricare le aziende.",
+  "amministrazioneRetry": "Riprova",
+  "amministrazioneAddCta": "Aggiungi",
+  "amministrazioneInviteSuccess": "Utente aggiunto agli inviti."
+}

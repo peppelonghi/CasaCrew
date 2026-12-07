@@ -32,6 +32,7 @@ class CasacrewDropdown<T> extends StatelessWidget {
       initialValue: value,
       items: items,
       onChanged: onChanged,
+      isExpanded: true,
       dropdownColor: dropdownColor ?? cs.surfaceContainerLow,
       icon: Icon(Icons.arrow_drop_down_rounded, color: cs.primary),
       style: theme.textTheme.bodyMedium?.copyWith(color: cs.onSurface),

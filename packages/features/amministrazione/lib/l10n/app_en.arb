@@ -1,0 +1,18 @@
+{
+  "@@locale": "en",
+  "amministrazioneTitle": "Administration",
+  "amministrazioneEyebrow": "ADMINISTRATION",
+  "amministrazioneHeading": "Invite a new user",
+  "amministrazioneSubtitle": "Allow an email address to sign in to Casa Crew and assign it to an agency.",
+  "amministrazioneSectionHeader": "NEW INVITATION",
+  "amministrazioneEmailLabel": "User email",
+  "amministrazioneEmailHint": "name@agency.com",
+  "amministrazioneEmailError": "Enter a valid email address.",
+  "amministrazioneOrganizationLabel": "Organization",
+  "amministrazioneOrganizationHint": "Select an organization",
+  "amministrazioneLoadingOrganizations": "Loading organizations…",
+  "amministrazioneOrganizationsError": "Unable to load organizations.",
+  "amministrazioneRetry": "Retry",
+  "amministrazioneAddCta": "Add",
+  "amministrazioneInviteSuccess": "User added to invitations."
+}

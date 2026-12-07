@@ -7,6 +7,7 @@ abstract class HomeCoordinator {
   GraphNode getSigninDestination();
   GraphNode getProfileDestination();
   GraphNode getDebugDestination();
+  GraphNode getAmministrazioneDestination();
   /// Un'attività con un membro della squadra. Argomenti: `TeamTaskArgs`.
   GraphNode getCrewTaskDestination();
 

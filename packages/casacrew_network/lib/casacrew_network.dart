@@ -30,3 +30,4 @@ export 'src/sync/supabase_sync_remote_data_source.dart';
 export 'src/sync/sync_remote_data_source.dart';
 export 'src/sync/supabase_revision_sync_remote_data_source.dart';
 export 'src/profile/dto/response/profile_dto.dart';
+export 'src/organization/dto/response/organization_dto.dart';

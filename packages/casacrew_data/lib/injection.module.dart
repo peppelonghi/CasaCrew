@@ -21,6 +21,8 @@ import 'package:casacrew_data/src/datasource/draft/draft_remote_client.dart'
     as _i825;
 import 'package:casacrew_data/src/datasource/graphic_template/graphic_template_remote_client.dart'
     as _i316;
+import 'package:casacrew_data/src/datasource/organization/organization_remote_client.dart'
+    as _i419;
 import 'package:casacrew_data/src/datasource/profile/profile_local_datasource.dart'
     as _i590;
 import 'package:casacrew_data/src/datasource/profile/profile_remote_client.dart'
@@ -39,6 +41,8 @@ import 'package:casacrew_data/src/repositories/graphic_template_repository_impl.
     as _i839;
 import 'package:casacrew_data/src/repositories/listing_import_repository_impl.dart'
     as _i193;
+import 'package:casacrew_data/src/repositories/organization_repository_impl.dart'
+    as _i520;
 import 'package:casacrew_data/src/repositories/profile_repository_impl.dart'
     as _i34;
 import 'package:casacrew_data/src/repositories/session_repository_impl.dart'
@@ -77,6 +81,8 @@ class CasacrewDataPackageModule extends _i526.MicroPackageModule {
             remoteClient: gh<_i316.GraphicTemplateRemoteClient>()));
     gh.lazySingleton<_i743.ProfileRemoteClient>(
         () => _i743.ProfileRemoteClientImpl(gh<_i145.SupabaseClient>()));
+    gh.lazySingleton<_i419.OrganizationRemoteClient>(
+        () => _i419.OrganizationRemoteClientImpl(gh<_i145.SupabaseClient>()));
     gh.lazySingleton<_i590.ProfileLocalDataSource>(
         () => _i590.ProfileLocalDataSourceImpl(gh<_i80.UserDatabase>()));
     gh.lazySingleton<_i195.SignatureRemoteClient>(
@@ -104,6 +110,9 @@ class CasacrewDataPackageModule extends _i526.MicroPackageModule {
               localDataSource: gh<_i189.SignatureLocalDataSource>(),
               remoteClient: gh<_i195.SignatureRemoteClient>(),
             ));
+    gh.lazySingleton<_i139.OrganizationRepository>(() =>
+        _i520.OrganizationRepositoryImpl(
+            remoteClient: gh<_i419.OrganizationRemoteClient>()));
     gh.lazySingleton<_i139.DraftRepository>(() => _i863.DraftRepositoryImpl(
           localDataSource: gh<_i446.DraftLocalDataSource>(),
           remoteClient: gh<_i825.DraftRemoteClient>(),

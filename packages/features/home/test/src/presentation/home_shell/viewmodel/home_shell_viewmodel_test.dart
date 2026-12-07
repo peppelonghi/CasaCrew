@@ -39,6 +39,9 @@ class HomeShellViewModelTest extends ViewModelTest<HomeShellViewModel> {
     when(() => coordinator.getSigninDestination()).thenReturn(signinDestination);
     when(() => coordinator.getProfileDestination()).thenReturn(signinDestination);
     when(() => coordinator.getDebugDestination()).thenReturn(signinDestination);
+    when(
+      () => coordinator.getAmministrazioneDestination(),
+    ).thenReturn(signinDestination);
   }
 
   @override
@@ -56,6 +59,19 @@ class HomeShellViewModelTest extends ViewModelTest<HomeShellViewModel> {
 
       expect(vm.state.isLoading, isFalse);
       expect(vm.state.error, isNull);
+    });
+
+    test('MoreMenuDestinationSelected admin naviga verso amministrazione', () async {
+      await pump();
+      final future = expectLater(vm.uiEvents, emits(isA<NavigationEffect>()));
+
+      vm.dispatch(
+        const MoreMenuDestinationSelected(HomeMoreDestination.admin),
+      );
+      await pump();
+
+      await future;
+      verify(() => coordinator.getAmministrazioneDestination()).called(1);
     });
 
     test('InitHomeShell carica il profilo da ProfileRepository', () async {

@@ -88,11 +88,14 @@ class HomeShellViewModel
     switch (event.destination) {
       case HomeMoreDestination.agenda:
         emitNavigation(NavigationEffect.go(HomeRoutingModule.agendaNode));
+      case HomeMoreDestination.admin:
+        emitNavigation(
+          NavigationEffect.push(_coordinator.getAmministrazioneDestination()),
+        );
       case HomeMoreDestination.debug:
         emitNavigation(NavigationEffect.push(_coordinator.getDebugDestination()));
       case HomeMoreDestination.materials:
       case HomeMoreDestination.gallery:
-      case HomeMoreDestination.admin:
         break;
     }
   }

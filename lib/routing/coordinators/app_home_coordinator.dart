@@ -1,4 +1,5 @@
 import 'package:injectable/injectable.dart';
+import 'package:casacrew_amministrazione/casacrew_amministrazione.dart';
 import 'package:casacrew_crew/casacrew_crew.dart';
 import 'package:casacrew_debug/casacrew_debug.dart';
 import 'package:casacrew_home/casacrew_home.dart';
@@ -18,6 +19,10 @@ class AppHomeCoordinator implements HomeCoordinator {
 
   @override
   GraphNode getDebugDestination() => DebugRoutingModule.debugNode;
+
+  @override
+  GraphNode getAmministrazioneDestination() =>
+      AmministrazioneRoutingModule.amministrazioneNode;
   @override
   GraphNode getCrewTaskDestination() => CrewRoutingModule.crewTaskNode;
 
