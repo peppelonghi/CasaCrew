@@ -21,8 +21,6 @@ class PlatinottoChatContent extends StatelessWidget {
   final PlatinottoChatData data;
   final ValueChanged<PlatinottoChatIntent> onIntent;
 
-  static const _gap = SizedBox(height: CasacrewSpacing.kCasacrewSpacingS);
-
   @override
   Widget build(BuildContext context) {
     final l10n = AssistantLocalizations.of(context)!;
@@ -33,42 +31,13 @@ class PlatinottoChatContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: ListView(
-            reverse: true,
-            padding: const EdgeInsets.all(CasacrewSpacing.kCasacrewSpacingM),
-            // reverse: l'ultimo messaggio resta in basso, vicino al campo.
-            children: [
-              if (conversation.isBusy) ...[
-                CrewText.bodySmall(l10n.platinottoBusy),
-                _gap,
-              ],
-              // Il messaggio tecnico dell'errore non arriva mai all'utente.
-              if (conversation.error != null && !conversation.isBusy) ...[
-                CrewText.bodySmall(l10n.platinottoError),
-                _gap,
-              ],
-              if (step != null && !conversation.isBusy)
-                _StepActions(
-                  step: step,
-                  conversation: conversation,
-                  onIntent: onIntent,
-                ),
-              // Chat vuota: le chip veloci sotto il saluto.
-              if (conversation.messages.isEmpty)
-                _Shortcuts(onIntent: onIntent),
-              for (final message in conversation.messages.reversed) ...[
-                _gap,
-                CrewChatBubble(
-                  message: switch (message) {
-                    UserMessage(:final text) => text,
-                    PlatinottoMessage(:final step) => l10n.platinottoStep(step),
-                  },
-                  isUser: message is UserMessage,
-                ),
-              ],
-              _gap,
-              CrewChatBubble(message: l10n.platinottoGreeting, isUser: false),
-            ],
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: _ChatMessageList(
+              conversation: conversation,
+              step: step,
+              onIntent: onIntent,
+            ),
           ),
         ),
         SafeArea(
@@ -88,6 +57,83 @@ class PlatinottoChatContent extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ChatMessageList extends StatelessWidget {
+  const _ChatMessageList({
+    required this.conversation,
+    required this.step,
+    required this.onIntent,
+  });
+
+  final PlatinottoState conversation;
+  final PlatinottoStep? step;
+  final ValueChanged<PlatinottoChatIntent> onIntent;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AssistantLocalizations.of(context)!;
+    final footerBuilders = <WidgetBuilder>[
+      if (conversation.isBusy) (_) => CrewText.bodySmall(l10n.platinottoBusy),
+      if (conversation.error != null && !conversation.isBusy)
+        (_) => CrewText.bodySmall(l10n.platinottoError),
+      if (step != null && !conversation.isBusy)
+        (_) => _StepActions(
+          step: step!,
+          conversation: conversation,
+          onIntent: onIntent,
+        ),
+      if (conversation.messages.isEmpty)
+        (_) => _Shortcuts(onIntent: onIntent),
+    ];
+
+    final messageCount = conversation.messages.length;
+    final totalCount = footerBuilders.length + messageCount + 1;
+
+    return ListView.builder(
+      reverse: true,
+      shrinkWrap: true,
+      padding: const EdgeInsets.fromLTRB(
+        CasacrewSpacing.kCasacrewSpacingM,
+        CasacrewSpacing.kCasacrewSpacingL,
+        CasacrewSpacing.kCasacrewSpacingM,
+        CasacrewSpacing.kCasacrewSpacingM,
+      ),
+      itemCount: totalCount,
+      itemBuilder: (context, index) {
+        final Widget child;
+        if (index < footerBuilders.length) {
+          child = footerBuilders[index](context);
+        } else {
+          final msgIndex = index - footerBuilders.length;
+          if (msgIndex < messageCount) {
+            final message =
+                conversation.messages[messageCount - 1 - msgIndex];
+            child = CrewChatBubble(
+              message: switch (message) {
+                UserMessage(:final text) => text,
+                PlatinottoMessage(:final step) => l10n.platinottoStep(step),
+              },
+              isUser: message is UserMessage,
+            );
+          } else {
+            child = CrewChatBubble(
+              message: l10n.platinottoGreeting,
+              isUser: false,
+            );
+          }
+        }
+        return index == 0
+            ? child
+            : Padding(
+                padding: const EdgeInsets.only(
+                  bottom: CasacrewSpacing.kCasacrewSpacingS,
+                ),
+                child: child,
+              );
+      },
     );
   }
 }

@@ -161,6 +161,7 @@ class _ProfileContentState extends State<ProfileContent> {
             label: l10n.profileSavePersonalButton,
             style: CrewButtonStyle.primary,
             expand: true,
+            loading: _d.isSavingProfile,
             enabled: _d.canSaveProfile,
             onPressed: _d.canSaveProfile
                 ? () => widget.onIntent(const ProfileSavePersonalRequested())
@@ -210,6 +211,7 @@ class _ProfileContentState extends State<ProfileContent> {
             label: l10n.profileSaveSignaturesButton,
             style: CrewButtonStyle.primary,
             expand: true,
+            loading: _d.isSavingSignatures,
             enabled: _d.canSaveSignatures,
             onPressed: _d.canSaveSignatures
                 ? () => widget.onIntent(const ProfileSaveSignaturesRequested())

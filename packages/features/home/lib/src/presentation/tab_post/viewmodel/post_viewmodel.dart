@@ -33,8 +33,7 @@ class PostViewModel extends BaseViewModel<UiState<PostData>, PostIntent> {
   StreamSubscription<Result<List<Draft>>>? _draftsSubscription;
   StreamSubscription<Result<DraftSignature?>>? _signatureSubscription;
   DraftSignature? _savedSignature;
-  bool _pendingProfilePortrait = false;
-  bool _pendingProfileLogo = false;
+  PendingProfileFields _pending = const PendingProfileFields();
 
   PostViewModel(
     ConnectivityService connectivityService,
@@ -224,10 +223,7 @@ class PostViewModel extends BaseViewModel<UiState<PostData>, PostIntent> {
             _savedSignature?.logoDarkUrl != null,
       );
       final rawSig = event.draft!.signature;
-      _pendingProfilePortrait =
-          _savedSignature == null && rawSig.portraitUrl == profileMediaRef;
-      _pendingProfileLogo =
-          _savedSignature == null && rawSig.logoUrl == profileMediaRef;
+      _pending = PendingProfileFields.of(rawSig, _savedSignature);
       final resolved = hasConfiguredSignature(rawSig)
           ? resolveSignatureMediaFromProfile(rawSig, _savedSignature)
           : (_savedSignature ?? const DraftSignature());
@@ -302,12 +298,24 @@ class PostViewModel extends BaseViewModel<UiState<PostData>, PostIntent> {
         _savedSignature?.logoUrl != null ||
         _savedSignature?.logoDarkUrl != null;
     if (!hasSignature) {
-      if (_data.hasSavedSignature ||
+      // Firma tolta dal Profilo: come nello Studio, i campi uguali alla firma
+      // di prima si svuotano, quelli scritti a mano restano.
+      final cleared = previousSaved == null
+          ? _data.signature
+          : syncSignatureWithProfile(
+              current: _data.signature,
+              previousProfile: previousSaved,
+              nextProfile: const DraftSignature(),
+            );
+      _pending = const PendingProfileFields();
+      if (cleared != _data.signature ||
+          _data.hasSavedSignature ||
           _data.hasProfilePortrait ||
           _data.hasProfileLogo) {
         emit(
           state.copyWith(
             data: _data.copyWith(
+              signature: cleared,
               hasSavedSignature: false,
               hasProfilePortrait: false,
               hasProfileLogo: false,
@@ -321,27 +329,18 @@ class PostViewModel extends BaseViewModel<UiState<PostData>, PostIntent> {
     final keepsDraftSignature =
         _data.isEditingExistingDraft && hasConfiguredSignature(currentSig);
     if (keepsDraftSignature) {
-      final resolved = DraftSignature(
-        name: currentSig.name,
-        role: currentSig.role,
-        contact: currentSig.contact,
-        text: currentSig.text,
-        portraitUrl: _pendingProfilePortrait
-            ? _savedSignature?.portraitUrl
-            : currentSig.portraitUrl,
-        portraitScale: currentSig.portraitScale,
-        portraitX: currentSig.portraitX,
-        portraitY: currentSig.portraitY,
-        logoUrl: _pendingProfileLogo
-            ? resolveProfileLogoForMode(
-                _savedSignature,
-                onDark: currentSig.logoOnDark ?? false,
-              )
-            : currentSig.logoUrl,
-        logoOnDark: currentSig.logoOnDark,
-      );
-      _pendingProfilePortrait = false;
-      _pendingProfileLogo = false;
+      // Bozza già salvata aperta: come nello Studio, prima i campi del
+      // Profilo in sospeso, poi i campi rimasti uguali al Profilo precedente
+      // seguono quello nuovo; le personalizzazioni a mano restano.
+      final withPending = _pending.applyTo(currentSig, _savedSignature);
+      final resolved = previousSaved == null
+          ? withPending
+          : syncSignatureWithProfile(
+              current: withPending,
+              previousProfile: previousSaved,
+              nextProfile: event.signature!,
+            );
+      _pending = const PendingProfileFields();
       if (resolved != currentSig ||
           !_data.hasSavedSignature ||
           _data.hasProfilePortrait != hasProfilePortrait ||
@@ -516,7 +515,10 @@ class PostViewModel extends BaseViewModel<UiState<PostData>, PostIntent> {
     );
     try {
       final draftToSave = _data.draft.copyWith(
-        signature: stripLocalSignatureMedia(_data.draft.signature),
+        signature: stripLocalSignatureMedia(
+          _data.draft.signature,
+          profile: _savedSignature,
+        ),
       );
       final result = await _saver.save(
         draft: draftToSave,

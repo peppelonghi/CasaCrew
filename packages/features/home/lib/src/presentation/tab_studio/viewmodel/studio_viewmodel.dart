@@ -26,8 +26,7 @@ class StudioViewModel extends BaseViewModel<UiState<StudioData>, StudioIntent> {
   StreamSubscription<Result<List<Draft>>>? _draftsSubscription;
   StreamSubscription<Result<DraftSignature?>>? _signatureSubscription;
   DraftSignature? _savedSignature;
-  bool _pendingProfilePortrait = false;
-  bool _pendingProfileLogo = false;
+  PendingProfileFields _pending = const PendingProfileFields();
 
   StudioViewModel(
     ConnectivityService connectivityService,
@@ -212,10 +211,7 @@ class StudioViewModel extends BaseViewModel<UiState<StudioData>, StudioIntent> {
             _savedSignature?.logoDarkUrl != null,
       );
       final rawSig = event.draft!.signature;
-      _pendingProfilePortrait =
-          _savedSignature == null && rawSig.portraitUrl == profileMediaRef;
-      _pendingProfileLogo =
-          _savedSignature == null && rawSig.logoUrl == profileMediaRef;
+      _pending = PendingProfileFields.of(rawSig, _savedSignature);
       final resolved = hasConfiguredSignature(rawSig)
           ? resolveSignatureMediaFromProfile(rawSig, _savedSignature)
           : (_savedSignature ?? const DraftSignature());
@@ -393,12 +389,24 @@ class StudioViewModel extends BaseViewModel<UiState<StudioData>, StudioIntent> {
         _savedSignature?.logoDarkUrl != null;
     final current = state.data ?? const StudioData();
     if (!hasSignature) {
-      if (current.hasSavedSignature ||
+      // Firma tolta dal Profilo: i campi della grafica uguali alla firma di
+      // prima si svuotano, quelli scritti a mano restano.
+      final cleared = previousSaved == null
+          ? current.draft.signature
+          : syncSignatureWithProfile(
+              current: current.draft.signature,
+              previousProfile: previousSaved,
+              nextProfile: const DraftSignature(),
+            );
+      _pending = const PendingProfileFields();
+      if (cleared != current.draft.signature ||
+          current.hasSavedSignature ||
           current.hasProfilePortrait ||
           current.hasProfileLogo) {
         emit(
           state.copyWith(
             data: current.copyWith(
+              draft: current.draft.copyWith(signature: cleared),
               hasSavedSignature: false,
               hasProfilePortrait: false,
               hasProfileLogo: false,
@@ -412,27 +420,20 @@ class StudioViewModel extends BaseViewModel<UiState<StudioData>, StudioIntent> {
     final keepsDraftSignature =
         current.isEditingExistingDraft && hasConfiguredSignature(currentSig);
     if (keepsDraftSignature) {
-      final resolved = DraftSignature(
-        name: currentSig.name,
-        role: currentSig.role,
-        contact: currentSig.contact,
-        text: currentSig.text,
-        portraitUrl: _pendingProfilePortrait
-            ? _savedSignature?.portraitUrl
-            : currentSig.portraitUrl,
-        portraitScale: currentSig.portraitScale,
-        portraitX: currentSig.portraitX,
-        portraitY: currentSig.portraitY,
-        logoUrl: _pendingProfileLogo
-            ? resolveProfileLogoForMode(
-                _savedSignature,
-                onDark: currentSig.logoOnDark ?? false,
-              )
-            : currentSig.logoUrl,
-        logoOnDark: currentSig.logoOnDark,
-      );
-      _pendingProfilePortrait = false;
-      _pendingProfileLogo = false;
+      // Bozza già salvata aperta nello Studio. Prima si completano i campi
+      // del Profilo rimasti in sospeso (bozza aperta prima che il Profilo
+      // fosse caricato); poi, come per le grafiche nuove, i campi rimasti
+      // uguali al Profilo precedente seguono quello nuovo, mentre le
+      // personalizzazioni fatte a mano sulla bozza restano.
+      final withPending = _pending.applyTo(currentSig, _savedSignature);
+      final resolved = previousSaved == null
+          ? withPending
+          : syncSignatureWithProfile(
+              current: withPending,
+              previousProfile: previousSaved,
+              nextProfile: event.signature!,
+            );
+      _pending = const PendingProfileFields();
       if (resolved != currentSig ||
           !current.hasSavedSignature ||
           current.hasProfilePortrait != hasProfilePortrait ||
@@ -673,7 +674,10 @@ class StudioViewModel extends BaseViewModel<UiState<StudioData>, StudioIntent> {
     );
     try {
       final draftToSave = current.draft.copyWith(
-        signature: stripLocalSignatureMedia(current.draft.signature),
+        signature: stripLocalSignatureMedia(
+          current.draft.signature,
+          profile: _savedSignature,
+        ),
       );
       final result = await _saver.save(
         draft: draftToSave,

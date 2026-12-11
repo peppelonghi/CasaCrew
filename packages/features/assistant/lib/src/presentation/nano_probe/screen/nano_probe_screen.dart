@@ -11,8 +11,10 @@ import '../viewmodel/nano_probe_viewmodel.dart';
 /// «Prova Gemini Nano» (solo debug): testi fissi in italiano, come il resto
 /// della feature debug.
 ///
-/// In cima il verdetto su Nano, poi due schede: «Post» (Nano, modello e
-/// cloud a confronto) e «Frasi» (cosa capisce Platinotto).
+/// In cima il verdetto su Nano, poi tre schede: «Testi immobile» (i 9 testi
+/// di `write-property-text`: Nano, modello e cloud a confronto), «Post
+/// argomento» (`write-topic-post`: Nano e cloud) e «Frasi» (cosa capisce
+/// Platinotto).
 class NanoProbeScreen
     extends
         BaseScreen<NanoProbeViewModel, UiState<NanoProbeData>, NanoProbeIntent> {
@@ -52,7 +54,11 @@ class _Content extends StatelessWidget {
         _bigGap,
         CrewSegmentedControl<NanoProbeTab>(
           options: const [
-            CrewOptionItem(value: NanoProbeTab.post, label: 'Post'),
+            CrewOptionItem(value: NanoProbeTab.post, label: 'Testi immobile'),
+            CrewOptionItem(
+              value: NanoProbeTab.topicPost,
+              label: 'Post argomento',
+            ),
             CrewOptionItem(value: NanoProbeTab.sentences, label: 'Frasi'),
           ],
           selected: data.tab,
@@ -61,6 +67,10 @@ class _Content extends StatelessWidget {
         _bigGap,
         switch (data.tab) {
           NanoProbeTab.post => _PostTab(data: data, onIntent: onIntent),
+          NanoProbeTab.topicPost => _TopicPostTab(
+            data: data,
+            onIntent: onIntent,
+          ),
           NanoProbeTab.sentences => _SentencesTab(data: data, onIntent: onIntent),
         },
       ],
@@ -189,7 +199,41 @@ class _DownloadLine extends StatelessWidget {
   }
 }
 
-/// Scheda «Post»: lo stesso post scritto da Nano, dal modello e dal cloud.
+/// Il tono, uguale in tutte le schede.
+class _ToneControl extends StatelessWidget {
+  const _ToneControl({required this.data, required this.onIntent});
+
+  final NanoProbeData data;
+  final ValueChanged<NanoProbeIntent> onIntent;
+
+  @override
+  Widget build(BuildContext context) => CrewSegmentedControl<Character>(
+    semanticLabel: 'Tono',
+    options: const [
+      CrewOptionItem(value: Character.precise, label: 'Preciso'),
+      CrewOptionItem(value: Character.empathetic, label: 'Empatico'),
+      CrewOptionItem(value: Character.brilliant, label: 'Brillante'),
+    ],
+    selected: data.tone,
+    onChanged: (tone) => onIntent(NanoToneChanged(tone)),
+  );
+}
+
+/// I nomi delle attività (testi fissi, come il resto della prova).
+String _kindLabel(CrewTaskKind kind) => switch (kind) {
+  CrewTaskKind.listing => 'Annuncio',
+  CrewTaskKind.socialPost => 'Didascalia della grafica',
+  CrewTaskKind.reelScript => 'Copione reel',
+  CrewTaskKind.firstReply => 'Prima risposta al cliente',
+  CrewTaskKind.afterVisit => 'Messaggio dopo la visita',
+  CrewTaskKind.priceRequest => 'Risposta sul prezzo',
+  CrewTaskKind.visitSheet => 'Scheda visita',
+  CrewTaskKind.pitch => 'Presentazione a voce',
+  CrewTaskKind.buyerQuestions => 'Domande all\'acquirente',
+};
+
+/// Scheda «Testi immobile»: lo stesso testo scritto da Nano, dal modello e
+/// dal cloud.
 class _PostTab extends StatelessWidget {
   const _PostTab({required this.data, required this.onIntent});
 
@@ -214,8 +258,32 @@ class _PostTab extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const CrewText.bodySmall(
-          'Lo stesso post social scritto in tre modi, a parità di dati.',
+          'Lo stesso testo scritto in tre modi, a parità di dati.',
         ),
+        _gap,
+        const CrewText.labelLarge('Attività'),
+        _gap,
+        CrewListPanel(
+          children: [
+            for (final kind in CrewTaskKind.values)
+              CrewListRow(
+                title: _kindLabel(kind),
+                trailing: kind == data.kind
+                    ? const Icon(Icons.check_rounded)
+                    : null,
+                showChevron: false,
+                onTap: () => onIntent(NanoTaskChanged(kind)),
+              ),
+          ],
+        ),
+        if (data.kind.needsClient) ...[
+          _gap,
+          CrewTextField(
+            label: 'Nome del cliente',
+            hintText: 'Es. Sig.ra Russo',
+            onChanged: (name) => onIntent(NanoClientNameChanged(name)),
+          ),
+        ],
         _gap,
         const CrewText.labelLarge('Immobile'),
         _gap,
@@ -236,16 +304,7 @@ class _PostTab extends StatelessWidget {
         _gap,
         const CrewText.labelLarge('Tono'),
         _gap,
-        CrewSegmentedControl<Character>(
-          semanticLabel: 'Tono',
-          options: const [
-            CrewOptionItem(value: Character.precise, label: 'Preciso'),
-            CrewOptionItem(value: Character.empathetic, label: 'Empatico'),
-            CrewOptionItem(value: Character.brilliant, label: 'Brillante'),
-          ],
-          selected: data.tone,
-          onChanged: (tone) => onIntent(NanoToneChanged(tone)),
-        ),
+        _ToneControl(data: data, onIntent: onIntent),
         _gap,
         const CrewText.labelLarge('Dati inviati al modello'),
         _gap,
@@ -258,7 +317,7 @@ class _PostTab extends StatelessWidget {
         ),
         _bigGap,
         CrewButton(
-          label: 'Genera il post',
+          label: 'Genera il testo',
           size: CrewButtonSize.large,
           expand: true,
           loading: data.isWorking,
@@ -277,6 +336,7 @@ class _PostTab extends StatelessWidget {
                     ? data.nanoUnavailableReason
                     : null,
                 waiting: data.isWorking,
+                hint: 'premi «Genera il testo»',
                 expanded: data.expanded.contains(source),
                 onTap: () => onIntent(NanoPostToggled(source)),
               ),
@@ -294,6 +354,7 @@ class _SourceRow extends StatelessWidget {
     required this.output,
     required this.unavailable,
     required this.waiting,
+    required this.hint,
     required this.expanded,
     required this.onTap,
   });
@@ -302,6 +363,9 @@ class _SourceRow extends StatelessWidget {
   final NanoPostOutput? output;
   final String? unavailable;
   final bool waiting;
+
+  /// Cosa fare per avere il risultato, finché non c'è.
+  final String hint;
   final bool expanded;
   final VoidCallback onTap;
 
@@ -310,7 +374,7 @@ class _SourceRow extends StatelessWidget {
     final output = this.output;
     final subtitle = switch ((unavailable, output)) {
       (final reason?, _) => 'non disponibile: $reason',
-      (_, null) => waiting ? 'in corso…' : 'premi «Genera il post»',
+      (_, null) => waiting ? 'in corso…' : hint,
       (_, final o?) => [
         '${(o.elapsed.inMilliseconds / 1000).toStringAsFixed(1)} s',
         '${o.text.length} caratteri',
@@ -339,6 +403,95 @@ class _SourceRow extends StatelessWidget {
             ),
             child: CrewText.bodyMedium(output.text),
           ),
+      ],
+    );
+  }
+}
+
+/// Scheda «Post argomento»: lo stesso post su un argomento scritto da Nano e
+/// dal cloud (`write-topic-post`).
+class _TopicPostTab extends StatelessWidget {
+  const _TopicPostTab({required this.data, required this.onIntent});
+
+  final NanoProbeData data;
+  final ValueChanged<NanoProbeIntent> onIntent;
+
+  static const _sources = [NanoSource.nano, NanoSource.cloud];
+
+  static String _label(NanoSource source) => switch (source) {
+    NanoSource.nano => 'Gemini Nano (sul telefono)',
+    NanoSource.template => 'Modello',
+    NanoSource.cloud => 'Gemini cloud (write-topic-post)',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const CrewText.bodySmall(
+          'Titolo, testo e didascalia di un post su un argomento, come «Crea '
+          'con l\'AI» in Contenuti social.',
+        ),
+        _gap,
+        const CrewText.labelLarge('Argomento'),
+        _gap,
+        CrewSegmentedControl<DraftTopic>(
+          semanticLabel: 'Argomento',
+          options: const [
+            CrewOptionItem(value: DraftTopic.curiosita, label: 'Curiosità'),
+            CrewOptionItem(
+              value: DraftTopic.consigliVendita,
+              label: 'Vendere',
+            ),
+            CrewOptionItem(
+              value: DraftTopic.consigliAcquisto,
+              label: 'Acquistare',
+            ),
+          ],
+          selected: data.topic,
+          onChanged: (topic) => onIntent(NanoTopicChanged(topic)),
+        ),
+        _gap,
+        CrewTextArea(
+          label: 'Di cosa vuoi parlare',
+          hintText: 'Es. tre errori da evitare quando vendi',
+          onChanged: (brief) => onIntent(NanoBriefChanged(brief)),
+        ),
+        _gap,
+        const CrewText.labelLarge('Tono'),
+        _gap,
+        _ToneControl(data: data, onIntent: onIntent),
+        _bigGap,
+        CrewButton(
+          label: 'Genera il post',
+          size: CrewButtonSize.large,
+          expand: true,
+          enabled: data.canWriteTopicPost,
+          loading: data.isWorking,
+          onPressed: data.canWriteTopicPost
+              ? () => onIntent(const NanoTopicPostRequested())
+              : null,
+        ),
+        _bigGap,
+        const CrewText.labelLarge('Confronto'),
+        _gap,
+        CrewListPanel(
+          children: [
+            for (final source in _sources)
+              _SourceRow(
+                label: _label(source),
+                output: data.topicPosts[source],
+                unavailable: source == NanoSource.nano && !data.canUseNano
+                    ? data.nanoUnavailableReason
+                    : null,
+                waiting: data.isWorking,
+                hint: 'scrivi di cosa parlare e premi «Genera il post»',
+                expanded: data.topicExpanded.contains(source),
+                onTap: () => onIntent(NanoTopicPostToggled(source)),
+              ),
+          ],
+        ),
       ],
     );
   }

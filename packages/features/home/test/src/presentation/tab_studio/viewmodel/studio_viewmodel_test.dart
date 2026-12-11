@@ -254,6 +254,88 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
       expect(vm.state.data?.draft.signature.logoUrl, '/tmp/cache/logo.png');
     });
 
+    test('bozza esistente aperta: il ritratto nuovo del Profilo arriva, il nome personalizzato resta',
+        () async {
+      const before = DraftSignature(
+        name: 'Firma Globale',
+        portraitUrl: '/tmp/cache/portrait.jpg',
+      );
+      const after = DraftSignature(
+        name: 'Firma Globale',
+        portraitUrl: '/tmp/picked/portrait_nuovo.jpg',
+      );
+      final controller = StreamController<Result<DraftSignature?>>.broadcast();
+      when(() => signatureRepository.watch(DraftKind.property))
+          .thenAnswer((_) => controller.stream);
+      await pump();
+      controller.add(const Success(before));
+      await pump();
+
+      const existing = Draft(
+        id: 'draft-profilo',
+        caption: 'Bozza',
+        format: DraftFormat.vertical,
+        subject: PropertySubject(title: 'Attico'),
+        signature: DraftSignature(
+          name: 'Firma Bozza',
+          portraitUrl: '__profile__',
+        ),
+      );
+      vm.dispatch(const InitStudio(draft: existing));
+      await pump();
+      expect(vm.state.data?.draft.signature.portraitUrl, '/tmp/cache/portrait.jpg');
+
+      controller.add(const Success(after));
+      await pump();
+
+      expect(
+        vm.state.data?.draft.signature.portraitUrl,
+        '/tmp/picked/portrait_nuovo.jpg',
+      );
+      expect(vm.state.data?.draft.signature.name, 'Firma Bozza');
+      await controller.close();
+    });
+
+    test('bozza esistente aperta: un ritratto messo a mano sulla bozza non cambia col Profilo',
+        () async {
+      const before = DraftSignature(
+        name: 'Firma Globale',
+        portraitUrl: '/tmp/cache/portrait.jpg',
+      );
+      const after = DraftSignature(
+        name: 'Firma Globale',
+        portraitUrl: '/tmp/picked/portrait_nuovo.jpg',
+      );
+      final controller = StreamController<Result<DraftSignature?>>.broadcast();
+      when(() => signatureRepository.watch(DraftKind.property))
+          .thenAnswer((_) => controller.stream);
+      await pump();
+      controller.add(const Success(before));
+      await pump();
+
+      const existing = Draft(
+        id: 'draft-custom-ritratto',
+        caption: 'Bozza',
+        format: DraftFormat.vertical,
+        subject: PropertySubject(title: 'Attico'),
+        signature: DraftSignature(
+          name: 'Firma Bozza',
+          portraitUrl: 'https://cdn.example.com/ritratto_bozza.jpg',
+        ),
+      );
+      vm.dispatch(const InitStudio(draft: existing));
+      await pump();
+
+      controller.add(const Success(after));
+      await pump();
+
+      expect(
+        vm.state.data?.draft.signature.portraitUrl,
+        'https://cdn.example.com/ritratto_bozza.jpg',
+      );
+      await controller.close();
+    });
+
     test('StudioSaveDraftRequested salva marker __profile__ invece dei path locali e rispetta la rimozione al Riprendi',
         () async {
       const globalSaved = DraftSignature(
@@ -306,6 +388,107 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
       expect(vm.state.data?.draft.signature.name, 'Solo Testo');
       expect(vm.state.data?.draft.signature.portraitUrl, isNull);
       expect(vm.state.data?.draft.signature.logoUrl, isNull);
+    });
+
+    test('bozza salvata con la firma del Profilo: riaperta dopo un cambio di Profilo mostra la firma nuova',
+        () async {
+      const before = DraftSignature(
+        name: 'Mario Rossi',
+        role: 'Consulente',
+        contact: 'mario@casacrew.it',
+      );
+      const after = DraftSignature(
+        name: 'Mario Rossi',
+        role: 'Team Leader',
+        contact: 'mario.rossi@casacrew.it',
+      );
+      final controller = StreamController<Result<DraftSignature?>>.broadcast();
+      when(() => signatureRepository.watch(DraftKind.property))
+          .thenAnswer((_) => controller.stream);
+      await pump();
+      controller.add(const Success(before));
+      await pump();
+
+      vm.dispatch(const StudioCoverPhotoSelected('https://cdn.remax.it/foto1.jpg'));
+      // Contatto scritto a mano solo per questa bozza.
+      vm.dispatch(const StudioSignatureChanged(brandContact: '333 1234567'));
+      vm.dispatch(const StudioSaveDraftRequested(caption: 'Test'));
+      await pump();
+
+      final savedSig = verify(
+        () => draftRepository.create(
+          image: any(named: 'image'),
+          caption: any(named: 'caption'),
+          format: any(named: 'format'),
+          channels: any(named: 'channels'),
+          placement: any(named: 'placement'),
+          subject: any(named: 'subject'),
+          layout: any(named: 'layout'),
+          signature: captureAny(named: 'signature'),
+        ),
+      ).captured.single as DraftSignature;
+      expect(savedSig.name, '__profile__');
+      expect(savedSig.role, '__profile__');
+      expect(savedSig.contact, '333 1234567');
+
+      // Il Profilo cambia, poi la bozza si riapre.
+      controller.add(const Success(after));
+      await pump();
+      vm.dispatch(
+        InitStudio(
+          draft: Draft(
+            id: 'draft-firma',
+            caption: 'Test',
+            format: DraftFormat.vertical,
+            subject: const PropertySubject(title: 'Attico'),
+            signature: savedSig,
+          ),
+        ),
+      );
+      await pump();
+
+      final sig = vm.state.data?.draft.signature;
+      expect(sig?.name, 'Mario Rossi');
+      expect(sig?.role, 'Team Leader');
+      expect(sig?.contact, '333 1234567');
+      await controller.close();
+    });
+
+    test('firma tolta dal Profilo: la bozza aperta perde il ritratto del Profilo, il nome scritto a mano resta',
+        () async {
+      const before = DraftSignature(portraitUrl: '/tmp/cache/portrait.jpg');
+      final controller = StreamController<Result<DraftSignature?>>.broadcast();
+      when(() => signatureRepository.watch(DraftKind.property))
+          .thenAnswer((_) => controller.stream);
+      await pump();
+      controller.add(const Success(before));
+      await pump();
+
+      vm.dispatch(
+        const InitStudio(
+          draft: Draft(
+            id: 'draft-senza-firma',
+            caption: 'Bozza',
+            format: DraftFormat.vertical,
+            subject: PropertySubject(title: 'Attico'),
+            signature: DraftSignature(
+              name: 'Scritto a mano',
+              portraitUrl: '__profile__',
+            ),
+          ),
+        ),
+      );
+      await pump();
+      expect(vm.state.data?.draft.signature.portraitUrl, '/tmp/cache/portrait.jpg');
+
+      // Nel Profilo non resta nessuna firma.
+      controller.add(const Success(null));
+      await pump();
+
+      expect(vm.state.data?.draft.signature.portraitUrl, isNull);
+      expect(vm.state.data?.draft.signature.name, 'Scritto a mano');
+      expect(vm.state.data?.hasSavedSignature, isFalse);
+      await controller.close();
     });
 
     test('StudioDemoDataRequested mantiene la firma salvata se esiste', () async {

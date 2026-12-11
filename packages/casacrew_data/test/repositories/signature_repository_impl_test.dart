@@ -205,6 +205,11 @@ class SignatureRepositoryImplTest extends BaseTest {
         () => remote.save(captureAny(), expectedUpdatedAt: any(named: 'expectedUpdatedAt')),
       ).captured;
       final pushedDto = captured.single as SignatureDto;
+      // La copia su disco del percorso fisso contiene il file appena caricato.
+      final cachedPortrait = File(
+        '${mediaCacheDir.path}/org-1_personal_user-1_signatures_property_portrait.png',
+      );
+      expect(await cachedPortrait.readAsBytes(), portraitBytes);
       expect(
         pushedDto.portraitRef,
         'media:org-1/personal/user-1/signatures/property/portrait.png',

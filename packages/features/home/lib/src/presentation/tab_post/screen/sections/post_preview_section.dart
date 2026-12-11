@@ -44,9 +44,6 @@ class PostPreviewSection extends StatelessWidget {
           copy: copy,
         ),
       ),
-      onSaveDraft: (copy) => onIntent(
-        PostSaveDraftRequested(caption: data.socialCaption(l10n), copy: copy),
-      ),
       onOpenDrafts: () => onIntent(const PostOpenDraftsRequested()),
       onCopyPostData: () => onIntent(const PostCopyPostDataRequested()),
     );

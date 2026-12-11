@@ -15,7 +15,7 @@ supabase/
     ..._drop_google.sql          Google Calendar letto dall'app: via le tabelle dei token
     ..._rename_roles.sql         ruoli owner / manager / agent
     ..._reserve_duplicate.sql    budget AI: prenotazioni ripetute
-    20261127000009.sql           abbonamento personale (paywall su creare e modificare)
+    20261127000009.sql           abbonamento personale (paywall tolto poi da _drop_paywall)
     ..._social_drafts_sync.sql   deleted_at sulle bozze social (sync local-first)
     ..._social_drafts_image_path.sql  grafica della bozza nello Storage (image_path)
     ..._social_drafts_studio_columns.sql  colonne Studio su social_drafts
@@ -24,10 +24,14 @@ supabase/
     ..._crews.sql                squadra per utente (`members` jsonb)
     ..._agent_signatures.sql     firma dell'agente
     ..._drop_unused_tables.sql   elimina tabelle anticipate e budget AI
+    ..._drop_paywall.sql         toglie il paywall (nessun blocco su creare e modificare)
+    ..._social_drafts_owner_only.sql  bozze social: ognuno vede solo le sue (admin compresi)
   functions/
     chat/                        chatbot (TODO: da rifare, usa tabelle tolte)
     import-listing/              import annuncio RE/MAX
-    write-property-text/               testi della squadra scritti dall'AI (Team)
+    _shared/ai.ts                codice comune alle funzioni AI (auth, Gemini, log)
+    write-property-text/         testi su un immobile scritti dall'AI (Team, didascalie)
+    write-topic-post/            post su un argomento scritti dall'AI
   seed.sql                       seed storico dei template (da aggiornare)
 ```
 
@@ -74,7 +78,7 @@ fallisce finché non viene aggiornata.
 
 - **Squadra privata:** `crews` ha una riga per utente e le policy consentono l'accesso solo al proprietario.
 - **Conflitti di salvataggio:** le bozze hanno `revision`. Il client manda la revisione che ha letto; se nel frattempo è cambiata, Postgres risponde con l'errore `40001` e non sovrascrive. L'app lo usa per il sync local-first: [`docs/SYNC.md`](../docs/SYNC.md).
-- **Abbonamento:** creare o modificare contenuti richiede abbonamento personale attivo e agenzia attiva (policy `*_paywall_*`); leggere i propri dati resta sempre possibile.
+- **Abbonamento:** nessun blocco. Le policy `*_paywall_*` della 20261127000009 sono state tolte con la 20261211000022; `plans` e `subscriptions` restano ma non limitano niente.
 - **Budget AI:** non è attivo. `ai_usage` e le funzioni di prenotazione sono state eliminate; `write-property-text` registra i token solo nei log.
 - **Creazione agenzie:** solo dal backend (`create_organization`). Gli utenti entrano tramite invito (`create_invitation` / `accept_invitation`), e l'email dell'account deve coincidere con quella dell'invito.
 

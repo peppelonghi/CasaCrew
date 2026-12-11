@@ -27,7 +27,6 @@ class StudioPreviewPanel extends StatelessWidget {
     required this.onDemoRequested,
     required this.onDownload,
     required this.onPreparePost,
-    required this.onSaveDraft,
     required this.onOpenDrafts,
     required this.onCopyPostData,
     this.warnings = const [],
@@ -55,7 +54,6 @@ class StudioPreviewPanel extends StatelessWidget {
   final VoidCallback onDemoRequested;
   final void Function(GraphicExportFormat format, GraphicCopy copy) onDownload;
   final ValueChanged<GraphicCopy> onPreparePost;
-  final ValueChanged<GraphicCopy> onSaveDraft;
   final VoidCallback onOpenDrafts;
   final VoidCallback onCopyPostData;
 
@@ -184,32 +182,14 @@ class StudioPreviewPanel extends StatelessWidget {
                 : null,
           ),
           const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
-          Row(
-            children: [
-              Expanded(
-                child: CrewButton(
-                  label: l10n.studioPreparePost,
-                  style: CrewButtonStyle.secondary,
-                  expand: true,
-                  enabled: ready && !isSavingDraft,
-                  onPressed: ready && !isSavingDraft
-                      ? () => onPreparePost(spec.copy)
-                      : null,
-                ),
-              ),
-              const SizedBox(width: CasacrewSpacing.kCasacrewSpacingS),
-              Expanded(
-                child: CrewButton(
-                  label: l10n.studioSaveDraft,
-                  style: CrewButtonStyle.secondary,
-                  expand: true,
-                  enabled: ready && !isSavingDraft,
-                  onPressed: ready && !isSavingDraft
-                      ? () => onSaveDraft(spec.copy)
-                      : null,
-                ),
-              ),
-            ],
+          CrewButton(
+            label: l10n.studioPreparePost,
+            style: CrewButtonStyle.secondary,
+            expand: true,
+            enabled: ready && !isSavingDraft,
+            onPressed: ready && !isSavingDraft
+                ? () => onPreparePost(spec.copy)
+                : null,
           ),
           const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
           Center(

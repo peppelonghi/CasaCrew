@@ -93,6 +93,7 @@ abstract class AssistantInjectionModule {
     DraftRepository drafts,
     CrewRepository crew,
     CrewTaskRunner runner,
-  ) => NanoProbeViewModel(nano, drafts, crew, runner);
+    TopicPostRepository topicPosts,
+  ) => NanoProbeViewModel(nano, drafts, crew, runner, topicPosts);
   // MASON: screen-viewmodels (assistant)
 }

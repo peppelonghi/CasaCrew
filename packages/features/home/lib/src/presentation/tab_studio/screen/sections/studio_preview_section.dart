@@ -53,9 +53,6 @@ class StudioPreviewSection extends StatelessWidget {
           copy: copy,
         ),
       ),
-      onSaveDraft: (copy) => onIntent(
-        StudioSaveDraftRequested(caption: data.socialCaption(l10n), copy: copy),
-      ),
       onOpenDrafts: () => onIntent(const StudioOpenDraftsRequested()),
       onCopyPostData: () => onIntent(const StudioCopyPostDataRequested()),
     );

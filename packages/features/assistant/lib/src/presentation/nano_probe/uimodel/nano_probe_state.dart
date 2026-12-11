@@ -3,9 +3,12 @@ import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_on_device_ai/casacrew_on_device_ai.dart';
 import '../../../domain/domain.dart';
 
-enum NanoProbeTab { post, sentences }
+/// «Testi immobile» (i 9 testi di `write-property-text`), «Post argomento»
+/// (`write-topic-post`) e «Frasi» (cosa capisce Platinotto).
+enum NanoProbeTab { post, topicPost, sentences }
 
-/// Le tre fonti del post, nell'ordine in cui si mostrano.
+/// Le fonti a confronto, nell'ordine in cui si mostrano. Il post su un
+/// argomento non ha il modello: solo Nano e cloud.
 enum NanoSource { nano, template, cloud }
 
 /// Il risultato di una fonte nella prova post.
@@ -79,8 +82,14 @@ class NanoProbeData {
     this.properties = const [],
     this.selected = 0,
     this.tone = Character.brilliant,
+    this.kind = CrewTaskKind.socialPost,
+    this.clientName = '',
     this.posts = const {},
     this.expanded = const {},
+    this.topic = DraftTopic.curiosita,
+    this.brief = '',
+    this.topicPosts = const {},
+    this.topicExpanded = const {},
     this.rows = const [],
     this.isWorking = false,
   });
@@ -95,8 +104,14 @@ class NanoProbeData {
   final List<PlatinottoProperty> properties;
   final int selected;
 
-  /// Il tono del post: parte dal carattere del membro Marketing.
+  /// Il tono dei testi: parte dal carattere del membro Marketing.
   final Character tone;
+
+  /// Il testo su un immobile da provare (uno dei 9 del Team e della grafica).
+  final CrewTaskKind kind;
+
+  /// Il nome del cliente, per le attività che lo chiedono.
+  final String clientName;
 
   /// I risultati per fonte; manca la fonte non ancora generata.
   final Map<NanoSource, NanoPostOutput> posts;
@@ -105,6 +120,16 @@ class NanoProbeData {
   final Set<NanoSource> expanded;
   final List<NanoClassRow> rows;
   final bool isWorking;
+
+  /// Post su un argomento: argomento, di cosa parlare, risultati per fonte
+  /// (Nano e cloud) e fonti con il testo aperto.
+  final DraftTopic topic;
+  final String brief;
+  final Map<NanoSource, NanoPostOutput> topicPosts;
+  final Set<NanoSource> topicExpanded;
+
+  bool get canWriteTopicPost =>
+      brief.trim().isNotEmpty && brief.trim().length <= 500;
 
   bool get canUseNano => status == OnDeviceStatus.available;
 
@@ -133,10 +158,16 @@ class NanoProbeData {
     List<PlatinottoProperty>? properties,
     int? selected,
     Character? tone,
+    CrewTaskKind? kind,
+    String? clientName,
     Map<NanoSource, NanoPostOutput>? posts,
     Set<NanoSource>? expanded,
     List<NanoClassRow>? rows,
     bool? isWorking,
+    DraftTopic? topic,
+    String? brief,
+    Map<NanoSource, NanoPostOutput>? topicPosts,
+    Set<NanoSource>? topicExpanded,
   }) => NanoProbeData(
     device: device ?? this.device,
     status: status ?? this.status,
@@ -146,9 +177,15 @@ class NanoProbeData {
     properties: properties ?? this.properties,
     selected: selected ?? this.selected,
     tone: tone ?? this.tone,
+    kind: kind ?? this.kind,
+    clientName: clientName ?? this.clientName,
     posts: posts ?? this.posts,
     expanded: expanded ?? this.expanded,
     rows: rows ?? this.rows,
     isWorking: isWorking ?? this.isWorking,
+    topic: topic ?? this.topic,
+    brief: brief ?? this.brief,
+    topicPosts: topicPosts ?? this.topicPosts,
+    topicExpanded: topicExpanded ?? this.topicExpanded,
   );
 }

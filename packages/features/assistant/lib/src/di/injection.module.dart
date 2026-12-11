@@ -100,6 +100,7 @@ class CasacrewAssistantPackageModule extends _i526.MicroPackageModule {
               gh<_i139.DraftRepository>(),
               gh<_i139.CrewRepository>(),
               gh<_i639.CrewTaskRunner>(),
+              gh<_i139.TopicPostRepository>(),
             ));
     gh.lazySingleton<_i639.PrepareOnDeviceAi>(
         () => assistantInjectionModule.prepareOnDeviceAi(

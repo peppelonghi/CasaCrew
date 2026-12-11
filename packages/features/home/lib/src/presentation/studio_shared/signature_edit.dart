@@ -91,20 +91,32 @@ bool _isPortableMediaRef(String? ref) =>
         ref.startsWith('https://') ||
         ref.startsWith('asset:'));
 
-/// Rimuove eventuali path locali/cache di ritratto e logo prima di salvare
-/// una bozza: se presenti, salva [profileMediaRef] così al "Riprendi" li
-/// riaggancia dal Profilo; se `null` (rimossi dall'utente), restano `null`.
-DraftSignature stripLocalSignatureMedia(DraftSignature signature) {
+/// Prepara la firma di una bozza per il salvataggio. Tutto quello che
+/// coincide con il Profilo diventa [profileMediaRef], così quando la bozza si
+/// riapre segue il Profilo di quel momento:
+/// - ritratto e logo: i path locali/cache diventano il marker; gli URL
+///   portabili restano; `null` (rimossi dall'utente) resta `null`;
+/// - nome, ruolo, contatto e testo: il marker se uguali a quelli di [profile],
+///   altrimenti il testo scritto a mano.
+DraftSignature stripLocalSignatureMedia(
+  DraftSignature signature, {
+  DraftSignature? profile,
+}) {
   String? encode(String? ref) {
     if (ref == null) return null;
     return _isPortableMediaRef(ref) ? ref : profileMediaRef;
   }
 
+  String? encodeText(String? value, String? profileValue) {
+    if (profile == null || value == null || value.trim().isEmpty) return value;
+    return value == profileValue ? profileMediaRef : value;
+  }
+
   return DraftSignature(
-    name: signature.name,
-    role: signature.role,
-    contact: signature.contact,
-    text: signature.text,
+    name: encodeText(signature.name, profile?.name),
+    role: encodeText(signature.role, profile?.role),
+    contact: encodeText(signature.contact, profile?.contact),
+    text: encodeText(signature.text, profile?.text),
     portraitUrl: encode(signature.portraitUrl),
     portraitScale: signature.portraitScale,
     portraitX: signature.portraitX,
@@ -114,8 +126,10 @@ DraftSignature stripLocalSignatureMedia(DraftSignature signature) {
   );
 }
 
-/// Risolve gli eventuali marker [profileMediaRef] usando la firma del Profilo,
-/// lasciando `null` i media che l'utente aveva rimosso sulla bozza.
+/// Risolve i marker [profileMediaRef] della bozza con la firma del Profilo:
+/// testi, ritratto e logo prendono i valori attuali del Profilo; i media
+/// rimossi dall'utente restano `null`. Senza Profilo i marker diventano
+/// `null`: li completa poi [PendingProfileFields].
 DraftSignature resolveSignatureMediaFromProfile(
   DraftSignature draftSignature,
   DraftSignature? profileSignature,
@@ -126,10 +140,10 @@ DraftSignature resolveSignatureMediaFromProfile(
   }
 
   return DraftSignature(
-    name: draftSignature.name,
-    role: draftSignature.role,
-    contact: draftSignature.contact,
-    text: draftSignature.text,
+    name: decode(draftSignature.name, profileSignature?.name),
+    role: decode(draftSignature.role, profileSignature?.role),
+    contact: decode(draftSignature.contact, profileSignature?.contact),
+    text: decode(draftSignature.text, profileSignature?.text),
     portraitUrl: decode(
       draftSignature.portraitUrl,
       profileSignature?.portraitUrl,
@@ -140,6 +154,65 @@ DraftSignature resolveSignatureMediaFromProfile(
     logoUrl: decode(draftSignature.logoUrl, profileSignature?.logoUrl),
     logoOnDark: draftSignature.logoOnDark,
   );
+}
+
+/// I campi della firma di una bozza che vanno presi dal Profilo ma non si
+/// potevano ancora risolvere: la bozza è stata aperta prima che il Profilo
+/// fosse caricato. Si applicano con [applyTo] appena il Profilo arriva.
+final class PendingProfileFields {
+  const PendingProfileFields({
+    this.name = false,
+    this.role = false,
+    this.contact = false,
+    this.text = false,
+    this.portrait = false,
+    this.logo = false,
+  });
+
+  /// Dalla firma salvata nella bozza (con i marker): nessuno in sospeso se il
+  /// Profilo è già caricato.
+  factory PendingProfileFields.of(
+    DraftSignature saved,
+    DraftSignature? profile,
+  ) {
+    if (profile != null) return const PendingProfileFields();
+    bool marker(String? v) => v == profileMediaRef;
+    return PendingProfileFields(
+      name: marker(saved.name),
+      role: marker(saved.role),
+      contact: marker(saved.contact),
+      text: marker(saved.text),
+      portrait: marker(saved.portraitUrl),
+      logo: marker(saved.logoUrl),
+    );
+  }
+
+  final bool name;
+  final bool role;
+  final bool contact;
+  final bool text;
+  final bool portrait;
+  final bool logo;
+
+  /// [current] con i campi in sospeso presi da [profile].
+  DraftSignature applyTo(DraftSignature current, DraftSignature? profile) =>
+      DraftSignature(
+        name: name ? profile?.name : current.name,
+        role: role ? profile?.role : current.role,
+        contact: contact ? profile?.contact : current.contact,
+        text: text ? profile?.text : current.text,
+        portraitUrl: portrait ? profile?.portraitUrl : current.portraitUrl,
+        portraitScale: current.portraitScale,
+        portraitX: current.portraitX,
+        portraitY: current.portraitY,
+        logoUrl: logo
+            ? resolveProfileLogoForMode(
+                profile,
+                onDark: current.logoOnDark ?? false,
+              )
+            : current.logoUrl,
+        logoOnDark: current.logoOnDark,
+      );
 }
 
 /// Una modifica alla firma: solo i campi non null cambiano.

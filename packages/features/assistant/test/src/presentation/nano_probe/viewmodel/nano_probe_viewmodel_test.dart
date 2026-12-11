@@ -16,6 +16,8 @@ class MockCrewRepository extends Mock implements CrewRepository {}
 
 class MockCrewTaskRunner extends Mock implements CrewTaskRunner {}
 
+class MockTopicPostRepository extends Mock implements TopicPostRepository {}
+
 const _device = OnDeviceInfo(label: 'motorola razr 60 ultra · Android SDK 35');
 const _mia = CrewMember(
   role: CrewRole.marketing,
@@ -37,6 +39,7 @@ class NanoProbeViewModelTest extends ViewModelTest<NanoProbeViewModel> {
   late MockDraftRepository drafts;
   late MockCrewRepository crew;
   late MockCrewTaskRunner runner;
+  late MockTopicPostRepository topicPosts;
 
   @override
   void setUpEach() {
@@ -44,6 +47,19 @@ class NanoProbeViewModelTest extends ViewModelTest<NanoProbeViewModel> {
     drafts = MockDraftRepository();
     crew = MockCrewRepository();
     runner = MockCrewTaskRunner();
+    topicPosts = MockTopicPostRepository();
+    registerFallbackValue(
+      CrewTask.of(
+        CrewTaskKind.listing,
+        draftId: 'x',
+        property: _home,
+        tone: Character.precise,
+      ),
+    );
+    registerFallbackValue(_mia);
+    registerFallbackValue(TextOrigin.template);
+    registerFallbackValue(DraftTopic.curiosita);
+    registerFallbackValue(Character.precise);
     when(() => nano.device()).thenAnswer((_) async => _device);
     when(() => nano.status()).thenAnswer((_) async => OnDeviceStatus.downloadable);
     when(() => drafts.watchAll()).thenAnswer(
@@ -54,7 +70,7 @@ class NanoProbeViewModelTest extends ViewModelTest<NanoProbeViewModel> {
 
   @override
   NanoProbeViewModel createViewModel() =>
-      NanoProbeViewModel(nano, drafts, crew, runner);
+      NanoProbeViewModel(nano, drafts, crew, runner, topicPosts);
 
   @override
   void tests() {
@@ -107,6 +123,114 @@ class NanoProbeViewModelTest extends ViewModelTest<NanoProbeViewModel> {
       await pump();
 
       expect(vm.state.data!.tab, NanoProbeTab.sentences);
+    });
+
+    test('testi immobile: attività verso un cliente, con persona del ruolo e nome del cliente', () async {
+      await pump();
+      when(() => nano.status()).thenAnswer((_) async => OnDeviceStatus.available);
+      vm.dispatch(const NanoStatusRefreshRequested());
+      await pump();
+      when(() => nano.generate(any(), temperature: any(named: 'temperature')))
+          .thenAnswer(
+        (_) async => const OnDeviceResult(text: 'Testo Nano', elapsed: Duration.zero),
+      );
+      when(() => runner.run(any(), any(), source: any(named: 'source')))
+          .thenAnswer(
+        (_) async => const Success(
+          GeneratedText(text: 'Testo', origin: TextOrigin.template),
+        ),
+      );
+
+      vm.dispatch(const NanoTaskChanged(CrewTaskKind.firstReply));
+      vm.dispatch(const NanoClientNameChanged('Sig.ra Russo'));
+      vm.dispatch(const NanoPostRequested());
+      await pump();
+
+      final prompt = verify(
+        () => nano.generate(captureAny(), temperature: any(named: 'temperature')),
+      ).captured.single as String;
+      // Nella squadra c'è solo Mia: il ruolo Clienti usa Leo.
+      expect(prompt, contains('Sei Leo'));
+      expect(prompt, contains('Dai del lei al cliente.'));
+      expect(prompt, contains('Cliente: Sig.ra Russo'));
+      final member = verify(
+        () => runner.run(any(), captureAny(), source: any(named: 'source')),
+      ).captured.first as CrewMember;
+      expect(member.role, CrewRole.clients);
+      expect(vm.state.data!.posts.keys, containsAll(NanoSource.values));
+    });
+
+    test('post argomento: Nano a tre righe e cloud, a confronto', () async {
+      await pump();
+      when(() => nano.status()).thenAnswer((_) async => OnDeviceStatus.available);
+      vm.dispatch(const NanoStatusRefreshRequested());
+      await pump();
+      when(() => nano.generate(any(), temperature: any(named: 'temperature')))
+          .thenAnswer(
+        (_) async => const OnDeviceResult(
+          text: 'TITOLO: Vendere bene\nTESTO: Tre errori\nDIDASCALIA: Ecco cosa evitare',
+          elapsed: Duration.zero,
+        ),
+      );
+      when(
+        () => topicPosts.write(
+          topic: any(named: 'topic'),
+          brief: any(named: 'brief'),
+          tone: any(named: 'tone'),
+        ),
+      ).thenAnswer(
+        (_) async => const Success(
+          TopicPost(
+            topic: DraftTopic.consigliVendita,
+            title: 'Titolo cloud',
+            body: 'Testo cloud',
+            caption: 'Didascalia cloud',
+          ),
+        ),
+      );
+
+      vm.dispatch(const NanoTopicChanged(DraftTopic.consigliVendita));
+      vm.dispatch(const NanoBriefChanged('tre errori da evitare quando vendi'));
+      vm.dispatch(const NanoTopicPostRequested());
+      await pump();
+
+      final posts = vm.state.data!.topicPosts;
+      expect(posts[NanoSource.nano]?.text, contains('Titolo: Vendere bene'));
+      expect(posts[NanoSource.nano]?.note, isNull);
+      expect(posts[NanoSource.cloud]?.text, contains('Didascalia cloud'));
+      expect(posts.containsKey(NanoSource.template), isFalse);
+      verify(
+        () => topicPosts.write(
+          topic: DraftTopic.consigliVendita,
+          brief: 'tre errori da evitare quando vendi',
+          tone: Character.empathetic,
+        ),
+      ).called(1);
+    });
+
+    test('post argomento: senza testo non parte', () async {
+      await pump();
+
+      vm.dispatch(const NanoTopicPostRequested());
+      await pump();
+
+      verifyNever(
+        () => topicPosts.write(
+          topic: any(named: 'topic'),
+          brief: any(named: 'brief'),
+          tone: any(named: 'tone'),
+        ),
+      );
+    });
+
+    test('parseTopicPost: formato non rispettato → null', () {
+      expect(NanoPrompts.parseTopicPost('Ecco un post bellissimo'), isNull);
+      final parsed = NanoPrompts.parseTopicPost(
+        'TITOLO: A\nTESTO: B\nDIDASCALIA: C\n#casa',
+      );
+      expect(parsed?.title, 'A');
+      expect(parsed?.text, 'B');
+      expect(parsed?.caption, 'C\n#casa');
     });
 
     test('NanoProbeBackRequested: torna indietro', () async {

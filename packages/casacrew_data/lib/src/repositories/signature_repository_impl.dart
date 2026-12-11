@@ -276,6 +276,14 @@ class SignatureRepositoryImpl implements SignatureRepository {
       extension: _fileExtension(ref),
       bytes: bytes,
     );
+    // Il file su Storage ha un percorso fisso per sezione e slot (upsert):
+    // la copia su disco di quel percorso va riscritta, altrimenti al
+    // prossimo avvio si rileggerebbe il ritratto o il logo precedente.
+    try {
+      await _mediaStore.writeCache(path, bytes);
+    } catch (_) {
+      // Solo cache: al limite il file si riscarica.
+    }
     final mediaRef = mediaImageRef(path);
     _uploadedMediaCache[cacheKey] = mediaRef;
     _mediaCache[mediaRef] = bytes;

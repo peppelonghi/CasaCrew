@@ -8,8 +8,10 @@ import '../event/nano_probe_event.dart';
 import '../uimodel/nano_probe_state.dart';
 import '../../../domain/domain.dart';
 
-/// Prova di Gemini Nano: stato sul dispositivo, post social a confronto con
-/// modello e Gemini cloud, classificazione delle frasi di Platinotto.
+/// Prova di Gemini Nano: stato sul dispositivo; le funzioni che oggi fa
+/// Gemini cloud a confronto con Nano (i testi su un immobile di
+/// `write-property-text`, anche col modello, e il post su un argomento di
+/// `write-topic-post`); classificazione delle frasi di Platinotto.
 class NanoProbeViewModel
     extends BaseViewModel<UiState<NanoProbeData>, NanoProbeIntent> {
   NanoProbeViewModel(
@@ -17,6 +19,7 @@ class NanoProbeViewModel
     this._drafts,
     this._crew,
     this._runner,
+    this._topicPosts,
   ) : super(const UiState<NanoProbeData>(data: NanoProbeData())) {
     dispatch(const InitNanoProbe());
   }
@@ -25,15 +28,29 @@ class NanoProbeViewModel
   final DraftRepository _drafts;
   final CrewRepository _crew;
   final CrewTaskRunner _runner;
+  final TopicPostRepository _topicPosts;
 
   static const _interpreter = RuleBasedPlatinottoInterpreter();
 
-  /// Se la squadra non ha il Marketing, il post usa questo profilo.
-  static const _fallbackMember = CrewMember(
-    role: CrewRole.marketing,
-    name: 'Mia',
-    character: Character.brilliant,
-  );
+  /// Se la squadra non ha il ruolo dell'attività, si usa questo profilo
+  /// (gli stessi della squadra di partenza).
+  static const _fallbackMembers = {
+    CrewRole.marketing: CrewMember(
+      role: CrewRole.marketing,
+      name: 'Mia',
+      character: Character.brilliant,
+    ),
+    CrewRole.clients: CrewMember(
+      role: CrewRole.clients,
+      name: 'Leo',
+      character: Character.empathetic,
+    ),
+    CrewRole.visits: CrewMember(
+      role: CrewRole.visits,
+      name: 'Nico',
+      character: Character.precise,
+    ),
+  };
 
   NanoProbeData get _data => state.data ?? const NanoProbeData();
 
@@ -55,9 +72,43 @@ class NanoProbeViewModel
     onIntent<NanoToneChanged>(
       (e, emit) => _update(
         emit,
-        _data.copyWith(tone: e.tone, posts: const {}, expanded: const {}),
+        _data.copyWith(
+          tone: e.tone,
+          posts: const {},
+          expanded: const {},
+          topicPosts: const {},
+          topicExpanded: const {},
+        ),
       ),
     );
+    onIntent<NanoTaskChanged>(
+      (e, emit) => _update(
+        emit,
+        _data.copyWith(kind: e.kind, posts: const {}, expanded: const {}),
+      ),
+    );
+    onIntent<NanoClientNameChanged>(
+      (e, emit) => _update(emit, _data.copyWith(clientName: e.name)),
+    );
+    onIntent<NanoTopicChanged>(
+      (e, emit) => _update(
+        emit,
+        _data.copyWith(
+          topic: e.topic,
+          topicPosts: const {},
+          topicExpanded: const {},
+        ),
+      ),
+    );
+    onIntent<NanoBriefChanged>(
+      (e, emit) => _update(emit, _data.copyWith(brief: e.brief)),
+    );
+    onIntent<NanoTopicPostToggled>((e, emit) {
+      final expanded = {..._data.topicExpanded};
+      if (!expanded.remove(e.source)) expanded.add(e.source);
+      _update(emit, _data.copyWith(topicExpanded: expanded));
+    });
+    onIntent<NanoTopicPostRequested>(_onTopicPost);
     onIntent<NanoTabChanged>(
       (e, emit) => _update(emit, _data.copyWith(tab: e.tab)),
     );
@@ -177,17 +228,20 @@ class NanoProbeViewModel
       _data.copyWith(isWorking: true, posts: const {}, expanded: const {}),
     );
 
+    final kind = _data.kind;
     final crew = await _crew.watchAll().first;
     final member = crew.dataOrNull
-            ?.where((m) => m.role == CrewRole.marketing)
+            ?.where((m) => m.role == kind.role)
             .firstOrNull ??
-        _fallbackMember;
+        _fallbackMembers[kind.role]!;
     final tone = _data.tone;
+    final clientName = _data.clientName.trim();
     final task = CrewTask.of(
-      CrewTaskKind.socialPost,
+      kind,
       draftId: property.draftId,
       property: property.property,
       tone: tone,
+      clientName: clientName,
     );
 
     final outputs = <NanoSource, NanoPostOutput>{};
@@ -198,7 +252,13 @@ class NanoProbeViewModel
 
     if (_data.canUseNano) {
       final nano = await _nano.generate(
-        NanoPrompts.socialPost(property.property, tone),
+        NanoPrompts.propertyText(
+          kind,
+          property.property,
+          tone,
+          personaName: member.name,
+          clientName: clientName,
+        ),
       );
       add(
         NanoSource.nano,
@@ -230,7 +290,82 @@ class NanoProbeViewModel
       );
     }
     logDiagnostic(
-      'post (${tone.name}): ${[for (final e in outputs.entries) '${e.key.name} ${e.value.elapsed.inMilliseconds} ms'].join(', ')}',
+      '${kind.name} (${tone.name}): ${[for (final e in outputs.entries) '${e.key.name} ${e.value.elapsed.inMilliseconds} ms'].join(', ')}',
+    );
+    _update(emit, _data.copyWith(isWorking: false));
+  }
+
+  /// Post su un argomento: Nano (tre righe con le etichette), poi Gemini
+  /// cloud (`write-topic-post`). Il modello non c'è.
+  Future<void> _onTopicPost(
+    NanoTopicPostRequested e,
+    Emitter<UiState<NanoProbeData>> emit,
+  ) async {
+    if (_data.isWorking || !_data.canWriteTopicPost) return;
+    final topic = _data.topic;
+    final brief = _data.brief.trim();
+    final tone = _data.tone;
+    _update(
+      emit,
+      _data.copyWith(
+        isWorking: true,
+        topicPosts: const {},
+        topicExpanded: const {},
+      ),
+    );
+
+    final outputs = <NanoSource, NanoPostOutput>{};
+    void add(NanoSource source, NanoPostOutput o) {
+      outputs[source] = o;
+      _update(emit, _data.copyWith(topicPosts: Map.of(outputs)));
+    }
+
+    if (_data.canUseNano) {
+      final nano = await _nano.generate(
+        NanoPrompts.topicPost(topic, brief, tone),
+      );
+      final parsed = nano.error == null
+          ? NanoPrompts.parseTopicPost(nano.text)
+          : null;
+      add(
+        NanoSource.nano,
+        NanoPostOutput(
+          text: parsed == null
+              ? nano.text
+              : NanoPrompts.formatTopicPost(
+                  parsed.title,
+                  parsed.text,
+                  parsed.caption,
+                ),
+          elapsed: nano.elapsed,
+          note: nano.error ??
+              (parsed == null ? 'formato non rispettato: testo grezzo' : null),
+        ),
+      );
+    }
+
+    final watch = Stopwatch()..start();
+    final result = await _topicPosts.write(
+      topic: topic,
+      brief: brief,
+      tone: tone,
+    );
+    add(
+      NanoSource.cloud,
+      result.fold(
+        (post) => NanoPostOutput(
+          text: NanoPrompts.formatTopicPost(post.title, post.body, post.caption),
+          elapsed: watch.elapsed,
+        ),
+        (error) => NanoPostOutput(
+          text: '',
+          elapsed: watch.elapsed,
+          note: error.message,
+        ),
+      ),
+    );
+    logDiagnostic(
+      'topicPost ${topic.name} (${tone.name}): ${[for (final e in outputs.entries) '${e.key.name} ${e.value.elapsed.inMilliseconds} ms'].join(', ')}',
     );
     _update(emit, _data.copyWith(isWorking: false));
   }
