@@ -122,6 +122,18 @@ class _PostTopicSectionState extends State<PostTopicSection> {
                 onChanged: (v) =>
                     widget.onIntent(PostTopicChanged(body: v)),
               ),
+              const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
+              // Titolo, testo e didascalia scritti dall'AI per l'argomento
+              // scelto sopra (come «Usa come didascalia» nel Team).
+              CrewButton(
+                label: l10n.postWriteWithAi,
+                icon: Icons.auto_awesome,
+                style: CrewButtonStyle.secondary,
+                expand: true,
+                loading: widget.data.isWritingWithAi,
+                onPressed: () =>
+                    widget.onIntent(const PostWriteWithAiOpened()),
+              ),
             ],
           ),
         ),

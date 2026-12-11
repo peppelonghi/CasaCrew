@@ -1,0 +1,60 @@
+// Plugin Android di casacrew_on_device_ai: Gemini Nano tramite ML Kit GenAI
+// (Prompt API). Il codice Kotlin (NanoBridge) si chiama da Dart con i binding
+// generati da JNIgen (tool/jnigen.dart), senza MethodChannel.
+
+group = "it.casacrew.casacrew_on_device_ai"
+version = "1.0"
+
+buildscript {
+    ext.kotlin_version = "2.4.0"
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath("com.android.tools.build:gradle:9.1.0")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version")
+    }
+}
+
+rootProject.allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+apply plugin: "com.android.library"
+apply plugin: "kotlin-android"
+
+android {
+    namespace = "it.casacrew.casacrew_on_device_ai"
+    compileSdk = 36
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main.java.srcDirs += "src/main/kotlin"
+    }
+
+    defaultConfig {
+        // Gemini Nano (ML Kit GenAI) richiede almeno Android 8 (API 26).
+        minSdk = 26
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+dependencies {
+    implementation("com.google.mlkit:genai-prompt:1.0.0-beta5")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation("androidx.annotation:annotation:1.9.1")
+}

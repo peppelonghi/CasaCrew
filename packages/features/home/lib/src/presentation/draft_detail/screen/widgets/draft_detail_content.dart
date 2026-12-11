@@ -192,6 +192,21 @@ class _DraftDetailContentState extends State<DraftDetailContent> {
             helperText: l10n.studioSocialCaptionHelper(data.caption.length),
             onChanged: (v) => widget.onIntent(DraftDetailCaptionChanged(v)),
           ),
+          // Solo per gli immobili: i post su un argomento hanno «Crea con
+          // l'AI» in Contenuti social.
+          if (data.showWriteCaption) ...[
+            const SizedBox(height: CasacrewSpacing.kCasacrewSpacingS),
+            CrewButton(
+              label: l10n.postWriteWithAi,
+              icon: Icons.auto_awesome,
+              style: CrewButtonStyle.secondary,
+              expand: true,
+              loading: data.isWritingCaption,
+              enabled: data.canWriteCaption,
+              onPressed: () =>
+                  widget.onIntent(const DraftDetailWriteCaptionOpened()),
+            ),
+          ],
         ],
       ),
     );

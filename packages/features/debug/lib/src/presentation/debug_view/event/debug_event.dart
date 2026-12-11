@@ -7,3 +7,8 @@ sealed class DebugIntent extends UiIntent {
 class InitDebug extends DebugIntent {
   const InitDebug();
 }
+
+/// Apre la prova di Gemini Nano.
+class DebugNanoProbeRequested extends DebugIntent {
+  const DebugNanoProbeRequested();
+}

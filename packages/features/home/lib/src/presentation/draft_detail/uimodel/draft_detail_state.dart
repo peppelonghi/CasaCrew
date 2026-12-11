@@ -17,6 +17,7 @@ class DraftDetailData {
     this.caption = '',
     this.isSaving = false,
     this.isExporting = false,
+    this.isWritingCaption = false,
   });
 
   factory DraftDetailData.fromDraft(Draft draft) => DraftDetailData(
@@ -33,6 +34,9 @@ class DraftDetailData {
   final bool isSaving;
   final bool isExporting;
 
+  /// «Crea con l'AI» sulla didascalia in corso.
+  final bool isWritingCaption;
+
   bool get hasDraft => draft != null;
 
   bool get showStoryWarning =>
@@ -46,6 +50,16 @@ class DraftDetailData {
       !isSaving;
 
   bool get canDownload => draft?.image != null && !isExporting;
+
+  /// «Crea con l'AI» sulla didascalia: solo per le bozze immobile salvate
+  /// (il server legge i dati dell'immobile dalla bozza). Per i post su un
+  /// argomento c'è «Crea con l'AI» in Contenuti social.
+  bool get canWriteCaption =>
+      draft?.kind == DraftKind.property &&
+      (draft?.id.isNotEmpty ?? false) &&
+      !isWritingCaption;
+
+  bool get showWriteCaption => draft?.kind == DraftKind.property;
 
   String headerEyebrow(HomeLocalizations l10n) =>
       draft?.kind == DraftKind.property
@@ -96,6 +110,7 @@ class DraftDetailData {
     String? caption,
     bool? isSaving,
     bool? isExporting,
+    bool? isWritingCaption,
   }) => DraftDetailData(
     draft: draft ?? this.draft,
     channels: channels ?? this.channels,
@@ -103,5 +118,6 @@ class DraftDetailData {
     caption: caption ?? this.caption,
     isSaving: isSaving ?? this.isSaving,
     isExporting: isExporting ?? this.isExporting,
+    isWritingCaption: isWritingCaption ?? this.isWritingCaption,
   );
 }

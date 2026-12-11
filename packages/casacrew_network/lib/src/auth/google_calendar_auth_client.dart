@@ -42,15 +42,34 @@ class GoogleCalendarAuthClientImpl implements GoogleCalendarAuthClient {
 
   final GoogleSignInInitializer _initializer;
   final List<String> _scopeUris;
+  static const _tokenTtl = Duration(minutes: 50);
+
+  String? _cachedToken;
+  DateTime? _cachedTokenExpiresAt;
+
+  void _cacheToken(String? token) {
+    if (token == null || token.isEmpty) {
+      _cachedToken = null;
+      _cachedTokenExpiresAt = null;
+      return;
+    }
+    _cachedToken = token;
+    _cachedTokenExpiresAt = DateTime.now().add(_tokenTtl);
+  }
 
   @override
   Future<String?> tryRestoreAccessToken() async {
+    final expiresAt = _cachedTokenExpiresAt;
+    if (_cachedToken != null &&
+        expiresAt != null &&
+        DateTime.now().isBefore(expiresAt)) {
+      return _cachedToken;
+    }
     final googleSignIn = await _initializer.ensureInitialized();
-    final attempt = googleSignIn.attemptLightweightAuthentication();
-    final account = attempt == null ? null : await attempt;
-    final authClient =
-        account?.authorizationClient ?? googleSignIn.authorizationClient;
-    final auth = await authClient.authorizationForScopes(_scopeUris);
+    final auth = await googleSignIn.authorizationClient.authorizationForScopes(
+      _scopeUris,
+    );
+    _cacheToken(auth?.accessToken);
     return auth?.accessToken;
   }
 
@@ -61,6 +80,7 @@ class GoogleCalendarAuthClientImpl implements GoogleCalendarAuthClient {
       final auth = await googleSignIn.authorizationClient.authorizeScopes(
         _scopeUris,
       );
+      _cacheToken(auth.accessToken);
       return auth.accessToken;
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled ||
@@ -73,6 +93,7 @@ class GoogleCalendarAuthClientImpl implements GoogleCalendarAuthClient {
 
   @override
   Future<void> disconnect() async {
+    _cacheToken(null);
     final googleSignIn = await _initializer.ensureInitialized();
     await googleSignIn.disconnect();
   }

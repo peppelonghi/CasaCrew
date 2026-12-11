@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../atomic/crew_avatar.dart';
 import '../atomic/crew_status_chip.dart';
 import '../atomic/crew_text.dart';
 import '../components/crew_icon_button.dart';
@@ -7,6 +8,66 @@ import '../theme/app_theme.dart';
 import '../tokens/casacrew_border_width.dart';
 import '../tokens/casacrew_radius.dart';
 import '../tokens/casacrew_spacing.dart';
+
+/// Circular profile avatar button used in mobile headers.
+class CrewProfileButton extends StatelessWidget {
+  final String initials;
+  final String label;
+  final VoidCallback onTap;
+
+  const CrewProfileButton({
+    super.key,
+    required this.initials,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final crew = Theme.of(context).extension<CrewColors>() ?? CrewColors.dark;
+    final hasInitials = initials.isNotEmpty;
+
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: Colors.transparent,
+        shape: const CircleBorder(),
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: CrewAvatar(
+            initials: hasInitials ? initials : null,
+            icon: hasInitials ? null : Icons.person_outline_rounded,
+            size: 40,
+            borderColor: crew.link.withValues(alpha: 0.7),
+            iconColor: scheme.onSurface,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Provides an optional trailing profile action for mobile headers.
+class CrewHeaderProfileScope extends InheritedWidget {
+  final Widget profileAction;
+
+  const CrewHeaderProfileScope({
+    super.key,
+    required this.profileAction,
+    required super.child,
+  });
+
+  static Widget? maybeOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<CrewHeaderProfileScope>()
+      ?.profileAction;
+
+  @override
+  bool updateShouldNotify(CrewHeaderProfileScope oldWidget) =>
+      profileAction != oldWidget.profileAction;
+}
 
 /// Section home header: brand mark, optional trailing action, Headline Large title, and context subtitle.
 class CrewHomeHeader extends StatelessWidget {
@@ -29,6 +90,7 @@ class CrewHomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final profileAction = CrewHeaderProfileScope.maybeOf(context);
     return CrewGlass(
       borderRadius: CasacrewRadius.brPanel,
       padding: const EdgeInsets.all(14),
@@ -38,7 +100,19 @@ class CrewHomeHeader extends StatelessWidget {
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [CrewText.brand(brand), ?trailing],
+            children: [
+              CrewText.brand(brand),
+              if (trailing != null || profileAction != null)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ?trailing,
+                    if (trailing != null && profileAction != null)
+                      const SizedBox(width: CasacrewSpacing.kCasacrewSpacingS),
+                    ?profileAction,
+                  ],
+                ),
+            ],
           ),
           const SizedBox(height: 10),
           if (eyebrow != null) ...[

@@ -35,28 +35,52 @@ class SyncScheduler implements SyncRepository {
   final SignatureRepository _signatures;
   final ProfileRepository _profiles;
 
+  static const _autoSyncCooldown = Duration(seconds: 30);
+
   final _subscriptions = <StreamSubscription<Object?>>[];
   AppLifecycleListener? _lifecycle;
   Future<Result<void>>? _running;
   Future<void> _sessionChange = Future.value();
+  DateTime? _lastAutoSyncAt;
 
   @override
   Future<void> start() async {
     if (_lifecycle != null) return;
-    _lifecycle = AppLifecycleListener(onResume: () => unawaited(syncNow()));
+    _lifecycle = AppLifecycleListener(onResume: () => unawaited(_autoSync()));
     await _onSession(_session.verifiedSession);
     _subscriptions
       ..add(_session.watchVerifiedSession().listen((session) {
-        // In fila: un cambio di utente alla volta.
-        _sessionChange = _sessionChange.then((_) => _onSession(session));
+        // In fila: un cambio di utente alla volta; un errore non deve rompere la coda.
+        _sessionChange = _sessionChange
+            .then((_) => _onSession(session))
+            .catchError((Object e, StackTrace st) {
+              debugPrint('[SyncScheduler] _onSession error: $e\n$st');
+            });
       }))
-      ..add(_connectivity.watchConnection().where((online) => online).listen((_) => unawaited(syncNow())));
+      ..add(
+        _connectivity
+            .watchConnection()
+            .distinct()
+            .where((online) => online)
+            .listen((_) => unawaited(_autoSync())),
+      );
+  }
+
+  Future<Result<void>> _autoSync() {
+    final now = DateTime.now();
+    final last = _lastAutoSyncAt;
+    if (last != null && now.difference(last) < _autoSyncCooldown) {
+      return Future.value(const Success(null));
+    }
+    _lastAutoSyncAt = now;
+    return syncNow();
   }
 
   Future<void> _onSession(UserSession? session) async {
     if (session == null) return _database.close();
     if (_database.userId == session.userId) return;
     await _database.open(session.userId);
+    _lastAutoSyncAt = DateTime.now();
     unawaited(syncNow());
   }
 

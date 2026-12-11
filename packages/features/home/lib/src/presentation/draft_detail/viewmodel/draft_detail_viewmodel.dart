@@ -14,10 +14,18 @@ class DraftDetailViewModel
   final DraftRepository _draftRepository;
   final StudioGraphicExporter _exporter;
 
+  /// «Crea con l'AI»: scrive la didascalia (Gemini, stesso motore del Team).
+  final CaptionWriter? _captionWriter;
+
+  /// Per il tono di partenza: quello del Marketing.
+  final CrewRepository? _crewRepository;
+
   DraftDetailViewModel(
     ConnectivityService connectivityService,
     this._draftRepository, [
     StudioGraphicExporter? exporter,
+    this._captionWriter,
+    this._crewRepository,
   ]) : _exporter = exporter ?? StudioGraphicExporter(),
        super(
          const UiState<DraftDetailData>(
@@ -33,6 +41,8 @@ class DraftDetailViewModel
     onIntent<DraftDetailChannelToggled>(_onChannelToggled);
     onIntent<DraftDetailPlacementChanged>(_onPlacementChanged);
     onIntent<DraftDetailCaptionChanged>(_onCaptionChanged);
+    onIntent<DraftDetailWriteCaptionOpened>(_onWriteCaptionOpened);
+    onIntent<DraftDetailWriteCaptionRequested>(_onWriteCaptionRequested);
     onIntent<DraftDetailDownloadRequested>(_onDownload);
     onIntent<DraftDetailSaveRequested>(_onSave);
     onIntent<DraftDetailDeleteConfirmationRequested>(_onDeleteConfirmation);
@@ -220,6 +230,69 @@ class DraftDetailViewModel
     Emitter<UiState<DraftDetailData>> emit,
   ) async {
     emitEvent(NavigationEffect.pop());
+  }
+
+  /// Prepara il dialog: tono del Marketing e se c'è già una didascalia.
+  Future<void> _onWriteCaptionOpened(
+    DraftDetailWriteCaptionOpened event,
+    Emitter<UiState<DraftDetailData>> emit,
+  ) async {
+    final current = state.data ?? const DraftDetailData();
+    if (!current.canWriteCaption) return;
+    final crew = await _crewRepository?.watchAll().first;
+    final tone = crew?.dataOrNull
+            ?.where((m) => m.role == CrewRole.marketing)
+            .firstOrNull
+            ?.character ??
+        Character.empathetic;
+    logDiagnostic('Crea con l\'AI (didascalia): apro il dialog '
+        'bozza=${current.draft?.id} tono di partenza=${tone.name}');
+    emitEvent(
+      ShowWriteCaptionEffect(
+        tone: tone,
+        replacesCaption: current.caption.trim().isNotEmpty,
+      ),
+    );
+  }
+
+  /// L'AI scrive la didascalia nel campo; la si salva con «Salva».
+  Future<void> _onWriteCaptionRequested(
+    DraftDetailWriteCaptionRequested event,
+    Emitter<UiState<DraftDetailData>> emit,
+  ) async {
+    final current = state.data ?? const DraftDetailData();
+    final writer = _captionWriter;
+    final draft = current.draft;
+    if (writer == null || draft == null || !current.canWriteCaption) {
+      logDiagnostic('Crea con l\'AI (didascalia) ignorato: '
+          'writer=${writer != null} bozza=${draft?.id}');
+      return;
+    }
+    logDiagnostic('Crea con l\'AI (didascalia): bozza=${draft.id} '
+        'tono=${event.tone.name}');
+    emit(state.copyWith(data: current.copyWith(isWritingCaption: true)));
+    final result = await writer.write(draft, event.tone);
+    final latest = state.data ?? current;
+    switch (result) {
+      case Success(data: final caption):
+        final fitted = caption.length <= DraftDetailLimits.captionMax
+            ? caption
+            : caption.substring(0, DraftDetailLimits.captionMax).trimRight();
+        logDiagnostic('Crea con l\'AI (didascalia): ok ${fitted.length} car.');
+        emit(
+          state.copyWith(
+            data: latest.copyWith(caption: fitted, isWritingCaption: false),
+          ),
+        );
+        _emitSnackBar(
+          (l10n) => l10n.draftDetailCaptionAiDone,
+          style: SnackBarStyle.success,
+        );
+      case Failure(:final error):
+        logDiagnostic('Crea con l\'AI (didascalia): errore', error: error.message);
+        emit(state.copyWith(data: latest.copyWith(isWritingCaption: false)));
+        _emitSnackBar((l10n) => l10n.postAiError, style: SnackBarStyle.error);
+    }
   }
 
   void _emitSnackBar(

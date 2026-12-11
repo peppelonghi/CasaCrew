@@ -26,6 +26,11 @@ class ConnectivityService {
       .map((results) => results.isNotEmpty && !results.contains(ConnectivityResult.none))
       .distinct();
 
+  /// `true` se il telefono è su Wi-Fi (anche insieme ad altre reti).
+  /// Serve per i download pesanti, es. il modello AI sul dispositivo.
+  Future<bool> isOnWifi() async =>
+      (await _connectivity.checkConnectivity()).contains(ConnectivityResult.wifi);
+
   /// Gets the current connection type
   Future<ConnectivityResult?> getConnectionType() async {
     // Get the current connectivity result

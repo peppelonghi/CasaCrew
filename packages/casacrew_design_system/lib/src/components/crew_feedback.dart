@@ -6,6 +6,7 @@ import '../particles/crew_glass.dart';
 import '../theme/app_theme.dart';
 import '../tokens/casacrew_icon_size.dart';
 import '../tokens/casacrew_radius.dart';
+import '../tokens/casacrew_spacing.dart';
 import '../tokens/crew_breakpoints.dart';
 
 /// Centered loading indicator (40px accent ring) with optional status message.
@@ -264,6 +265,41 @@ class CrewDialog extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Overlay-level glass dialog that hosts any content (a chat, a form…), for
+/// what is a bottom sheet on compact screens and a dialog on wider ones.
+///
+/// Width [CrewBreakpoints.panelDialogWidth]; height: the screen's 85%, at most
+/// [CrewBreakpoints.panelDialogMaxHeight]. The [child] gets a bounded height,
+/// so it can use `Expanded`.
+class CrewPanelDialog extends StatelessWidget {
+  final Widget child;
+
+  const CrewPanelDialog({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final height = MediaQuery.sizeOf(context).height * 0.85;
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.all(CasacrewSpacing.kCasacrewSpacingL),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          maxWidth: CrewBreakpoints.panelDialogWidth,
+          maxHeight: CrewBreakpoints.panelDialogMaxHeight,
+        ),
+        child: CrewGlass(
+          level: CrewGlassLevel.overlay,
+          borderRadius: CasacrewRadius.brDialog,
+          clipBehavior: Clip.antiAlias,
+          height: height,
+          child: child,
         ),
       ),
     );

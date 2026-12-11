@@ -14,8 +14,6 @@ import 'package:casacrew_home/src/presentation/draft_detail/viewmodel/draft_deta
     as _i356;
 import 'package:casacrew_home/src/presentation/home_shell/viewmodel/home_shell_viewmodel.dart'
     as _i782;
-import 'package:casacrew_home/src/presentation/platinotto_chat/viewmodel/platinotto_chat_viewmodel.dart'
-    as _i299;
 import 'package:casacrew_home/src/presentation/tab_agenda/viewmodel/agenda_viewmodel.dart'
     as _i797;
 import 'package:casacrew_home/src/presentation/tab_draft/viewmodel/draft_viewmodel.dart'
@@ -50,19 +48,35 @@ class CasacrewHomePackageModule extends _i526.MicroPackageModule {
           gh<_i139.SignatureRepository>(),
           gh<_i73.HomeCoordinator>(),
         ));
-    gh.factory<_i222.PostViewModel>(() => homeInjectionModule.postViewModel(
-          gh<_i668.ConnectivityService>(),
-          gh<_i139.GraphicTemplateRepository>(),
-          gh<_i139.DraftRepository>(),
-          gh<_i139.SignatureRepository>(),
-          gh<_i73.HomeCoordinator>(),
-        ));
+    gh.factory<_i782.HomeShellViewModel>(
+        () => homeInjectionModule.homeShellViewModel(
+              gh<_i668.ConnectivityService>(),
+              gh<_i139.SessionRepository>(),
+              gh<_i139.ProfileRepository>(),
+              gh<_i73.HomeCoordinator>(),
+            ));
     gh.factory<_i222.RecentViewModel>(() => homeInjectionModule.recentViewModel(
           gh<_i668.ConnectivityService>(),
           gh<_i139.DraftRepository>(),
           gh<_i139.CrewRepository>(),
           gh<_i139.CalendarRepository>(),
         ));
+    gh.factory<_i222.PostViewModel>(() => homeInjectionModule.postViewModel(
+          gh<_i668.ConnectivityService>(),
+          gh<_i139.GraphicTemplateRepository>(),
+          gh<_i139.DraftRepository>(),
+          gh<_i139.SignatureRepository>(),
+          gh<_i73.HomeCoordinator>(),
+          gh<_i139.TopicPostRepository>(),
+          gh<_i139.CrewRepository>(),
+        ));
+    gh.factory<_i356.DraftDetailViewModel>(
+        () => homeInjectionModule.draftDetailViewModel(
+              gh<_i668.ConnectivityService>(),
+              gh<_i139.DraftRepository>(),
+              gh<_i139.CaptionWriter>(),
+              gh<_i139.CrewRepository>(),
+            ));
     gh.factory<_i971.TeamViewModel>(() => homeInjectionModule.teamViewModel(
           gh<_i139.CrewRepository>(),
           gh<_i73.HomeCoordinator>(),
@@ -72,32 +86,10 @@ class CasacrewHomePackageModule extends _i526.MicroPackageModule {
           gh<_i139.CalendarRepository>(),
           gh<_i668.ConnectivityService>(),
         ));
-    gh.lazySingleton<_i139.PlatinottoManager>(
-        () => homeInjectionModule.platinottoManager(
-              gh<_i139.PlatinottoRepository>(),
-              gh<_i139.CrewTaskRunner>(),
-              gh<_i139.CrewRepository>(),
-              gh<_i139.DraftRepository>(),
-            ));
     gh.factory<_i465.DraftViewModel>(() => homeInjectionModule.draftViewModel(
           gh<_i668.ConnectivityService>(),
           gh<_i139.DraftRepository>(),
         ));
-    gh.factory<_i356.DraftDetailViewModel>(
-        () => homeInjectionModule.draftDetailViewModel(
-              gh<_i668.ConnectivityService>(),
-              gh<_i139.DraftRepository>(),
-            ));
-    gh.factory<_i782.HomeShellViewModel>(
-        () => homeInjectionModule.homeShellViewModel(
-              gh<_i668.ConnectivityService>(),
-              gh<_i139.SessionRepository>(),
-              gh<_i139.ProfileRepository>(),
-              gh<_i73.HomeCoordinator>(),
-              gh<_i139.PlatinottoManager>(),
-            ));
-    gh.factory<_i299.PlatinottoChatViewModel>(() => homeInjectionModule
-        .platinottoChatViewModel(gh<_i139.PlatinottoManager>()));
   }
 }
 

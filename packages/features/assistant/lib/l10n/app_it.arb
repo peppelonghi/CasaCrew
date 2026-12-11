@@ -1,0 +1,177 @@
+{
+  "@@locale": "it",
+  "crewTitle": "La tua squadra",
+  "crewLoadError": "Non riesco a caricare la squadra.",
+  "crewEditMember": "Modifica {name}",
+  "@crewEditMember": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "crewRoleMarketing": "Marketing",
+  "crewRoleClients": "Assistente clienti",
+  "crewRoleVisits": "Assistente visite",
+  "crewCharacterPrecise": "Preciso",
+  "crewCharacterEmpathetic": "Empatico",
+  "crewCharacterBrilliant": "Brillante",
+  "crewTaskListing": "Annuncio immobiliare",
+  "crewTaskSocialPost": "Didascalia del post",
+  "crewTaskReelScript": "Copione reel",
+  "crewTaskFirstReply": "Prima risposta",
+  "crewTaskAfterVisit": "Dopo la visita",
+  "crewTaskPriceRequest": "Richiesta sul prezzo",
+  "crewTaskVisitSheet": "Scheda visita",
+  "crewTaskPitch": "Presentazione in 60 secondi",
+  "crewTaskBuyerQuestions": "Domande per l’acquirente",
+  "crewTaskWith": "Con {name} · {role}",
+  "@crewTaskWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "crewTaskProperty": "Immobile",
+  "crewTaskNoProperties": "Non hai ancora immobili. Aggiungine uno nello Studio e torna qui.",
+  "crewTaskPropertiesError": "Non riesco a caricare i tuoi immobili.",
+  "crewTaskClientName": "Nome del cliente",
+  "crewTaskClientHint": "Es. Sig.ra Russo",
+  "crewTaskClientMissing": "Scrivi il nome del cliente",
+  "crewTaskTone": "Tono · parte dal carattere di {name}",
+  "@crewTaskTone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "crewTaskGenerate": "Prepara il testo",
+  "crewTaskRegenerate": "Rigenera",
+  "crewTaskCopy": "Copia",
+  "crewTaskCopied": "Testo copiato",
+  "crewTaskText": "Testo",
+  "crewTaskFromTemplate": "Da modello · tono {tone}",
+  "@crewTaskFromTemplate": {
+    "placeholders": {
+      "tone": {
+        "type": "String"
+      }
+    }
+  },
+  "crewTaskFromAi": "AI · tono {tone}",
+  "@crewTaskFromAi": {
+    "placeholders": {
+      "tone": {
+        "type": "String"
+      }
+    }
+  },
+  "crewTaskEditable": "Puoi modificarlo qui",
+  "crewTaskError": "Non sono riuscito a preparare il testo.",
+  "crewMemberName": "Nome",
+  "crewMemberCharacter": "Carattere",
+  "crewMemberCharacterHint": "Decide il tono di partenza dei testi che prepari con {name}. Puoi sempre cambiarlo sul singolo testo.",
+  "@crewMemberCharacterHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "crewMemberSave": "Salva",
+  "crewMemberSaved": "Modifiche salvate",
+  "crewMemberNameMissing": "Il nome non può essere vuoto",
+  "crewMemberSaveError": "Non sono riuscito a salvare le modifiche.",
+  "crewBack": "Indietro",
+  "crewTaskSource": "Chi scrive il testo",
+  "crewTaskSourceTemplate": "Modello",
+  "crewTaskSourceAi": "AI",
+  "crewTaskSourceTemplateHint": "Testo immediato e gratuito, sempre uguale a parità di dati.",
+  "crewTaskSourceAiHint": "Lo scrive l’AI con il tono scelto: ci vuole qualche secondo.",
+  "crewTaskAiFallback": "L’AI non ha risposto: questo testo è da modello. Puoi riprovare con Rigenera.",
+  "platinottoTitle": "Platinotto",
+  "platinottoInputHint": "Chiedimi cosa vuoi preparare",
+  "platinottoSend": "Invia",
+  "platinottoBusy": "Sto preparando la risposta…",
+  "platinottoChooseTask": "Quale attività vuoi preparare?",
+  "platinottoChooseProperty": "A quale immobile ti riferisci?",
+  "platinottoNoProperty": "Crea prima un immobile nello Studio.",
+  "platinottoAskClient": "Come si chiama il cliente?",
+  "platinottoRecognized": "Attività riconosciuta: {task}",
+  "@platinottoRecognized": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      }
+    }
+  },
+  "platinottoError": "Qualcosa non è andato. Riprova.",
+  "platinottoRegenerate": "Rigenera",
+  "platinottoCopy": "Copia",
+  "platinottoRestart": "Ricomincia",
+  "platinottoCopied": "Testo copiato",
+  "platinottoUseAsCaption": "Usa come didascalia",
+  "platinottoOpenGraphic": "Apri in Contenuti social",
+  "platinottoOpenStudio": "Apri lo Studio",
+  "platinottoUseAndOpenStudio": "Usa e apri lo Studio",
+  "platinottoReplaceCaptionTitle": "Sostituire la didascalia?",
+  "platinottoReplaceCaptionMessage": "La bozza ha già una didascalia: verrà sostituita con questo testo.",
+  "platinottoCancel": "Annulla",
+  "platinottoReplace": "Sostituisci",
+  "platinottoGraphicReady": "Preparo la grafica di «{title}» nello Studio.",
+  "@platinottoGraphicReady": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "platinottoCaptionSaved": "Didascalia salvata nella bozza «{title}».",
+  "@platinottoCaptionSaved": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "platinottoAskTopicChange": "Cosa vuoi cambiare?",
+  "platinottoTopicChangeHint": "Es. più breve, tono più formale",
+  "platinottoGreeting": "Ciao, come posso aiutarti?",
+  "platinottoChipGraphic": "Grafica immobile",
+  "platinottoChipTopicPost": "Post su un argomento",
+  "platinottoShortcutsCreate": "CREA",
+  "platinottoAskTopic": "Di cosa vuoi parlare?",
+  "platinottoTopicSummary": "Scegli il tono e preparo il post.",
+  "platinottoWriteTopicPost": "Prepara il post",
+  "platinottoChooseTopic": "Che tipo di post vuoi preparare?",
+  "platinottoTopicCuriosita": "Curiosità",
+  "platinottoTopicConsigliVendita": "Consigli per vendere",
+  "platinottoTopicConsigliAcquisto": "Consigli per acquistare",
+  "platinottoTopicHint": "Es. tre errori da evitare quando vendi",
+  "platinottoHelpGreeting": "Ciao! Posso scrivere i testi del Team, aprire la grafica di un immobile o preparare un post su un argomento. Cosa ti serve?",
+  "platinottoHelpThanks": "Figurati! Se ti serve altro, chiedi pure.",
+  "platinottoHelpAbout": "Sono Platinotto. Dimmi cosa vuoi preparare: un annuncio, un post, una risposta a un cliente, la grafica di un immobile… Oppure tocca una delle scelte qui sotto.",
+  "platinottoHelpTeam": "Il Team sono Mia (marketing), Leo (clienti) e Nico (visite). Scegli un'attività, l'immobile e il tono: il testo lo scrive il modello o l'AI, poi puoi copiarlo o modificarlo.",
+  "platinottoHelpStudio": "Nello Studio crei la grafica di un immobile: importi l'annuncio o carichi una foto, scegli template e firma, poi la scarichi o la salvi come bozza.",
+  "platinottoHelpPost": "In Post crei una grafica su un argomento, come consigli o curiosità: scrivi titolo e testo, scegli la foto e salvi la bozza.",
+  "platinottoHelpDrafts": "In Bozze ritrovi grafiche e post salvati: puoi modificarli, scegliere i canali e preparare la pubblicazione.",
+  "platinottoHelpNotUnderstood": "Non ho capito cosa preparare. Scegli qui sotto o riprova con altre parole, per esempio «fammi un annuncio per il trilocale».",
+  "platinottoGenerate": "Prepara il testo",
+  "platinottoTone": "Tono",
+  "platinottoSource": "Chi scrive il testo",
+  "platinottoSourceTemplate": "Modello",
+  "platinottoSourceAi": "AI",
+  "platinottoClient": "Cliente: {name}",
+  "@platinottoClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
+}

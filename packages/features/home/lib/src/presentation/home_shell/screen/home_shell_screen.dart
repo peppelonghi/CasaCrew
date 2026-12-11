@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:casacrew_design_system/casacrew_design_system.dart';
+import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_home/l10n/home_localizations.dart';
 import 'package:casacrew_navigation/casacrew_navigation.dart';
 import '../event/home_shell_event.dart';
 import '../uimodel/home_shell_state.dart';
 import '../viewmodel/home_shell_viewmodel.dart';
-import '../../platinotto_chat/screen/platinotto_chat_sheet.dart';
-import '../../platinotto_chat/viewmodel/platinotto_chat_viewmodel.dart';
 import 'widgets/home_shell_profile_tile.dart';
 
 /// Home shell hosting the persistent bottom navigation (compact) or sidebar
@@ -17,7 +16,7 @@ class HomeShellScreen
     super.key,
     required HomeShellViewModel viewModel,
     required NavigationShell shell,
-    required PlatinottoChatViewModel Function() createPlatinottoViewModel,
+    required Future<Draft?> Function(BuildContext context) openPlatinotto,
   }) : super(
          viewModel: viewModel,
          safeAreaTop: false,
@@ -30,7 +29,7 @@ class HomeShellScreen
                event,
                viewModel,
                shell,
-               createPlatinottoViewModel,
+               openPlatinotto,
              ),
          compactBuilder: (context, state, vm, _) => _HomeShellContent(
            shell: shell,
@@ -49,27 +48,31 @@ class HomeShellScreen
     UiEvent event,
     HomeShellViewModel viewModel,
     NavigationShell shell,
-    PlatinottoChatViewModel Function() createPlatinottoViewModel,
+    Future<Draft?> Function(BuildContext context) openPlatinotto,
   ) {
     if (event is! HomeShellEffect) return;
     switch (event) {
       case ShowPlatinottoEffect():
-        PlatinottoChatSheet.show(
-          context,
-          create: createPlatinottoViewModel,
-        ).then((draft) {
+        // Platinotto è un modulo a parte: lo apre la app (HomeCoordinator).
+        openPlatinotto(context).then((draft) {
           if (draft != null) viewModel.dispatch(PlatinottoDraftOpened(draft));
         });
       case ShowMoreMenuEffect():
         _showMoreMenuSheet(
           context,
           data: viewModel.state.data ?? const HomeShellData(),
-          // Con la barra in basso Post non ha posto: sta qui nel menu.
-          showPost: MediaQuery.sizeOf(context).width < CrewBreakpoints.compactMax,
+          // Con la barra in basso Post e Bozze non hanno posto: stanno qui nel menu.
+          showCompactTabs:
+              MediaQuery.sizeOf(context).width < CrewBreakpoints.compactMax,
           isPostSelected: shell.currentIndex == HomeBranch.post.index,
           onPost: () => shell.goBranch(
             HomeBranch.post.index,
             initialLocation: shell.currentIndex == HomeBranch.post.index,
+          ),
+          isDraftsSelected: shell.currentIndex == HomeBranch.drafts.index,
+          onDrafts: () => shell.goBranch(
+            HomeBranch.drafts.index,
+            initialLocation: shell.currentIndex == HomeBranch.drafts.index,
           ),
           onProfile: () => viewModel.dispatch(const ProfilePressed()),
           onSelected: (destination) =>
@@ -82,9 +85,11 @@ class HomeShellScreen
   static void _showMoreMenuSheet(
     BuildContext context, {
     required HomeShellData data,
-    required bool showPost,
+    required bool showCompactTabs,
     required bool isPostSelected,
     required VoidCallback onPost,
+    required bool isDraftsSelected,
+    required VoidCallback onDrafts,
     required VoidCallback onProfile,
     required void Function(HomeMoreDestination destination) onSelected,
     required VoidCallback onLogout,
@@ -105,17 +110,28 @@ class HomeShellScreen
                 onProfile();
               },
             ),
-          selectedIndex: showPost && isPostSelected ? 0 : null,
-          items: [
-            if (showPost)
-              CrewNavItem(
-                label: l10n.tabPost,
-                icon: Icons.edit_note_outlined,
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  onPost();
-                },
-              ),
+            selectedIndex: showCompactTabs
+                ? (isPostSelected ? 0 : (isDraftsSelected ? 1 : null))
+                : null,
+            items: [
+              if (showCompactTabs) ...[
+                CrewNavItem(
+                  label: l10n.tabPost,
+                  icon: Icons.edit_note_outlined,
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    onPost();
+                  },
+                ),
+                CrewNavItem(
+                  label: l10n.tabBozze,
+                  icon: Icons.description_outlined,
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    onDrafts();
+                  },
+                ),
+              ],
             CrewNavItem(
               label: l10n.moreAgenda,
               icon: Icons.calendar_today_outlined,
@@ -190,9 +206,6 @@ class _HomeShellContent extends StatelessWidget {
     required this.onLogout,
     required this.onPlatinotto,
   });
-
-  /// Altezza della [CrewBottomNav]: il pulsante di Platinotto sta sopra.
-  static const double _bottomNavHeight = 68;
 
   void _go(List<HomeBranch> branches, int position) {
     final branch = branches[position].index;
@@ -288,7 +301,16 @@ class _HomeShellContent extends StatelessWidget {
         );
         return Stack(
           children: [
-            Positioned.fill(child: shell),
+            Positioned.fill(
+              child: CrewHeaderProfileScope(
+                profileAction: CrewProfileButton(
+                  initials: data.profileInitials,
+                  label: data.profileName,
+                  onTap: onProfile,
+                ),
+                child: shell,
+              ),
+            ),
             Positioned(
               left: CasacrewSpacing.kCasacrewSpacingM,
               right: CasacrewSpacing.kCasacrewSpacingM,
@@ -304,13 +326,10 @@ class _HomeShellContent extends StatelessWidget {
                   onSelected: (position) => _go(branches, position),
                   moreSemanticLabel: l10n.tabMore,
                   onMorePressed: onOpenMore,
+                  centerSemanticLabel: l10n.platinottoTitle,
+                  onCenterPressed: onPlatinotto,
                 ),
               ),
-            ),
-            Positioned(
-              right: CasacrewSpacing.kCasacrewSpacingM,
-              bottom: CasacrewSpacing.kCasacrewSpacingM * 2 + _bottomNavHeight,
-              child: SafeArea(top: false, child: _launcher(l10n)),
             ),
           ],
         );

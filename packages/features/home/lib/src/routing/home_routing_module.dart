@@ -4,11 +4,11 @@ import 'package:injectable/injectable.dart';
 import 'package:casacrew_design_system/casacrew_design_system.dart';
 import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_navigation/casacrew_navigation.dart';
+import 'home_coordinator.dart';
 import '../presentation/draft_detail/screen/draft_detail_screen.dart';
 import '../presentation/draft_detail/viewmodel/draft_detail_viewmodel.dart';
 import '../presentation/home_shell/screen/home_shell_screen.dart';
 import '../presentation/home_shell/viewmodel/home_shell_viewmodel.dart';
-import '../presentation/platinotto_chat/viewmodel/platinotto_chat_viewmodel.dart';
 import '../presentation/tab_agenda/screen/agenda_screen.dart';
 import '../presentation/tab_agenda/viewmodel/agenda_viewmodel.dart';
 import '../presentation/tab_recent/screen/recent_screen.dart';
@@ -151,8 +151,7 @@ class HomeRoutingModule implements NavigationGraph {
             builder: (_, viewModel) => HomeShellScreen(
               viewModel: viewModel,
               shell: shell,
-              createPlatinottoViewModel: () =>
-                  GetIt.I<PlatinottoChatViewModel>(),
+              openPlatinotto: GetIt.I<HomeCoordinator>().openPlatinotto,
             ),
           );
 

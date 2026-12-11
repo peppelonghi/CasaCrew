@@ -11,6 +11,12 @@ class CrewBreakpoints {
   /// Default width for `CrewDialog` and `CrewToast` containers.
   static const double dialogWidth = 360.0;
 
+  /// Width of a `CrewPanelDialog` (e.g. the Platinotto chat on wide screens).
+  static const double panelDialogWidth = 480.0;
+
+  /// Maximum height of a `CrewPanelDialog`.
+  static const double panelDialogMaxHeight = 720.0;
+
   /// Width of a `CrewMediaCard` in a horizontal gallery (e.g. template picker).
   static const double mediaCardWidth = 184.0;
 

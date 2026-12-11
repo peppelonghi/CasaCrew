@@ -11,7 +11,8 @@ abstract final class SupabaseTables {
 /// Nomi delle Edge Function, per `SupabaseClient.functions.invoke`.
 abstract final class SupabaseEdgeFunctions {
   static const String importListing = 'import-listing';
-  static const String crewGenerate = 'crew-generate';
+  static const String writePropertyText = 'write-property-text';
+  static const String writeTopicPost = 'write-topic-post';
 }
 
 /// Supabase JSON response/error keys.

@@ -13,7 +13,6 @@ class HomeShellViewModel
   final SessionRepository _sessionRepository;
   final ProfileRepository _profileRepository;
   final HomeCoordinator _coordinator;
-  final PlatinottoManager _platinottoManager;
   StreamSubscription<Result<Profile?>>? _profileSubscription;
 
   HomeShellViewModel(
@@ -21,7 +20,6 @@ class HomeShellViewModel
     this._sessionRepository,
     this._profileRepository,
     this._coordinator,
-    this._platinottoManager,
   ) : super(
          const UiState<HomeShellData>(isLoading: false, data: HomeShellData()),
          connectivityService,
@@ -125,7 +123,6 @@ class HomeShellViewModel
       action: () => _sessionRepository.signOut(),
       onSuccess: (_) {
         logDiagnostic('LogoutRequested success');
-        _platinottoManager.reset();
         emitNavigation(
           NavigationEffect.go(_coordinator.getSigninDestination()),
         );

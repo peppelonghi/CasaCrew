@@ -26,6 +26,16 @@ Valori che cambiano per ambiente (URL, chiavi, flag): in `env/<ambiente>.json`
 e letti da `AppEnvironment`, mai scritti nel codice (vedi *Ambienti* in
 `README.md`).
 
+## Eccezione: modulo assistant
+
+Di regola domain e data stanno in `casacrew_domain` / `casacrew_data`.
+`packages/features/assistant/` è l'eccezione: Platinotto, il Team e l'AI sul
+dispositivo hanno domain, data, presentation e plugin nativo (`native/`) nel
+modulo, perché è autonomo e nessun'altra feature lo usa. In `casacrew_domain`
+resta solo il contratto letto da altre feature (`CrewMember`, `CrewRole`,
+`Character`, `CrewTaskKind`, `CrewRepository`). Nessuna feature importa il
+modulo: lo collega la app tramite i coordinator. Dettagli nel suo README.
+
 ## Ruoli
 
 Analista, feature builder, designer, tester e reviewer: ambiti e regole in

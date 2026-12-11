@@ -32,6 +32,9 @@ class PostData {
   final bool templatesFailed;
   final bool isExporting;
   final bool isSavingDraft;
+
+  /// «Crea con l'AI» in corso.
+  final bool isWritingWithAi;
   final bool hasSavedSignature;
   final bool hasProfilePortrait;
   final bool hasProfileLogo;
@@ -43,6 +46,7 @@ class PostData {
     this.templatesFailed = false,
     this.isExporting = false,
     this.isSavingDraft = false,
+    this.isWritingWithAi = false,
     this.hasSavedSignature = false,
     this.hasProfilePortrait = false,
     this.hasProfileLogo = false,
@@ -89,6 +93,7 @@ class PostData {
     bool? templatesFailed,
     bool? isExporting,
     bool? isSavingDraft,
+    bool? isWritingWithAi,
     bool? hasSavedSignature,
     bool? hasProfilePortrait,
     bool? hasProfileLogo,
@@ -122,6 +127,7 @@ class PostData {
       templatesFailed: templatesFailed ?? this.templatesFailed,
       isExporting: isExporting ?? this.isExporting,
       isSavingDraft: isSavingDraft ?? this.isSavingDraft,
+      isWritingWithAi: isWritingWithAi ?? this.isWritingWithAi,
       hasSavedSignature: hasSavedSignature ?? this.hasSavedSignature,
       hasProfilePortrait: hasProfilePortrait ?? this.hasProfilePortrait,
       hasProfileLogo: hasProfileLogo ?? this.hasProfileLogo,

@@ -9,7 +9,7 @@ enum HomeBranch {
   team(icon: Icons.group_outlined),
   studio(icon: Icons.photo_outlined),
   post(icon: Icons.edit_note_outlined, inBottomNav: false),
-  drafts(icon: Icons.description_outlined);
+  drafts(icon: Icons.description_outlined, inBottomNav: false);
 
   const HomeBranch({required this.icon, this.inBottomNav = true});
 

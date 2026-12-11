@@ -79,16 +79,34 @@ void main() {
   });
 
   test('le feature non dipendono da data, network o local', () {
-    final forbidden = RegExp(
-      r'package:casacrew_(data|network|local)/',
-    );
+    // casacrew_data mai. Network e local solo nel data del modulo che ha
+    // domain e data propri (lib/src/data/, es. features/assistant): lì il
+    // data parla con la rete come in casacrew_data. Presentation e domain
+    // usano solo contratti.
+    final data = RegExp(r'package:casacrew_data/');
+    final infra = RegExp(r'package:casacrew_(network|local)/');
     final violations = [
       for (final pkg in _featurePackages())
         for (final f in _dart(Directory('${pkg.path}/lib')))
           for (final line in f.readAsLinesSync())
-            if (line.trimLeft().startsWith('import') && forbidden.hasMatch(line))
+            if (line.trimLeft().startsWith('import') &&
+                (data.hasMatch(line) ||
+                    (infra.hasMatch(line) && !f.path.contains('/lib/src/data/'))))
               '${_rel(f.path)}: ${line.trim()}',
     ];
     expect(violations, isEmpty, reason: 'Le feature usano solo i contratti di domain:\n${violations.join('\n')}');
+  });
+
+  test('presentation e domain di una feature non importano il suo data', () {
+    final violations = [
+      for (final pkg in _featurePackages())
+        for (final f in _dart(Directory('${pkg.path}/lib/src')))
+          if (!f.path.contains('/lib/src/data/') && !f.path.contains('/lib/src/di/'))
+            for (final line in f.readAsLinesSync())
+              if (line.trimLeft().startsWith('import') &&
+                  RegExp(r"(/src/data/|'(\.\./)+data/)").hasMatch(line))
+                '${_rel(f.path)}: ${line.trim()}',
+    ];
+    expect(violations, isEmpty, reason: 'Dipendenze: presentation → domain ← data:\n${violations.join('\n')}');
   });
 }

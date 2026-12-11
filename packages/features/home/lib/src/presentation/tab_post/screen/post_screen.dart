@@ -3,6 +3,7 @@ import 'package:casacrew_home/l10n/home_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../studio_shared/ai_write_dialog.dart';
 import '../../studio_shared/replace_work_dialog.dart';
 import '../event/post_event.dart';
 import '../uimodel/post_l10n.dart';
@@ -39,6 +40,16 @@ class PostScreen
     switch (event) {
       case CopyPostCaptionEffect():
         Clipboard.setData(ClipboardData(text: data.socialCaption(l10n)));
+      case ShowWriteWithAiEffect(:final tone, :final replacesTexts):
+        showAiWriteDialog(
+          context,
+          tone: tone,
+          replaceWarning: replacesTexts ? l10n.postAiReplaceWarning : null,
+        ).then((answer) {
+          if (answer case (final brief, final chosenTone)) {
+            viewModel.dispatch(PostWriteWithAiRequested(brief, chosenTone));
+          }
+        });
       case ConfirmReplacePostEffect(:final draft):
         showReplaceWorkDialog(
           context,

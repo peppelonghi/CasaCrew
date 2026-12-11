@@ -1,0 +1,180 @@
+{
+  "@@locale": "en",
+  "crewTitle": "Your crew",
+  "@crewTitle": {
+    "description": "Title of the crew screen (Team tab)."
+  },
+  "crewLoadError": "Couldn't load your crew.",
+  "crewEditMember": "Edit {name}",
+  "@crewEditMember": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "crewRoleMarketing": "Marketing",
+  "crewRoleClients": "Client assistant",
+  "crewRoleVisits": "Viewing assistant",
+  "crewCharacterPrecise": "Precise",
+  "crewCharacterEmpathetic": "Empathetic",
+  "crewCharacterBrilliant": "Brilliant",
+  "crewTaskListing": "Property listing",
+  "crewTaskSocialPost": "Post caption",
+  "crewTaskReelScript": "Reel script",
+  "crewTaskFirstReply": "First reply",
+  "crewTaskAfterVisit": "After the viewing",
+  "crewTaskPriceRequest": "Price enquiry",
+  "crewTaskVisitSheet": "Viewing sheet",
+  "crewTaskPitch": "60-second pitch",
+  "crewTaskBuyerQuestions": "Questions for the buyer",
+  "crewTaskWith": "With {name} · {role}",
+  "@crewTaskWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "crewTaskProperty": "Property",
+  "crewTaskNoProperties": "You have no properties yet. Add one in the Studio and come back.",
+  "crewTaskPropertiesError": "Couldn't load your properties.",
+  "crewTaskClientName": "Client name",
+  "crewTaskClientHint": "E.g. Mrs Russo",
+  "crewTaskClientMissing": "Enter the client's name",
+  "crewTaskTone": "Tone · starts from {name}'s character",
+  "@crewTaskTone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "crewTaskGenerate": "Prepare the text",
+  "crewTaskRegenerate": "Regenerate",
+  "crewTaskCopy": "Copy",
+  "crewTaskCopied": "Text copied",
+  "crewTaskText": "Text",
+  "crewTaskFromTemplate": "From template · {tone} tone",
+  "@crewTaskFromTemplate": {
+    "placeholders": {
+      "tone": {
+        "type": "String"
+      }
+    }
+  },
+  "crewTaskFromAi": "AI · {tone} tone",
+  "@crewTaskFromAi": {
+    "placeholders": {
+      "tone": {
+        "type": "String"
+      }
+    }
+  },
+  "crewTaskEditable": "You can edit it here",
+  "crewTaskError": "Couldn't prepare the text.",
+  "crewMemberName": "Name",
+  "crewMemberCharacter": "Character",
+  "crewMemberCharacterHint": "Sets the starting tone of the texts you prepare with {name}. You can always change it on a single text.",
+  "@crewMemberCharacterHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "crewMemberSave": "Save",
+  "crewMemberSaved": "Changes saved",
+  "crewMemberNameMissing": "The name can't be empty",
+  "crewMemberSaveError": "Couldn't save your changes.",
+  "crewBack": "Back",
+  "crewTaskSource": "Who writes the text",
+  "crewTaskSourceTemplate": "Template",
+  "crewTaskSourceAi": "AI",
+  "crewTaskSourceTemplateHint": "Instant and free, always the same for the same data.",
+  "crewTaskSourceAiHint": "Written by AI in the chosen tone: takes a few seconds.",
+  "crewTaskAiFallback": "The AI didn't respond: this text comes from the template. Try again with Regenerate.",
+  "platinottoTitle": "Platinotto",
+  "platinottoInputHint": "Tell me what you want to prepare",
+  "platinottoSend": "Send",
+  "platinottoBusy": "Preparing your response…",
+  "platinottoChooseTask": "Which task would you like to prepare?",
+  "platinottoChooseProperty": "Which property do you mean?",
+  "platinottoNoProperty": "Create a property in Studio first.",
+  "platinottoAskClient": "What is the client's name?",
+  "platinottoRecognized": "Task recognized: {task}",
+  "@platinottoRecognized": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      }
+    }
+  },
+  "platinottoError": "Something went wrong. Try again.",
+  "platinottoRegenerate": "Regenerate",
+  "platinottoCopy": "Copy",
+  "platinottoRestart": "Start over",
+  "platinottoCopied": "Text copied",
+  "platinottoUseAsCaption": "Use as caption",
+  "platinottoOpenGraphic": "Open in Social content",
+  "platinottoOpenStudio": "Open Studio",
+  "platinottoUseAndOpenStudio": "Use it and open the Studio",
+  "platinottoReplaceCaptionTitle": "Replace the caption?",
+  "platinottoReplaceCaptionMessage": "The draft already has a caption: it will be replaced with this text.",
+  "platinottoCancel": "Cancel",
+  "platinottoReplace": "Replace",
+  "platinottoGraphicReady": "I'll prepare the graphic for “{title}” in Studio.",
+  "@platinottoGraphicReady": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "platinottoCaptionSaved": "Caption saved in the “{title}” draft.",
+  "@platinottoCaptionSaved": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "platinottoAskTopicChange": "What would you like to change?",
+  "platinottoTopicChangeHint": "E.g. shorter, more formal tone",
+  "platinottoGreeting": "Hi, how can I help you?",
+  "platinottoChipGraphic": "Property graphic",
+  "platinottoChipTopicPost": "Post on a topic",
+  "platinottoShortcutsCreate": "CREATE",
+  "platinottoAskTopic": "What would you like to talk about?",
+  "platinottoTopicSummary": "Pick a tone and I'll write the post.",
+  "platinottoWriteTopicPost": "Write the post",
+  "platinottoChooseTopic": "What kind of post would you like?",
+  "platinottoTopicCuriosita": "Curiosities",
+  "platinottoTopicConsigliVendita": "Selling tips",
+  "platinottoTopicConsigliAcquisto": "Buying tips",
+  "platinottoTopicHint": "E.g. three mistakes to avoid when selling",
+  "platinottoHelpGreeting": "Hi! I can write Team texts, open a property graphic or prepare a post on a topic. What do you need?",
+  "platinottoHelpThanks": "You're welcome! If you need anything else, just ask.",
+  "platinottoHelpAbout": "I'm Platinotto. Tell me what you want to prepare: a listing, a post, a reply to a client, a property graphic… Or tap one of the options below.",
+  "platinottoHelpTeam": "The Team is Mia (marketing), Leo (clients) and Nico (viewings). Pick a task, the property and the tone: the text is written by the template or by AI, then you can copy or edit it.",
+  "platinottoHelpStudio": "In Studio you create a property graphic: import the listing or upload a photo, choose template and signature, then download it or save it as a draft.",
+  "platinottoHelpPost": "In Post you create a graphic on a topic, such as tips or fun facts: write title and text, pick the photo and save the draft.",
+  "platinottoHelpDrafts": "In Drafts you find saved graphics and posts: you can edit them, choose the channels and get them ready to publish.",
+  "platinottoHelpNotUnderstood": "I didn't get what to prepare. Pick below or try other words, e.g. «write a listing for the flat».",
+  "platinottoGenerate": "Prepare the text",
+  "platinottoTone": "Tone",
+  "platinottoSource": "Who writes the text",
+  "platinottoSourceTemplate": "Template",
+  "platinottoSourceAi": "AI",
+  "platinottoClient": "Client: {name}",
+  "@platinottoClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
+}

@@ -1,9 +1,11 @@
+import 'package:flutter/widgets.dart';
 import 'package:injectable/injectable.dart';
 import 'package:casacrew_amministrazione/casacrew_amministrazione.dart';
-import 'package:casacrew_crew/casacrew_crew.dart';
 import 'package:casacrew_debug/casacrew_debug.dart';
+import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_home/casacrew_home.dart';
 import 'package:casacrew_navigation/casacrew_navigation.dart';
+import 'package:casacrew_assistant/casacrew_assistant.dart';
 import 'package:casacrew_profile/casacrew_profile.dart';
 import 'package:casacrew_signin/casacrew_signin.dart';
 
@@ -24,9 +26,13 @@ class AppHomeCoordinator implements HomeCoordinator {
   GraphNode getAmministrazioneDestination() =>
       AmministrazioneRoutingModule.amministrazioneNode;
   @override
-  GraphNode getCrewTaskDestination() => CrewRoutingModule.crewTaskNode;
+  GraphNode getCrewTaskDestination() => AssistantRoutingModule.crewTaskNode;
 
   @override
-  GraphNode getCrewMemberEditDestination() => CrewRoutingModule.crewMemberEditNode;
+  GraphNode getCrewMemberEditDestination() => AssistantRoutingModule.crewMemberEditNode;
+
+  @override
+  Future<Draft?> openPlatinotto(BuildContext context) =>
+      AssistantRoutingModule.openChat(context);
   // MASON: app-coordinator-destinations (home)
 }

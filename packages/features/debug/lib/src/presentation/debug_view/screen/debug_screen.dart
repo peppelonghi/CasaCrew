@@ -53,6 +53,14 @@ class _DebugContentPhoneState extends State<_DebugContentPhone> {
               ),
             ),
 
+            CrewButton(
+              label: 'Prova Gemini Nano',
+              icon: Icons.memory_rounded,
+              expand: true,
+              onPressed: () =>
+                  widget.onIntent(const DebugNanoProbeRequested()),
+            ),
+
             const CrewSectionHeader('Superfici'),
             const CrewGlass(
               level: CrewGlassLevel.panel,

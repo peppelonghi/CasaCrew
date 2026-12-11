@@ -1,10 +1,10 @@
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:injectable/injectable.dart';
-import 'package:casacrew_crew/casacrew_crew.dart';
 import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_home/casacrew_home.dart';
 import 'package:casacrew_navigation/casacrew_navigation.dart';
+import 'package:casacrew_assistant/casacrew_assistant.dart';
 import 'package:casacrew_signin/casacrew_signin.dart';
 import 'package:casacrew_splash/casacrew_splash.dart';
 

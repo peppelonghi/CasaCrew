@@ -6,8 +6,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'src/calendar/api/google_calendar_api_client.dart';
 import 'src/config/app_environment.dart';
 import 'src/config/network_config.dart';
-import 'src/crew/api/crew_generate_api_client.dart';
+import 'src/property_text/api/property_text_api_client.dart';
 import 'src/scraping/api/listing_scraping_api_client.dart';
+import 'src/topic_post/api/topic_post_api_client.dart';
 
 /// Build-time marker for this package's Injectable registrations.
 @InjectableInit.microPackage()
@@ -39,8 +40,12 @@ abstract class NetworkInjectionModule {
       ListingScrapingApiClient(supabase);
 
   @lazySingleton
-  CrewGenerateApiClient crewGenerateApiClient(SupabaseClient supabase) =>
-      CrewGenerateApiClient(supabase);
+  PropertyTextApiClient propertyTextApiClient(SupabaseClient supabase) =>
+      PropertyTextApiClient(supabase);
+
+  @lazySingleton
+  TopicPostApiClient topicPostApiClient(SupabaseClient supabase) =>
+      TopicPostApiClient(supabase);
 
   @lazySingleton
   GoogleSignIn get googleSignIn => GoogleSignIn.instance;

@@ -2,6 +2,7 @@ import 'package:casacrew_design_system/casacrew_design_system.dart';
 import 'package:casacrew_home/l10n/home_localizations.dart';
 import 'package:flutter/material.dart';
 
+import '../../studio_shared/ai_write_dialog.dart';
 import '../event/draft_detail_event.dart';
 import '../uimodel/draft_detail_state.dart';
 import '../viewmodel/draft_detail_viewmodel.dart';
@@ -60,6 +61,18 @@ class DraftDetailScreen
   ) {
     if (event is! DraftDetailEffect) return;
     switch (event) {
+      case ShowWriteCaptionEffect(:final tone, :final replacesCaption):
+        final l10n = HomeLocalizations.of(context)!;
+        showAiWriteDialog(
+          context,
+          tone: tone,
+          askBrief: false,
+          replaceWarning: replacesCaption ? l10n.draftDetailCaptionAiReplace : null,
+        ).then((answer) {
+          if (answer case (_, final chosenTone)) {
+            viewModel.dispatch(DraftDetailWriteCaptionRequested(chosenTone));
+          }
+        });
       case ConfirmDeleteDraftDetailEffect():
         final l10n = HomeLocalizations.of(context)!;
         showDialog<void>(

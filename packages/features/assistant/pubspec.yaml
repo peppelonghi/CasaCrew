@@ -1,0 +1,45 @@
+name: casacrew_assistant
+description: "Assistant: Platinotto (chat), Team (agenti) e AI sul dispositivo."
+version: 0.0.1
+publish_to: "none"
+resolution: workspace
+environment:
+  sdk: ^3.10.3
+  flutter: ">=3.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  equatable: ^2.0.5
+  get_it: ^9.2.1
+  injectable: ^2.7.1+4
+  rxdart: ^0.28.0
+  uuid: ^4.5.1
+  casacrew_common:
+    path: ../../casacrew_common
+  casacrew_core:
+    path: ../../casacrew_core
+  casacrew_domain:
+    path: ../../casacrew_domain
+  casacrew_network:
+    path: ../../casacrew_network
+  casacrew_design_system:
+    path: ../../casacrew_design_system
+  casacrew_navigation:
+    path: ../../casacrew_navigation
+  # Plugin nativo (Gemini Nano su Android, poi Foundation Models su iOS).
+  casacrew_on_device_ai:
+    path: native
+dev_dependencies:
+  # Base dei test (BaseTest, ViewModelTest, mocktail): vedi AGENTS.md, sezione Test.
+  casacrew_test_utils:
+    path: ../../casacrew_test_utils
+  injectable_generator: ^2.12.1
+  build_runner: ^2.4.6
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  generate: true

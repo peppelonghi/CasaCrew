@@ -23,6 +23,12 @@ class PostViewModel extends BaseViewModel<UiState<PostData>, PostIntent> {
   final DraftRepository _draftRepository;
   final SignatureRepository _signatureRepository;
   final HomeCoordinator? _coordinator;
+
+  /// «Crea con l'AI»: scrive titolo, testo e didascalia (Gemini).
+  final TopicPostRepository? _topicPosts;
+
+  /// Per il tono di partenza di «Crea con l'AI»: quello del Marketing.
+  final CrewRepository? _crewRepository;
   final GraphicDraftSaver _saver;
   StreamSubscription<Result<List<Draft>>>? _draftsSubscription;
   StreamSubscription<Result<DraftSignature?>>? _signatureSubscription;
@@ -37,6 +43,8 @@ class PostViewModel extends BaseViewModel<UiState<PostData>, PostIntent> {
     this._signatureRepository, [
     StudioGraphicExporter? exporter,
     this._coordinator,
+    this._topicPosts,
+    this._crewRepository,
   ]) : _saver = GraphicDraftSaver(
          _draftRepository,
          exporter ?? StudioGraphicExporter(),
@@ -65,6 +73,8 @@ class PostViewModel extends BaseViewModel<UiState<PostData>, PostIntent> {
         _data.copyWith(topic: e.topic, title: e.title, body: e.body),
       ),
     );
+    onIntent<PostWriteWithAiOpened>(_onWriteWithAiOpened);
+    onIntent<PostWriteWithAiRequested>(_onWriteWithAiRequested);
     onIntent<PostCoverPhotoSelected>(
       (e, emit) => _update(emit, _data.copyWith(coverImageUrl: e.path)),
     );
@@ -197,10 +207,10 @@ class PostViewModel extends BaseViewModel<UiState<PostData>, PostIntent> {
     _signatureSubscription ??= _signatureRepository
         .watch(DraftKind.topic)
         .listen((result) {
-      if (result case Success(:final data)) {
-        dispatch(PostSignatureSynced(data));
-      }
-    });
+          if (result case Success(:final data)) {
+            dispatch(PostSignatureSynced(data));
+          }
+        });
     var current = _data;
     if (event.draft != null) {
       current = PostData.fromDraft(
@@ -419,10 +429,7 @@ class PostViewModel extends BaseViewModel<UiState<PostData>, PostIntent> {
           SnackBarStyle.warning,
         );
       case GraphicCheck.fontUnavailable:
-        _snackBar(
-          (l10n) => l10n.studioErrFontUnavailable,
-          SnackBarStyle.error,
-        );
+        _snackBar((l10n) => l10n.studioErrFontUnavailable, SnackBarStyle.error);
     }
     return null;
   }
@@ -435,7 +442,9 @@ class PostViewModel extends BaseViewModel<UiState<PostData>, PostIntent> {
     final spec = await _checkedSpec(event.copy);
     if (spec == null) return;
 
-    emit(state.copyWith(isLoading: true, data: _data.copyWith(isExporting: true)));
+    emit(
+      state.copyWith(isLoading: true, data: _data.copyWith(isExporting: true)),
+    );
     try {
       if (await _saver.export(spec, event.format)) {
         _snackBar((l10n) => l10n.studioExportSuccess, SnackBarStyle.success);
@@ -459,9 +468,7 @@ class PostViewModel extends BaseViewModel<UiState<PostData>, PostIntent> {
   ) async {
     final saved = await _saveDraft(
       emit,
-      caption: event.caption.isNotEmpty
-          ? event.caption
-          : _data.draft.caption,
+      caption: event.caption.isNotEmpty ? event.caption : _data.draft.caption,
       copy: event.copy,
       emitSuccessSnackBar: false,
     );
@@ -502,7 +509,10 @@ class PostViewModel extends BaseViewModel<UiState<PostData>, PostIntent> {
     if (spec == null) return null;
 
     emit(
-      state.copyWith(isLoading: true, data: _data.copyWith(isSavingDraft: true)),
+      state.copyWith(
+        isLoading: true,
+        data: _data.copyWith(isSavingDraft: true),
+      ),
     );
     try {
       final draftToSave = _data.draft.copyWith(
@@ -511,7 +521,7 @@ class PostViewModel extends BaseViewModel<UiState<PostData>, PostIntent> {
       final result = await _saver.save(
         draft: draftToSave,
         spec: spec,
-        caption: caption,
+        caption: keepCaption(_data.draft, caption),
         channels: channels,
         placement: placement,
       );
@@ -573,4 +583,83 @@ class PostViewModel extends BaseViewModel<UiState<PostData>, PostIntent> {
       ),
     ),
   );
+
+  /// Prepara il dialog: tono del Marketing e se ci sono testi da sostituire.
+  Future<void> _onWriteWithAiOpened(
+    PostWriteWithAiOpened e,
+    Emitter<UiState<PostData>> emit,
+  ) async {
+    if (_data.isWritingWithAi) return;
+    final crew = await _crewRepository?.watchAll().first;
+    final tone =
+        crew?.dataOrNull
+            ?.where((m) => m.role == CrewRole.marketing)
+            .firstOrNull
+            ?.character ??
+        Character.empathetic;
+    final data = _data;
+    logDiagnostic(
+      'Crea con l\'AI: apro il dialog (argomento=${data.topic.name} '
+      'tono di partenza=${tone.name})',
+    );
+    emitEvent(
+      ShowWriteWithAiEffect(
+        tone: tone,
+        replacesTexts:
+            data.title.trim().isNotEmpty ||
+            data.body.trim().isNotEmpty ||
+            data.draft.caption.trim().isNotEmpty,
+      ),
+    );
+  }
+
+  /// L'AI scrive per l'argomento selezionato: titolo e testo nell'editor
+  /// (tagliati ai limiti della grafica), didascalia nella bozza. Il
+  /// salvataggio la tiene ([keepCaption]).
+  Future<void> _onWriteWithAiRequested(
+    PostWriteWithAiRequested e,
+    Emitter<UiState<PostData>> emit,
+  ) async {
+    final repository = _topicPosts;
+    final brief = e.brief.trim();
+    if (repository == null || brief.isEmpty || _data.isWritingWithAi) {
+      logDiagnostic(
+        'Crea con l\'AI ignorato: repository=${repository != null} '
+        'brief vuoto=${brief.isEmpty} in corso=${_data.isWritingWithAi}',
+      );
+      return;
+    }
+    logDiagnostic(
+      'Crea con l\'AI: argomento=${_data.topic.name} '
+      'tono=${e.tone.name} brief="$brief"',
+    );
+    _update(emit, _data.copyWith(isWritingWithAi: true));
+    final result = await repository.write(
+      topic: _data.topic,
+      brief: brief,
+      tone: e.tone,
+    );
+    switch (result) {
+      case Success(data: final post):
+        final subject = post.toDraft().subject as TopicSubject;
+        logDiagnostic(
+          'Crea con l\'AI: ok, titolo="${subject.title}" '
+          'didascalia=${post.caption.length} car. (in bozza)',
+        );
+        _update(
+          emit,
+          _data.copyWith(
+            draft: _data.draft.copyWith(caption: post.caption),
+            title: subject.title,
+            body: subject.body ?? '',
+            isWritingWithAi: false,
+          ),
+        );
+        _snackBar((l10n) => l10n.postAiDone, SnackBarStyle.success);
+      case Failure(:final error):
+        logDiagnostic('Crea con l\'AI: errore', error: error.message);
+        _update(emit, _data.copyWith(isWritingWithAi: false));
+        _snackBar((l10n) => l10n.postAiError, SnackBarStyle.error);
+    }
+  }
 }

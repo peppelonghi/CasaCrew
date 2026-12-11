@@ -31,23 +31,29 @@ class SplashViewModel extends BaseViewModel<UiState<SplashData>, SplashIntent> {
       // Startup work (session check, remote config, ...) goes here.
       await Future.delayed(const Duration(milliseconds: 1500));
       if (emit.isDone) return;
-      var hasAccess = false;
-      if (_sessionRepository.currentSession != null) {
-        final accessResult = await _sessionRepository.checkAccess();
-        if (emit.isDone) return;
-        hasAccess = switch (accessResult) {
-          Success(:final data) => data,
-          Failure() => false,
-        };
-        if (!hasAccess) {
-          await _sessionRepository.signOut();
-          if (emit.isDone) return;
-        }
-      }
-      final destination = hasAccess
-          ? _coordinator.getHomeDestination()
-          : _coordinator.getSignin();
-      emitNavigation(NavigationEffect.go(destination));
+
+      final hasAccess = await _hasAccess();
+      if (emit.isDone) return;
+
+      emitNavigation(
+        NavigationEffect.go(
+          hasAccess
+              ? _coordinator.getHomeDestination()
+              : _coordinator.getSignin(),
+        ),
+      );
     });
+  }
+
+  /// `true` se c'è una sessione e l'utente ha ancora accesso;
+  /// se la sessione c'è ma l'accesso no, fa logout.
+  Future<bool> _hasAccess() async {
+    if (_sessionRepository.currentSession == null) return false;
+    final hasAccess = switch (await _sessionRepository.checkAccess()) {
+      Success(:final data) => data,
+      Failure() => false,
+    };
+    if (!hasAccess) await _sessionRepository.signOut();
+    return hasAccess;
   }
 }

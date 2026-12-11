@@ -6,7 +6,7 @@ import '../models/crew_member.dart';
 ///
 /// Chi lo usa: tab Team ([watchAll], per tutta la vita del tab), schermata
 /// Attività (il membro e il suo carattere), Modifica membro ([save]).
-/// Implementazione: `CrewRepositoryImpl` in casacrew_data.
+/// Implementazione: `CrewRepositoryImpl` nel modulo casacrew_assistant.
 abstract class CrewRepository {
   /// I membri della squadra, nell'ordine dei ruoli.
   Stream<Result<List<CrewMember>>> watchAll();

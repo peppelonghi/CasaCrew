@@ -3,7 +3,7 @@ import 'package:casacrew_design_system/casacrew_design_system.dart';
 import 'package:casacrew_navigation/casacrew_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart'
-    show WidgetTester, expect, find, hasLength, testWidgets;
+    show expect, hasLength, testWidgets;
 import 'package:go_router/go_router.dart';
 
 import 'package:casacrew/routing/go_router/go_router_navigation_adapter.dart';

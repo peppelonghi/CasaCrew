@@ -1,6 +1,6 @@
 # Casa Crew — backend Supabase
 
-Schema Postgres dell'app: bozze social, squadra e abbonamenti. La generazione AI delle attività del Team usa `crew-generate`; la chat di Platinotto non è ancora attiva. Google Calendar si legge direttamente dall'app, senza token nel database. Le bozze appartengono a un'**agenzia** (`organizations`); `crews` appartiene invece al singolo utente. L'isolamento è applicato da **RLS** nel database.
+Schema Postgres dell'app: bozze social, squadra e abbonamenti. La generazione AI delle attività del Team usa `write-property-text`; la chat di Platinotto non è ancora attiva. Google Calendar si legge direttamente dall'app, senza token nel database. Le bozze appartengono a un'**agenzia** (`organizations`); `crews` appartiene invece al singolo utente. L'isolamento è applicato da **RLS** nel database.
 
 ## Struttura
 
@@ -27,7 +27,7 @@ supabase/
   functions/
     chat/                        chatbot (TODO: da rifare, usa tabelle tolte)
     import-listing/              import annuncio RE/MAX
-    crew-generate/               testi della squadra scritti dall'AI (Team)
+    write-property-text/               testi della squadra scritti dall'AI (Team)
   seed.sql                       seed storico dei template (da aggiornare)
 ```
 
@@ -75,7 +75,7 @@ fallisce finché non viene aggiornata.
 - **Squadra privata:** `crews` ha una riga per utente e le policy consentono l'accesso solo al proprietario.
 - **Conflitti di salvataggio:** le bozze hanno `revision`. Il client manda la revisione che ha letto; se nel frattempo è cambiata, Postgres risponde con l'errore `40001` e non sovrascrive. L'app lo usa per il sync local-first: [`docs/SYNC.md`](../docs/SYNC.md).
 - **Abbonamento:** creare o modificare contenuti richiede abbonamento personale attivo e agenzia attiva (policy `*_paywall_*`); leggere i propri dati resta sempre possibile.
-- **Budget AI:** non è attivo. `ai_usage` e le funzioni di prenotazione sono state eliminate; `crew-generate` registra i token solo nei log.
+- **Budget AI:** non è attivo. `ai_usage` e le funzioni di prenotazione sono state eliminate; `write-property-text` registra i token solo nei log.
 - **Creazione agenzie:** solo dal backend (`create_organization`). Gli utenti entrano tramite invito (`create_invitation` / `accept_invitation`), e l'email dell'account deve coincidere con quella dell'invito.
 
 ## Dal vecchio schema (22 tabelle) a quello attuale
@@ -106,7 +106,7 @@ per piani e abbonamenti.
 - Aggiornare `seed.sql` e `create_organization` dopo la rimozione delle tabelle.
 - Script di import dei dati dal backup v19, se serve davvero.
 
-## Edge Function `crew-generate`
+## Edge Function `write-property-text`
 
 Scrive con l'AI (**Google Gemini**) un testo della squadra, quando il
 consulente sceglie "AI". Riceve id della bozza, tipo di attività, tono,
@@ -128,10 +128,10 @@ Secrets (per progetto, staging e prod separati):
 
 ```bash
 supabase secrets set --project-ref <ref> GEMINI_API_KEY=... GEMINI_MODEL=gemini-3.5-flash-lite
-supabase functions deploy crew-generate --project-ref <ref>
+supabase functions deploy write-property-text --project-ref <ref>
 ```
 
 La vecchia Edge Function `chat` usa OpenAI, ma non funziona con lo
 schema attuale: `conversations`, `messages`, `assistant_settings` e le funzioni
 del budget sono state eliminate. La generazione AI del Team usa invece
-`crew-generate` con Gemini.
+`write-property-text` con Gemini.

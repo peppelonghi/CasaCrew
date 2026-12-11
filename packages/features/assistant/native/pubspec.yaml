@@ -1,0 +1,28 @@
+name: casacrew_on_device_ai
+description: "AI sul dispositivo per Casacrew: Gemini Nano su Android (ML Kit GenAI) tramite binding JNIgen."
+version: 0.0.1
+publish_to: 'none'
+resolution: workspace
+
+environment:
+  sdk: ^3.10.3
+  flutter: ">=3.3.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Runtime dei binding generati da JNIgen.
+  jni: ^1.1.0
+
+dev_dependencies:
+  # Generatore dei binding: dart run tool/jnigen.dart
+  jnigen: ^1.0.1
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        ffiPlugin: true

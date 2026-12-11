@@ -902,7 +902,11 @@ class StudioViewModelTest extends ViewModelTest<StudioViewModel> {
       );
       await pump();
 
-      verify(() => draftRepository.update(any())).called(1);
+      // La didascalia della bozza vince su quella composta dai dati.
+      final saved =
+          verify(() => draftRepository.update(captureAny())).captured.single
+              as Draft;
+      expect(saved.caption, 'Vecchia caption');
     });
 
     test(

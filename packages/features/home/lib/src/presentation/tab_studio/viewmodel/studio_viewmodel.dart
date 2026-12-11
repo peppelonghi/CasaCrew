@@ -678,7 +678,7 @@ class StudioViewModel extends BaseViewModel<UiState<StudioData>, StudioIntent> {
       final result = await _saver.save(
         draft: draftToSave,
         spec: spec,
-        caption: caption,
+        caption: keepCaption(current.draft, caption),
         channels: channels,
         placement: placement,
       );

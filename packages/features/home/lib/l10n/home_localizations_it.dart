@@ -39,103 +39,6 @@ class HomeLocalizationsIt extends HomeLocalizations {
   String get platinottoTitle => 'Platinotto';
 
   @override
-  String get platinottoInputHint => 'Chiedimi cosa vuoi preparare';
-
-  @override
-  String get platinottoSend => 'Invia';
-
-  @override
-  String get platinottoBusy => 'Sto preparando la risposta…';
-
-  @override
-  String get platinottoChooseTask => 'Quale attività vuoi preparare?';
-
-  @override
-  String get platinottoChooseProperty => 'A quale immobile ti riferisci?';
-
-  @override
-  String get platinottoNoProperty => 'Crea prima un immobile nello Studio.';
-
-  @override
-  String get platinottoAskClient => 'Come si chiama il cliente?';
-
-  @override
-  String platinottoRecognized(String task) {
-    return 'Attività riconosciuta: $task';
-  }
-
-  @override
-  String get platinottoError => 'Qualcosa non è andato. Riprova.';
-
-  @override
-  String get platinottoRegenerate => 'Rigenera';
-
-  @override
-  String get platinottoCopy => 'Copia';
-
-  @override
-  String get platinottoRestart => 'Ricomincia';
-
-  @override
-  String get platinottoCopied => 'Testo copiato';
-
-  @override
-  String get platinottoUseAsCaption => 'Usa come didascalia';
-
-  @override
-  String get platinottoOpenGraphic => 'Apri la grafica';
-
-  @override
-  String get platinottoOpenStudio => 'Apri lo Studio';
-
-  @override
-  String get platinottoReplaceCaptionTitle => 'Sostituire la didascalia?';
-
-  @override
-  String get platinottoReplaceCaptionMessage =>
-      'La bozza ha già una didascalia: verrà sostituita con questo testo.';
-
-  @override
-  String get platinottoCancel => 'Annulla';
-
-  @override
-  String get platinottoReplace => 'Sostituisci';
-
-  @override
-  String platinottoGraphicReady(String title) {
-    return 'Preparo la grafica di «$title» nello Studio.';
-  }
-
-  @override
-  String platinottoCaptionSaved(String title) {
-    return 'Didascalia salvata nella bozza «$title».';
-  }
-
-  @override
-  String get platinottoAskTopicChange => 'Cosa vuoi cambiare?';
-  @override
-  String get platinottoTopicChangeHint => 'Es. più breve, tono più formale';
-  @override
-  String get platinottoGenerate => 'Prepara il testo';
-
-  @override
-  String get platinottoTone => 'Tono';
-
-  @override
-  String get platinottoSource => 'Chi scrive il testo';
-
-  @override
-  String get platinottoSourceTemplate => 'Modello';
-
-  @override
-  String get platinottoSourceAi => 'AI';
-
-  @override
-  String platinottoClient(String name) {
-    return 'Cliente: $name';
-  }
-
-  @override
   String get moreAgenda => 'Agenda';
 
   @override
@@ -913,6 +816,46 @@ class HomeLocalizationsIt extends HomeLocalizations {
   String get studioTopicBodyHelper => 'Massimo 240 caratteri';
 
   @override
+  String get postWriteWithAi => 'Crea con l\'AI';
+
+  @override
+  String get postAiTitle => 'Crea con l\'AI';
+
+  @override
+  String get postAiBriefLabel => 'Di cosa vuoi parlare?';
+
+  @override
+  String get postAiBriefHint => 'Es. tre errori da evitare quando vendi';
+
+  @override
+  String get postAiTone => 'Tono';
+
+  @override
+  String get postAiReplaceWarning =>
+      'Titolo, testo e didascalia attuali verranno sostituiti.';
+
+  @override
+  String get postAiCancel => 'Annulla';
+
+  @override
+  String get postAiCreate => 'Crea';
+
+  @override
+  String get postAiDone =>
+      'Testi scritti dall\'AI: controllali prima di salvare';
+
+  @override
+  String get postAiError => 'L\'AI non ha risposto. Riprova.';
+
+  @override
+  String get draftDetailCaptionAiDone =>
+      'Didascalia scritta dall\'AI: controllala e salva';
+
+  @override
+  String get draftDetailCaptionAiReplace =>
+      'La didascalia attuale verrà sostituita.';
+
+  @override
   String get studioTopicUploadTitle => 'Carica una tua foto';
 
   @override
@@ -1270,7 +1213,7 @@ class HomeLocalizationsIt extends HomeLocalizations {
   String get teamTaskListing => 'Annuncio immobiliare';
 
   @override
-  String get teamTaskSocialPost => 'Post social';
+  String get teamTaskSocialPost => 'Didascalia del post';
 
   @override
   String get teamTaskReelScript => 'Copione reel';

@@ -1,8 +1,9 @@
 # Platinotto — specifica
 
-> Stato: manager, interprete a regole e chat implementati; server stub
-> (`MockPlatinottoRepository`), voce da fare. Il README della
-> feature (`packages/features/platinotto/README.md`) dà la visione d'insieme.
+> Stato: manager, interprete a regole e chat implementati; post su un
+> argomento con Gemini (`write-topic-post`); nessun server per le frasi non
+> capite (Platinotto lo dice e rimette le chip); voce da fare. Il README della
+> feature (`packages/features/assistant/README.md`) dà la visione d'insieme.
 
 ## Obiettivo
 
@@ -48,49 +49,50 @@ flowchart TD
   Kbd["Tastiera"] -->|testo| VM
   VM["PlatinottoChatViewModel"] --> M["PlatinottoManager"]
   M --> I["PlatinottoInterpreter"]
-  M -->|Unresolved| R["PlatinottoRepository"]
-  R --> API["PlatinottoApi"] --> F["Supabase: funzione platinotto → Gemini"]
+  M -->|Unresolved| H["HelpAnswer(notUnderstood) + chip"]
+  M -->|post su un argomento| T["TopicPostRepository"] --> F["write-topic-post → Gemini"]
   M --> Run["CrewTaskRunner"]
-  Run --> G["Modello statico / crew-generate"]
+  Run --> G["Modello statico / write-property-text"]
   M -.->|"state (osservato)"| VM
   VM --> TTS["SpeechSynthesizer"]
 ```
 
 ### Dove sta ogni pezzo
 
+Tutto Platinotto sta nel modulo `packages/features/assistant/`
+(`casacrew_assistant`), con domain e data propri. Nel domain comune resta
+solo il contratto letto anche dalla home.
+
 ```
 packages/
-├─ features/home/                          PRESENTATION
-│   └─ presentation/platinotto_chat/      (nuovo)
-│       ├─ PlatinottoChatSheet          (bottom sheet)
-│       ├─ PlatinottoChatViewModel
-│       ├─ PlatinottoChatData
-│       └─ PlatinottoChatIntent
+├─ features/assistant/                    MODULO
+│   ├─ domain/platinotto/                  PlatinottoManager, PlatinottoInterpreter,
+│   │                                      PlatinottoState, PlatinottoStep, PlatinottoRequest,
+│   │                                      TaskInterpretation
+│   ├─ domain/team/                        CrewTask, CrewTaskRunner, TaskGenerator, GeneratedText
+│   ├─ domain/on_device_ai/                OnDeviceAiRepository, PrepareOnDeviceAi
+│   ├─ data/                               TopicPostRepositoryImpl (Gemini),
+│   │                                      CrewTaskRunnerImpl, generatori, OnDeviceAiRepositoryImpl
+│   ├─ presentation/platinotto_chat/       PlatinottoChatPanel, PlatinottoChatViewModel, …
+│   ├─ routing/                            AssistantRoutingModule.openChat
+│   └─ native/                             plugin casacrew_on_device_ai (Gemini Nano)
 │
-├─ casacrew_domain/                        DOMAIN
-│   ├─ PlatinottoManager                   nuovo – regista del flusso, possiede lo stato
-│   ├─ PlatinottoInterpreter               nuovo – regole locali, Dart puro
-│   ├─ PlatinottoState                     nuovo – conversazione + richiesta + busy/errore
-│   ├─ PlatinottoStep                      nuovo – sealed: cosa chiede ora Platinotto
-│   ├─ PlatinottoRequest                   nuovo – dati raccolti finora
-│   ├─ TaskInterpretation                  nuovo – Match | Choices | Unresolved
-│   ├─ PlatinottoRepository                nuovo – contratto fallback server
-│   ├─ SpeechRecognizer, SpeechSynthesizer nuovi – contratti voce
-│   └─ CrewTaskKind, CrewTask, CrewTaskRunner, GeneratedText   esistenti
+├─ features/home/                          solo il pulsante: HomeCoordinator.openPlatinotto
 │
-├─ casacrew_data/                          DATA
-│   ├─ PlatinottoRepositoryImpl            nuovo
-│   ├─ SpeechRecognizerImpl                nuovo – speech_to_text
-│   ├─ SpeechSynthesizerImpl               nuovo – flutter_tts
-│   └─ CrewTaskRunnerImpl                  esistente
+├─ casacrew_domain/                        CONTRATTO CONDIVISO
+│   └─ CrewMember, CrewRole, Character, CrewTaskKind, CrewRepository
 │
 └─ casacrew_network/                       NETWORK
-    └─ PlatinottoApi                       nuovo – POST alla funzione
+    └─ PropertyTextApiClient (poi PlatinottoApi)
 
 supabase/functions/
-├─ platinotto/                             nuovo – interpretazione con Gemini
-└─ crew-generate/                          esistente
+├─ _shared/ai.ts                           auth, toni, Gemini, log dei consumi
+├─ write-property-text/                          testi del Team su una bozza
+└─ write-topic-post/                    post su un argomento (senza bozza)
 ```
+
+Voce (da fare): contratti `SpeechRecognizer` / `SpeechSynthesizer` nel domain
+del modulo, implementazioni nel suo data.
 
 ### Responsabilità
 
@@ -99,7 +101,7 @@ supabase/functions/
 | `PlatinottoChatViewModel` | Riceve gli intent, gestisce microfono e lettura, chiama i metodi del manager, osserva `manager.state` con `streamAction` e lo mappa in `PlatinottoChatData`. | Logica di Platinotto, copia della conversazione, HTTP, `BuildContext`. |
 | `PlatinottoManager` | Possiede la conversazione; interpreta, decide se serve il server, verifica i dati mancanti, crea `CrewTask.of`, chiama il runner; garantisce un solo invio alla volta. | Parlare con la UI o con il microfono. |
 | `PlatinottoInterpreter` | Frase → `Match`, `Choices` o `Unresolved`. | Rete, AI, scrittura del testo. |
-| `PlatinottoRepository` | Manda la frase al server e restituisce una `TaskInterpretation` validata. | Eseguire task. |
+| `TopicPostRepository` | Scrive il post su un argomento (`write-topic-post`, Gemini, via `TopicPostApiClient`). Contratto in `casacrew_domain`. | Scegliere l'argomento. |
 | `SpeechRecognizer` | Trascrive: eventi parziali, finale, errori. | Interpretare. |
 | `SpeechSynthesizer` | Legge un testo e si ferma a comando. | Generare testo. |
 | Funzione `platinotto` | Chiama Gemini con uno schema di risposta, valida, applica la quota. | Generare il testo finale. |
@@ -140,9 +142,7 @@ sealed class PlatinottoStep {}
 class ChooseTask       extends PlatinottoStep { List<CrewTaskKind> options; }
 class ChooseProperty   extends PlatinottoStep { List<PropertySubject> options; }
 class AskClientName    extends PlatinottoStep {}
-class AskClarification extends PlatinottoStep { String question; }
 class ReadyToGenerate  extends PlatinottoStep { PlatinottoRequest request; }
-class Answer           extends PlatinottoStep { String text; }
 class Generated        extends PlatinottoStep { GeneratedText text; }
 ```
 
@@ -163,8 +163,8 @@ svuota la conversazione.
    immobile → `ChooseProperty`; cliente per `needsClient` → `AskClientName`;
    tutto presente → `ReadyToGenerate`.
 3. `Choices` → `ChooseTask`, senza chiamare l'AI.
-4. `Unresolved` → `PlatinottoRepository.interpret(...)`; la risposta diventa un
-   task (si torna al punto 2), `AskClarification` oppure `Answer`.
+4. `Unresolved` → `HelpAnswer(HelpTopic.notUnderstood)`: «Non ho capito cosa
+   preparare…» e sotto le chip veloci. Nessun server.
 
 `generate` crea `CrewTask.of(...)` e chiama `CrewTaskRunner` **una volta**.
 
@@ -203,7 +203,7 @@ svuota la conversazione.
 - Un solo invio in corso per conversazione. Retry con lo stesso `requestId`
   restituisce lo stesso esito senza una seconda chiamata a pagamento.
 - Quota v1: tabella `ai_usage(user_id, day, count)`, contatore unico per
-  utente al giorno condiviso da `platinotto` e `crew-generate` (es. 20,
+  utente al giorno condiviso da `platinotto` e `write-property-text` (es. 20,
   configurabile), più un kill-switch globale nei secret. Il budget per costo
   resta un TODO.
 - Log per chiamata: `userId`, operazione, esito, token. Mai prompt o dati dei
@@ -239,7 +239,7 @@ risposta → ViewModel → SpeechSynthesizer → 🔊
 | Stato (`PlatinottoChatData`) | `platinotto` (`PlatinottoState`, osservato dal manager) più i soli campi di UI: `draftText`, `isRecording`, `isSpeaking`, `voiceMode`, `isOffline`. Solo dati di dominio. |
 | Intent | `InitPlatinottoChat`, `PlatinottoSendRequested`, `PlatinottoTaskSelected`, `PlatinottoPropertySelected`, `PlatinottoToneChanged`, `PlatinottoSourceChanged`, `PlatinottoGenerateRequested`, `PlatinottoRegenerateRequested`, `PlatinottoCopyRequested`, `PlatinottoRestartRequested`. Voce (da fare): `PlatinottoRecordRequested`, `PlatinottoRecordStopped`, `PlatinottoSpeakRequested`, `PlatinottoStopSpeakingRequested`. Il nome del cliente si scrive nel campo quando Platinotto lo chiede. |
 | UiEffect | `FailureEffect`, richiesta permesso microfono, `NavigationEffect.pop()`. |
-| Apertura | Il pulsante Platinotto della home shell (`PlatinottoRequested`) emette `ShowPlatinottoEffect`; la shell apre `PlatinottoChatSheet` (bottom sheet, 85% dell'altezza). Nessuna route. |
+| Apertura | Il pulsante Platinotto della home shell (`PlatinottoRequested`) emette `ShowPlatinottoEffect`; la shell chiede `HomeCoordinator.openPlatinotto`, che apre `PlatinottoChatPanel`: bottom sheet (85% dell'altezza) sotto `CrewBreakpoints.compactMax`, `CrewPanelDialog` sopra (tablet, desktop, web). Nessuna route. |
 
 Un messaggio può contenere: testo, opzioni di task, scelta dell'immobile,
 richiesta di un campo, `GeneratedText`. Lo stato non dice «generato» prima del
@@ -267,7 +267,7 @@ Le etichette dei 9 task riusano i testi già localizzati del Team.
 
 ## Test
 
-**Interprete (unit, `casacrew_domain`):** tutti i 9 task, sinonimi italiani,
+**Interprete (unit, modulo `assistant`):** tutti i 9 task, sinonimi italiani,
 negazioni, richieste multiple, frasi non imperative.
 
 **Manager (unit, interprete vero, repository e runner mockati):**
@@ -302,32 +302,62 @@ parziale → nessuna chiamata al manager.
 1. Modelli di dominio, `PlatinottoInterpreter` e la sua tabella di regole, con i test.
 2. `PlatinottoManager` con i test (repository finto).
 3. Feature e schermata chat con il flusso scritto; repository stub.
-4. Funzione `platinotto`, `PlatinottoApi`, `PlatinottoRepositoryImpl`, quota condivisa con `crew-generate`.
+4. (Forse) una funzione per le frasi non capite: oggi non c'è e non serve.
 5. Voce: contratti, implementazioni, intent; prova su dispositivi reali.
 
 Scaffolding:
 
 ```sh
 ./generate feature platinotto --json
-./generate screen platinotto_chat -o packages/features/platinotto/lib/src/presentation --json
+./generate screen platinotto_chat -o packages/features/assistant/lib/src/presentation --json
 ./generate repository platinotto --no-local --json
 ```
 
 ## Grafica e post su un argomento
 
 - **Grafica immobile** (`GraphicMatch`: grafica, locandina, volantino, cartello,
-  immagine): si sceglie l'immobile, Platinotto propone «Apri lo Studio»
-  (`GraphicReady`); il sheet si chiude e la shell apre lo Studio sulla bozza
-  (`PlatinottoDraftOpened` → `studioNodeFor` + `StudioDraftArgs`).
+  immagine; o la chip): stesso percorso del vecchio task «Post social»
+  (`CrewTaskKind.socialPost`, che non è più nel Team: `inTeam: false`).
+  Immobile → tono e fonte → didascalia scritta dall'AI (`Generated`) →
+  «Usa e apri lo Studio»: salva la didascalia nella bozza (`SaveCaption`, con
+  conferma se ce n'è già una) e apre lo Studio sulla bozza (`CaptionSaved` →
+  `PlatinottoOpenDraftEffect`).
 - **Post su un argomento** (`TopicPostMatch`: consigli, curiosità, mutuo,
-  detrazioni…, «post su X» con X non immobile): lo scrive il server
-  (`interpret(topicPost: true)` → `RemoteTopicPost`). «Apri la grafica» apre il
-  tab Post con una bozza nuova (id vuoto) già compilata: si salva lì, dove si
-  genera l'immagine.
-- **Usa come didascalia** (solo `socialPost`): salva il testo nella bozza
-  dell'immobile (`DraftRepository.update`), con conferma se la bozza ha già una
-  didascalia.
+  detrazioni…, «post su X» con X non immobile):
+  1. «Che tipo di post vuoi preparare?» (`ChooseTopic`) con le 3 chip di
+     Contenuti social: Curiosità, Consigli per vendere, Consigli per
+     acquistare (`DraftTopic`). L'argomento lo sceglie il consulente, non l'AI.
+  2. «Di cosa vuoi parlare?» (`AskTopic(topic)`): la risposta è il brief.
+  3. `TopicPostRepository.write` → `write-topic-post`
+     (Gemini): titolo (90), testo breve (240), didascalia (2200). Tono: quello
+     scelto in chat, altrimenti quello del Marketing.
+  4. «Apri in Contenuti social» apre il tab Post con una bozza nuova (id
+     vuoto) già compilata: si salva lì, dove si genera l'immagine.
+- **Stessa cosa a mano:** nel dettaglio della bozza immobile, sotto la
+  didascalia, «Crea con l'AI» (tono) → `CaptionWriter` (contratto in
+  `casacrew_domain`, implementato nel modulo `assistant` come
+  `CaptionWriterImpl` sul `CrewTaskRunner`). Per i post su un argomento c'è
+  «Crea con l'AI» in Contenuti social (`TopicPostRepository`).
+- Team: la Marketing (Mia) fa solo Annuncio e Copione reel; i post si fanno
+  negli editor o da Platinotto.
 - Come la vecchia app, Platinotto non salva da solo un post su un argomento.
+
+## Chat vuota
+
+All'apertura (e dopo «Ricomincia») Platinotto saluta con «Ciao, come posso
+aiutarti?» e sotto mostra le chip veloci: Grafica immobile, Post su un
+argomento e i 9 testi del Team. Una chip compare come messaggio dell'utente e
+fa partire lo stesso flusso dello scritto, senza interprete
+(`PlatinottoManager.quickStart`). «Post su un argomento» mostra le 3 chip
+dell'argomento (`ChooseTopic`), poi chiede di cosa parlare.
+
+## Saluti e domande sull'app
+
+L'interprete li riconosce per primi (`HelpMatch(topic)`) e il manager
+risponde con un testo fisso (`HelpAnswer`), senza server né AI: saluti,
+grazie, «chi sei / cosa sai fare», «come funziona / a cosa serve» il Team, lo
+Studio, i Post, le Bozze. Dopo il saluto e «chi sei» ricompaiono le chip.
+Un saluto con una richiesta («ciao, fammi un post») resta la richiesta.
 
 ## Rigenera
 
@@ -335,15 +365,16 @@ Scaffolding:
 - testo del Team → riepilogo (`ReadyToGenerate`) con task, immobile, cliente,
   tono e fonte di prima; si cambia tono o fonte e si preme «Prepara il testo»;
 - post su un argomento → «Cosa vuoi cambiare?» (`AskTopicChange`); la
-  risposta va al server con il post di prima (`interpret(revise: post)`).
+  risposta va a `write-topic-post` con il post di prima e la modifica
+  (`TopicPostRepository.write(previous:, change:)`), stesso argomento.
 
 ## Aperti
 
 - **Salva** per gli altri 8 testi del Team (risposte, scheda visita…): Bozza
   con un tipo nuovo; servono modello `Draft`, DB locale e schema Supabase.
-- Funzione Supabase `platinotto`: oggi c'è lo stub `MockPlatinottoRepository`
-  (post finto per `topicPost`, chiarimento negli altri casi). Al server serve
-  anche la frase precedente quando risponde a un chiarimento.
+- Frasi non capite: oggi Platinotto risponde da solo e rimette le chip. Se un
+  giorno servirà l'AI anche lì (Gemini o Gemini Nano), il manager avrà un
+  repository apposta.
 - Soglia definitiva della quota giornaliera.
 - Immobile solo locale con fonte AI: proposta = tentare la sync; se fallisce,
   disattivare AI con un messaggio e proporre Modello (nessun ripiego silenzioso).

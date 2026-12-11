@@ -13,14 +13,12 @@ class MockProfileRepository extends Mock implements ProfileRepository {}
 
 class MockHomeCoordinator extends Mock implements HomeCoordinator {}
 
-class MockPlatinottoManager extends Mock implements PlatinottoManager {}
 
 class HomeShellViewModelTest extends ViewModelTest<HomeShellViewModel> {
   late MockConnectivityService connectivity;
   late MockSessionRepository sessionRepository;
   late MockProfileRepository profileRepository;
   late MockHomeCoordinator coordinator;
-  late MockPlatinottoManager platinottoManager;
 
   final signinDestination = GraphNode(
     path: '/signin',
@@ -33,8 +31,6 @@ class HomeShellViewModelTest extends ViewModelTest<HomeShellViewModel> {
     sessionRepository = MockSessionRepository();
     profileRepository = MockProfileRepository();
     coordinator = MockHomeCoordinator();
-    platinottoManager = MockPlatinottoManager();
-    when(() => platinottoManager.reset()).thenReturn(null);
     when(() => connectivity.hasConnection()).thenAnswer((_) async => true);
     when(
       () => profileRepository.watch(),
@@ -60,7 +56,6 @@ class HomeShellViewModelTest extends ViewModelTest<HomeShellViewModel> {
     sessionRepository,
     profileRepository,
     coordinator,
-    platinottoManager,
   );
 
   @override
@@ -161,7 +156,6 @@ class HomeShellViewModelTest extends ViewModelTest<HomeShellViewModel> {
       await pump();
 
       verify(() => sessionRepository.signOut()).called(1);
-      verify(() => platinottoManager.reset()).called(1);
       final nav = events.whereType<NavigationEffect>().single;
       expect(nav.type, NavigationType.go);
       expect(nav.node, same(signinDestination));

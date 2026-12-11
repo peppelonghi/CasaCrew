@@ -154,6 +154,19 @@ class PostOpenConfirmed extends PostIntent {
   const PostOpenConfirmed(this.draft);
 }
 
+/// «Crea con l'AI»: il ViewModel prepara il dialog (tono di partenza).
+class PostWriteWithAiOpened extends PostIntent {
+  const PostWriteWithAiOpened();
+}
+
+/// Dal dialog: scrivi titolo, testo e didascalia su [brief] con [tone],
+/// per l'argomento selezionato nell'editor.
+class PostWriteWithAiRequested extends PostIntent {
+  final String brief;
+  final Character tone;
+  const PostWriteWithAiRequested(this.brief, this.tone);
+}
+
 sealed class PostEffect implements UiEffect {
   const PostEffect();
 }
@@ -167,4 +180,12 @@ class CopyPostCaptionEffect extends PostEffect {
 class ConfirmReplacePostEffect extends PostEffect {
   final Draft? draft;
   const ConfirmReplacePostEffect(this.draft);
+}
+
+/// Apre il dialog «Crea con l'AI». [replacesTexts]: titolo, testo o
+/// didascalia ci sono già e verranno sostituiti.
+class ShowWriteWithAiEffect extends PostEffect {
+  final Character tone;
+  final bool replacesTexts;
+  const ShowWriteWithAiEffect({required this.tone, required this.replacesTexts});
 }

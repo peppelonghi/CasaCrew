@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' show Color;
 
+import 'package:casacrew_core/casacrew_core.dart';
 import 'package:casacrew_domain/casacrew_domain.dart';
 import 'package:casacrew_graphics/casacrew_graphics.dart';
 import 'package:casacrew_home/src/presentation/tab_post/event/post_event.dart';
@@ -22,6 +23,17 @@ class MockSignatureRepository extends Mock implements SignatureRepository {}
 
 class MockStudioGraphicExporter extends Mock implements StudioGraphicExporter {}
 
+class MockTopicPostRepository extends Mock implements TopicPostRepository {}
+
+class MockCrewRepository extends Mock implements CrewRepository {}
+
+const _aiPost = TopicPost(
+  topic: DraftTopic.consigliVendita,
+  title: 'Tre errori da evitare',
+  body: 'Prezzo fuori mercato, foto scure, documenti mancanti.',
+  caption: 'Vendi casa? Evita questi tre errori. #casa',
+);
+
 const _classico = GraphicTemplate(
   id: 'classico',
   name: 'Classico',
@@ -41,6 +53,8 @@ class PostViewModelTest extends ViewModelTest<PostViewModel> {
   late MockGraphicTemplateRepository templateRepository;
   late MockSignatureRepository signatureRepository;
   late MockStudioGraphicExporter exporter;
+  late MockTopicPostRepository topicPosts;
+  late MockCrewRepository crew;
 
   Future<Result<Draft>> createCall() => draftRepository.create(
         image: any(named: 'image'),
@@ -72,6 +86,21 @@ class PostViewModelTest extends ViewModelTest<PostViewModel> {
       ),
     );
     registerFallbackValue(GraphicExportFormat.png);
+    registerFallbackValue(DraftTopic.curiosita);
+    registerFallbackValue(Character.precise);
+    topicPosts = MockTopicPostRepository();
+    crew = MockCrewRepository();
+    when(() => crew.watchAll()).thenAnswer(
+      (_) => Stream.value(
+        const Success([
+          CrewMember(
+            role: CrewRole.marketing,
+            name: 'Mia',
+            character: Character.brilliant,
+          ),
+        ]),
+      ),
+    );
     registerFallbackValue(DraftFormat.vertical);
     registerFallbackValue(DraftKind.topic);
     registerFallbackValue(const TopicSubject());
@@ -116,6 +145,9 @@ class PostViewModelTest extends ViewModelTest<PostViewModel> {
         draftRepository,
         signatureRepository,
         exporter,
+        null,
+        topicPosts,
+        crew,
       );
 
   @override
@@ -567,6 +599,77 @@ class PostViewModelTest extends ViewModelTest<PostViewModel> {
 
       expect(vm.state.data?.draft.kind, DraftKind.topic);
       expect(vm.state.data?.draft.id, isEmpty);
+    });
+
+    test('Crea con l\'AI: apre il dialog con il tono del Marketing', () async {
+      await pump();
+      final effects = <Object>[];
+      vm.uiEvents.listen(effects.add);
+
+      vm.dispatch(const PostWriteWithAiOpened());
+      await pump();
+
+      final effect = effects.whereType<ShowWriteWithAiEffect>().single;
+      expect(effect.tone, Character.brilliant);
+    });
+
+    test('Crea con l\'AI: titolo e testo nell\'editor, didascalia nella bozza', () async {
+      await pump();
+      vm.dispatch(const PostTopicChanged(topic: DraftTopic.consigliVendita));
+      await pump();
+      when(
+        () => topicPosts.write(
+          topic: any(named: 'topic'),
+          brief: any(named: 'brief'),
+          tone: any(named: 'tone'),
+          previous: any(named: 'previous'),
+          change: any(named: 'change'),
+        ),
+      ).thenAnswer((_) async => const Success(_aiPost));
+
+      vm.dispatch(
+        const PostWriteWithAiRequested('errori quando vendi', Character.precise),
+      );
+      await pump();
+
+      verify(
+        () => topicPosts.write(
+          topic: DraftTopic.consigliVendita,
+          brief: 'errori quando vendi',
+          tone: Character.precise,
+          previous: null,
+          change: null,
+        ),
+      ).called(1);
+      final data = vm.state.data!;
+      expect(data.title, _aiPost.title);
+      expect(data.body, _aiPost.body);
+      expect(data.draft.caption, _aiPost.caption);
+      expect(data.isWritingWithAi, isFalse);
+    });
+
+    test('Crea con l\'AI: errore, i testi restano e compare l\'errore', () async {
+      await pump();
+      final before = vm.state.data!;
+      when(
+        () => topicPosts.write(
+          topic: any(named: 'topic'),
+          brief: any(named: 'brief'),
+          tone: any(named: 'tone'),
+          previous: any(named: 'previous'),
+          change: any(named: 'change'),
+        ),
+      ).thenAnswer((_) async => const Failure(GenericError()));
+      final effects = <Object>[];
+      vm.uiEvents.listen(effects.add);
+
+      vm.dispatch(const PostWriteWithAiRequested('i mutui', Character.empathetic));
+      await pump();
+
+      expect(vm.state.data!.title, before.title);
+      expect(vm.state.data!.isWritingWithAi, isFalse);
+      final snack = effects.whereType<MessageEvent>().single.message as ShowSnackBar;
+      expect(snack.style, SnackBarStyle.error);
     });
   }
 }

@@ -6,7 +6,7 @@ Rifacimento in Flutter della vecchia web app Casa Crew Platinum.
 
 Nel Team, Mia, Leo e Nico sono profili configurabili (ruolo, nome e carattere),
 non agenti AI separati. Le nove attività del Team possono già produrre testi
-con un modello di frasi oppure con Gemini tramite `crew-generate`, usando i dati
+con un modello di frasi oppure con Gemini tramite `write-property-text`, usando i dati
 di una bozza social. La chat libera di Platinotto è ancora da realizzare; la
 vecchia Edge Function `chat` non funziona con lo schema attuale.
 
@@ -60,7 +60,7 @@ comportamento previsto; la chat di Platinotto non è ancora implementata.
 | Design system: componenti, colori, tipografia | [`packages/casacrew_design_system/docs/design-system.md`](packages/casacrew_design_system/docs/design-system.md) |
 | Login con Google e inviti | [`packages/features/sign_in/README.md`](packages/features/sign_in/README.md) |
 | Home e Studio grafiche (stato rispetto alla vecchia app) | [`packages/features/home/README.md`](packages/features/home/README.md) |
-| Team: squadra, attività, scrittura dei testi | [`packages/features/crew/README.md`](packages/features/crew/README.md) |
+| Platinotto e Team: assistente, attività, testi, Gemini Nano | [`packages/features/assistant/README.md`](packages/features/assistant/README.md) |
 | Grafiche: template, anteprima, export | [`packages/casacrew_graphics/README.md`](packages/casacrew_graphics/README.md) |
 | Agenti AI, ruoli, test | [`AGENTS.md`](AGENTS.md), [`docs/agents/`](docs/agents/) |
 | Specifiche delle feature | [`docs/specs/`](docs/specs/) |
@@ -91,7 +91,7 @@ casacrew/
         ├── splash/
         ├── sign_in/              # invito + Google
         ├── home/
-        ├── crew/                 # attività e modifica membro del Team
+        ├── platinotto/           # Platinotto + Team + AI sul dispositivo (modulo con domain/data propri)
         └── debug/
 ```
 

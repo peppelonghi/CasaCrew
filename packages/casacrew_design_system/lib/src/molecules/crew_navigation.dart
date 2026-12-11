@@ -28,6 +28,9 @@ class CrewBottomNav extends StatelessWidget {
   final VoidCallback? onMorePressed;
   final String moreSemanticLabel;
   final bool isMoreSelected;
+  final VoidCallback? onCenterPressed;
+  final IconData centerIcon;
+  final String centerSemanticLabel;
 
   const CrewBottomNav({
     super.key,
@@ -37,11 +40,66 @@ class CrewBottomNav extends StatelessWidget {
     this.onMorePressed,
     this.moreSemanticLabel = 'Altro',
     this.isMoreSelected = false,
+    this.onCenterPressed,
+    this.centerIcon = Icons.auto_awesome_rounded,
+    this.centerSemanticLabel = 'Platinotto',
   });
 
   @override
   Widget build(BuildContext context) {
     final crew = Theme.of(context).extension<CrewColors>() ?? CrewColors.dark;
+
+    if (onCenterPressed != null) {
+      final totalSlots = items.length + (onMorePressed != null ? 1 : 0);
+      final centerSlotIndex = totalSlots ~/ 2;
+      final children = <Widget>[];
+      var itemCursor = 0;
+
+      for (var slot = 0; slot < totalSlots + 1; slot++) {
+        if (slot == centerSlotIndex) {
+          children.add(
+            Expanded(
+              child: _CenterNavAction(
+                icon: centerIcon,
+                label: centerSemanticLabel,
+                onTap: onCenterPressed!,
+              ),
+            ),
+          );
+        } else if (itemCursor < items.length) {
+          final index = itemCursor++;
+          children.add(
+            Expanded(
+              child: _BottomNavButton(
+                item: items[index],
+                isSelected: index == selectedIndex,
+                onTap: () => onSelected(index),
+              ),
+            ),
+          );
+        } else if (onMorePressed != null) {
+          children.add(
+            Expanded(
+              child: _BottomNavButton(
+                item: CrewNavItem(
+                  label: moreSemanticLabel,
+                  icon: Icons.grid_view_rounded,
+                ),
+                isSelected: isMoreSelected,
+                onTap: onMorePressed!,
+              ),
+            ),
+          );
+        }
+      }
+
+      return CrewGlass(
+        borderRadius: CasacrewRadius.brPill,
+        height: 68,
+        padding: const EdgeInsets.all(5),
+        child: Row(children: children),
+      );
+    }
 
     return Row(
       children: [
@@ -102,6 +160,75 @@ class CrewBottomNav extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+class _CenterNavAction extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _CenterNavAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final crew = Theme.of(context).extension<CrewColors>() ?? CrewColors.dark;
+
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: CasacrewRadius.brPill,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: CasacrewRadius.brPill,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: crew.link.withValues(alpha: 0.22),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: crew.link, width: 1.5),
+                  boxShadow: [
+                    BoxShadow(
+                      color: crew.link.withValues(alpha: 0.4),
+                      blurRadius: 12,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+                child: Image.asset(
+                  'assets/branding/casacrew_logo.png',
+                  package: 'casacrew_design_system',
+                  fit: BoxFit.contain,
+                  excludeFromSemantics: true,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: CrewText.styleFor(
+                  CrewTextRole.labelSmall,
+                  context: context,
+                  color: crew.textSecondary,
+                ).copyWith(fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

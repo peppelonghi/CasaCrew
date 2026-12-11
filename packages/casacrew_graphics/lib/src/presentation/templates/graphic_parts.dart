@@ -172,7 +172,7 @@ class _LegacyPortraitState extends State<LegacyPortrait> {
 
   void _resolve() {
     final stream = widget.image.resolve(ImageConfiguration.empty);
-    if (_stream != null && stream.key != null && stream.key == _stream!.key) {
+    if (_stream != null && stream.key == _stream!.key) {
       return;
     }
     _stream?.removeListener(_listener);

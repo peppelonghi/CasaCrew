@@ -113,3 +113,9 @@ GraphicFormat graphicFormatOf(DraftFormat format) => switch (format) {
   DraftFormat.vertical => GraphicFormat.vertical,
   DraftFormat.story => GraphicFormat.story,
 };
+
+/// La didascalia da salvare: quella che la bozza ha già (scritta a mano, da
+/// Platinotto o dal Team) vince sempre; [composed], composta dai dati
+/// dell'immobile o del post, serve solo quando la bozza non ne ha una.
+String keepCaption(Draft draft, String composed) =>
+    draft.caption.trim().isNotEmpty ? draft.caption : composed;

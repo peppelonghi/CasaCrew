@@ -14,6 +14,10 @@ class MockDraftRepository extends Mock implements DraftRepository {}
 
 class MockConnectivityService extends Mock implements ConnectivityService {}
 
+class MockCaptionWriter extends Mock implements CaptionWriter {}
+
+class MockCrewRepository extends Mock implements CrewRepository {}
+
 class MockStudioGraphicExporter extends Mock
     implements StudioGraphicExporter {}
 
@@ -21,6 +25,8 @@ class DraftDetailViewModelTest extends ViewModelTest<DraftDetailViewModel> {
   late MockDraftRepository draftRepository;
   late MockConnectivityService connectivity;
   late MockStudioGraphicExporter exporter;
+  late MockCaptionWriter captionWriter;
+  late MockCrewRepository crewRepository;
 
   static final _sampleDraft = Draft(
     id: 'draft-1',
@@ -37,6 +43,20 @@ class DraftDetailViewModelTest extends ViewModelTest<DraftDetailViewModel> {
     draftRepository = MockDraftRepository();
     connectivity = MockConnectivityService();
     exporter = MockStudioGraphicExporter();
+    captionWriter = MockCaptionWriter();
+    crewRepository = MockCrewRepository();
+    registerFallbackValue(Character.empathetic);
+    when(() => crewRepository.watchAll()).thenAnswer(
+      (_) => Stream.value(
+        const Success([
+          CrewMember(
+            role: CrewRole.marketing,
+            name: 'Mia',
+            character: Character.brilliant,
+          ),
+        ]),
+      ),
+    );
     registerFallbackValue(_sampleDraft);
     registerFallbackValue(Uint8List(0));
     registerFallbackValue(GraphicExportFormat.jpg);
@@ -56,7 +76,13 @@ class DraftDetailViewModelTest extends ViewModelTest<DraftDetailViewModel> {
 
   @override
   DraftDetailViewModel createViewModel() =>
-      DraftDetailViewModel(connectivity, draftRepository, exporter);
+      DraftDetailViewModel(
+        connectivity,
+        draftRepository,
+        exporter,
+        captionWriter,
+        crewRepository,
+      );
 
   @override
   void tests() {
@@ -171,6 +197,45 @@ class DraftDetailViewModelTest extends ViewModelTest<DraftDetailViewModel> {
       expect(nav2.type, NavigationType.go);
       expect(nav2.node, HomeRoutingModule.studioNode);
       expect((nav2.extra as StudioDraftArgs).draft, propertyDraft);
+    });
+
+    final propertyDraft = _sampleDraft.copyWith(
+      subject: const PropertySubject(title: 'Trilocale'),
+    );
+
+    test('Crea con l\'AI: tono del Marketing e avviso se c\'è già una didascalia', () async {
+      vm.dispatch(InitDraftDetail(propertyDraft));
+      await pump();
+      final effects = <Object?>[];
+      final sub = vm.uiEvents.listen(effects.add);
+      addTearDown(sub.cancel);
+      vm.dispatch(const DraftDetailWriteCaptionOpened());
+      await pump();
+      final effect = effects.whereType<ShowWriteCaptionEffect>().single;
+      expect(effect.tone, Character.brilliant);
+      expect(effect.replacesCaption, isTrue);
+    });
+
+    test('Crea con l\'AI: la didascalia scritta finisce nel campo', () async {
+      when(() => captionWriter.write(any(), any()))
+          .thenAnswer((_) async => const Success('Nuova didascalia'));
+      vm.dispatch(InitDraftDetail(propertyDraft));
+      await pump();
+      vm.dispatch(const DraftDetailWriteCaptionRequested(Character.brilliant));
+      await pump();
+      expect(vm.state.data?.caption, 'Nuova didascalia');
+      expect(vm.state.data?.isWritingCaption, isFalse);
+      verify(() => captionWriter.write(propertyDraft, Character.brilliant)).called(1);
+    });
+
+    test('Crea con l\'AI: non disponibile per i post su un argomento', () async {
+      vm.dispatch(InitDraftDetail(_sampleDraft));
+      await pump();
+      expect(vm.state.data?.showWriteCaption, isFalse);
+      vm.dispatch(const DraftDetailWriteCaptionRequested(Character.brilliant));
+      await pump();
+      verifyNever(() => captionWriter.write(any(), any()));
+      expect(vm.state.data?.caption, 'Testo iniziale');
     });
   }
 }

@@ -36,7 +36,7 @@ TODO
 La squadra del consulente: da uno a tre membri (Mia, Leo, Nico di default),
 uno per ruolo. **Non sono agenti**: sono profili (nome, carattere) che danno
 il tono ai testi. Non sono tre agenti AI separati: quando il
-consulente sceglie AI, `crew-generate` usa ruolo, nome e carattere del membro
+consulente sceglie AI, `write-property-text` usa ruolo, nome e carattere del membro
 per produrre il testo. La chat libera di Platinotto è ancora da realizzare.
 
 ### Cosa vede il consulente
@@ -58,15 +58,11 @@ per produrre il testo. La chat libera di Platinotto è ancora da realizzare.
 
 ### Dove sta il codice
 
-| Cosa                                                                                         | Dove                                                            |
-| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `CrewMember`, `CrewRole`, `Character`                                                        | `casacrew_domain/.../models/crew_member.dart`                   |
-| `CrewTaskKind` (catalogo ruolo → attività, `needsClient`), `CrewTask` sealed + `CrewTask.of` | `casacrew_domain/.../models/crew_task.dart`                     |
-| `TaskGenerator<T>`, `CrewTaskRunner`, `GeneratedText`                                        | `casacrew_domain/.../generators/`, `models/generated_text.dart` |
-| `CrewRepository`                                                                             | contratto in domain, `CrewRepositoryImpl` in `casacrew_data`    |
-| Generator da modello e AI, runner                                                            | `casacrew_data/lib/src/crew/`                                   |
-| Tab Team (squadra)                                                                           | `home/.../tab_team/`                                            |
-| Attività e Modifica membro                                                                   | `packages/features/crew/`                                       |
+| Cosa | Dove |
+| --- | --- |
+| `CrewMember`, `CrewRole`, `Character`, `CrewTaskKind`, `CrewRepository` (contratto) | `casacrew_domain` |
+| Tab Team (squadra) | `home/.../tab_team/` |
+| Tutto il resto: Attività, Modifica membro, runner, generatori, Platinotto | modulo `packages/features/assistant/` (vedi il suo README) |
 
 ### Design pattern
 
@@ -86,21 +82,20 @@ per produrre il testo. La chat libera di Platinotto è ancora da realizzare.
   per ogni `CrewTaskKind`. Se l'AI non risponde, usa il modello come ripiego.
   Un test controlla la copertura di tutte le attività.
 
-### Navigazione tra home e crew
+### Navigazione tra home e Platinotto
 
-Il tab sta nella shell della home, le altre due schermate nella feature
-`crew`. Le feature non si importano:
+La home non importa il modulo `assistant`: chiede tutto a `HomeCoordinator`,
+implementato da `AppHomeCoordinator` nello shell.
 
-- `TeamViewModel` chiede le destinazioni a `HomeCoordinator`
-  (`getCrewTaskDestination`, `getCrewMemberEditDestination`), implementato da
-  `AppHomeCoordinator` nello shell.
-- Gli argomenti partono come `TeamTaskArgs` / `TeamMemberArgs` (home) e
-  arrivano come `CrewTaskArgs` / `CrewMemberArgs` (crew): li converte
-  `NavigationArgsRegistry`, con le registrazioni in
-  `AppRouter.registerNavigationArgs()`.
+- Tab Team → `getCrewTaskDestination`, `getCrewMemberEditDestination`. Gli
+  argomenti partono come `TeamTaskArgs` / `TeamMemberArgs` e arrivano come
+  `CrewTaskArgs` / `CrewMemberArgs`: li converte `NavigationArgsRegistry`
+  (`AppRouter.registerNavigationArgs()`).
+- Pulsante Platinotto → `openPlatinotto(context)`: apre la chat del modulo e
+  restituisce la bozza da aprire nello Studio.
 
-Le etichette di ruoli, caratmateri e attività stanno in tutte e due le feature
-(`team*` in home, `crew*` in crew), perché le mostrano entrambe.
+Le etichette di ruoli, caratteri e attività stanno sia qui (`team*`) sia nel
+modulo, perché le mostrano entrambi.
 
 ### Da fare
 
@@ -108,7 +103,7 @@ Le etichette di ruoli, caratmateri e attività stanno in tutte e due le feature
       utente): oggi `CrewRepositoryImpl` vive in memoria e riparte da Mia, Leo
       e Nico
 - [x] AI per le nove attività del Team tramite `AiTaskGenerator` e
-      `crew-generate`, con il modello come ripiego se l'AI non risponde
+      `write-property-text`, con il modello come ripiego se l'AI non risponde
 - [ ] Chat libera di Platinotto: la vecchia Edge Function `chat` dipende da
       tabelle eliminate e va riprogettata
 - [ ] Salvare i testi nelle Bozze (nuovo caso di `DraftSubject`); poi

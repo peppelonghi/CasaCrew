@@ -18,7 +18,9 @@ workspace:
   - packages/features/sign_in
   - packages/features/home
   - packages/features/profile
-  - packages/features/crew
+  - packages/features/assistant
+  - packages/features/assistant/native
+  - packages/features/assistant/native/example
   - packages/features/amministrazione
   # MASON: workspace-members
 
@@ -64,8 +66,8 @@ dependencies:
   casacrew_profile:
     path: packages/features/profile
   share_handler: ^0.0.25
-  casacrew_crew:
-    path: packages/features/crew
+  casacrew_assistant:
+    path: packages/features/assistant
   casacrew_amministrazione:
     path: packages/features/amministrazione
   # MASON: feature-deps

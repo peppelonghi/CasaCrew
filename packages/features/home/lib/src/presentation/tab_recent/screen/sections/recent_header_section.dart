@@ -32,10 +32,21 @@ class RecentHeaderSection extends StatelessWidget {
     );
 
     if (!isWide) {
+      final profileAction = CrewHeaderProfileScope.maybeOf(context);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          copy,
+          if (profileAction != null)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(child: copy),
+                const SizedBox(width: CasacrewSpacing.kCasacrewSpacingM),
+                profileAction,
+              ],
+            )
+          else
+            copy,
           const SizedBox(height: CasacrewSpacing.kCasacrewSpacingM),
           action,
         ],
